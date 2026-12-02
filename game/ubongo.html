@@ -962,6 +962,11 @@ async function autoSolve() {
     }
   }
 
+  if (targetTotalCells === 0 || targetTotalCells % 5 !== 0) {
+    alert("有効なセル数が5の倍数ではないため、ペントミノで隙間なく埋めることはできません。");
+    return;
+  }
+
   const msgArea = document.getElementById("message-area");
   const autoBtn = document.getElementById("auto-solve-btn");
 
@@ -970,37 +975,42 @@ async function autoSolve() {
   if (lastSolutionCache.key !== currentPiecesKey) {
     msgArea.textContent = "🔍 新しいパターンを計算中...";
     autoBtn.disabled = true;
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await new Promise(resolve => setTimeout(resolve, 20));
 
     function getUniqueOrientations(shape) {
       const setOfStrings = new Set();
       const result = [];
       let current = JSON.parse(JSON.stringify(shape));
-      
+
       for (let i = 0; i < 2; i++) {
         for (let j = 0; j < 4; j++) {
           const trimmed = trimShape(current);
           const str = JSON.stringify(trimmed);
           if (!setOfStrings.has(str)) {
             setOfStrings.add(str);
-            result.push(trimmed);
+            // 一番上の行で最初に「1」が現れる列インデックスを事前計算
+            const firstCol = trimmed[0].indexOf(1);
+            // 相対座標リストに変換して高速化
+            const cells = [];
+            for (let r = 0; r < trimmed.length; r++) {
+              for (let c = 0; c < trimmed[r].length; c++) {
+                if (trimmed[r][c] === 1) cells.push([r, c]);
+              }
+            }
+            result.push({ shape: trimmed, firstCol, cells });
           }
           current = rotate(current);
         }
         current = flip(shape);
       }
-      return result.sort((a, b) => {
-        const countA = a.reduce((s, row) => s + row.filter(v => v === 1).length, 0);
-        const countB = b.reduce((s, row) => s + row.filter(v => v === 1).length, 0);
-        return countB - countA;
-      });
+      return result;
     }
 
     const availablePiecesData = pieces.map((p, idx) => {
       const baseObj = pieceShapes.find(ps => ps.label === p.label);
       const baseShape = baseObj ? baseObj.shape : p.shape;
       const orientations = getUniqueOrientations(baseShape);
-      const cellCount = orientations[0].reduce((sum, row) => sum + row.filter(v => v === 1).length, 0);
+      const cellCount = orientations[0].cells.length;
       return {
         originalIndex: idx,
         label: p.label,
@@ -1009,112 +1019,165 @@ async function autoSolve() {
       };
     });
 
-    const board = Array.from({ length: rows }, () => Array(cols).fill(0));
+    const totalAvailableCells = availablePiecesData.reduce((s, p) => s + p.cellCount, 0);
+    if (totalAvailableCells < targetTotalCells) {
+      autoBtn.disabled = false;
+      msgArea.textContent = "";
+      alert("ピースのマス数が足りません。ピースを追加してください。");
+      return;
+    }
+
+    // 0: 使用可能(空き), 1: 使用済みまたは壁
+    const state = Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => (boardMask[r][c] === 1 ? 0 : 1))
+    );
+
+    // 枝刈り：分断された空き領域がすべて5の倍数マスになっているか判定
+    const visited = Array.from({ length: rows }, () => new Uint8Array(cols));
+    let visitToken = 0;
+    const queueR = new Int16Array(rows * cols);
+    const queueC = new Int16Array(rows * cols);
+
+    function hasValidRegions() {
+      visitToken++;
+      if (visitToken > 250) {
+        for (let r = 0; r < rows; r++) visited[r].fill(0);
+        visitToken = 1;
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (state[r][c] === 0 && visited[r][c] !== visitToken) {
+            let head = 0;
+            let tail = 0;
+            visited[r][c] = visitToken;
+            queueR[tail] = r;
+            queueC[tail] = c;
+            tail++;
+
+            while (head < tail) {
+              const cr = queueR[head];
+              const cc = queueC[head];
+              head++;
+
+              if (cr > 0 && state[cr - 1][cc] === 0 && visited[cr - 1][cc] !== visitToken) {
+                visited[cr - 1][cc] = visitToken;
+                queueR[tail] = cr - 1;
+                queueC[tail] = cc;
+                tail++;
+              }
+              if (cr + 1 < rows && state[cr + 1][cc] === 0 && visited[cr + 1][cc] !== visitToken) {
+                visited[cr + 1][cc] = visitToken;
+                queueR[tail] = cr + 1;
+                queueC[tail] = cc;
+                tail++;
+              }
+              if (cc > 0 && state[cr][cc - 1] === 0 && visited[cr][cc - 1] !== visitToken) {
+                visited[cr][cc - 1] = visitToken;
+                queueR[tail] = cr;
+                queueC[tail] = cc - 1;
+                tail++;
+              }
+              if (cc + 1 < cols && state[cr][cc + 1] === 0 && visited[cr][cc + 1] !== visitToken) {
+                visited[cr][cc + 1] = visitToken;
+                queueR[tail] = cr;
+                queueC[tail] = cc + 1;
+                tail++;
+              }
+            }
+
+            if (tail % 5 !== 0) return false;
+          }
+        }
+      }
+      return true;
+    }
+
     const foundSolutions = [];
+    const placements = [];
+    const usedMask = new Uint8Array(availablePiecesData.length);
+    let stepCounter = 0;
+    const MAX_SOLUTIONS = 10;
+    const MAX_STEPS = 250000;
 
-    function searchCombinationsAndPlacement(pieceListIndex, currentChosenPieces) {
-      if (foundSolutions.length >= 10) return;
+    async function solveExact(filledCells) {
+      if (foundSolutions.length >= MAX_SOLUTIONS || stepCounter > MAX_STEPS) return;
 
-      const currentCells = currentChosenPieces.reduce((sum, p) => sum + p.cellCount, 0);
-      if (currentCells > targetTotalCells) return;
+      // 一番左上にある空きマスを探す
+      let targetR = -1;
+      let targetC = -1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (state[r][c] === 0) {
+            targetR = r;
+            targetC = c;
+            break;
+          }
+        }
+        if (targetR !== -1) break;
+      }
 
-      if (currentCells === targetTotalCells) {
-        tryPlaceCombination(currentChosenPieces, foundSolutions);
+      if (targetR === -1) {
+        foundSolutions.push({
+          placements: placements.map(pl => ({ ...pl }))
+        });
         return;
       }
 
-      if (pieceListIndex >= availablePiecesData.length) return;
+      for (let i = 0; i < availablePiecesData.length; i++) {
+        if (usedMask[i]) continue;
+        const pData = availablePiecesData[i];
+        if (filledCells + pData.cellCount > targetTotalCells) continue;
 
-      let maxPossibleCells = currentCells;
-      for (let i = pieceListIndex; i < availablePiecesData.length; i++) {
-        maxPossibleCells += availablePiecesData[i].cellCount;
-      }
-      if (maxPossibleCells < targetTotalCells) return;
+        for (let o = 0; o < pData.orientations.length; o++) {
+          if (foundSolutions.length >= MAX_SOLUTIONS || stepCounter > MAX_STEPS) return;
 
-      currentChosenPieces.push(availablePiecesData[pieceListIndex]);
-      searchCombinationsAndPlacement(pieceListIndex + 1, currentChosenPieces);
-      currentChosenPieces.pop();
+          const orient = pData.orientations[o];
+          const placeR = targetR;
+          const placeC = targetC - orient.firstCol;
+          if (placeC < 0) continue;
 
-      searchCombinationsAndPlacement(pieceListIndex + 1, currentChosenPieces);
-    }
-
-    function tryPlaceCombination(chosenPieces, solutionsArray) {
-      if (solutionsArray.length >= 10) return;
-      const sorted = [...chosenPieces].sort((a, b) => b.cellCount - a.cellCount);
-      const placements = [];
-
-      function placeNext(idx) {
-        if (solutionsArray.length >= 10) return true;
-        if (idx === sorted.length) {
-          solutionsArray.push({ chosenPieces: sorted, placements: [...placements] });
-          return true;
-        }
-
-        const pData = sorted[idx];
-        for (let shape of pData.orientations) {
-          const sRows = shape.length;
-          const sCols = shape[0].length;
-
-          for (let r = 0; r <= rows - sRows; r++) {
-            for (let c = 0; c <= cols - sCols; c++) {
-              
-              let canPlace = true;
-              for (let sr = 0; sr < sRows; sr++) {
-                for (let sc = 0; sc < sCols; sc++) {
-                  if (shape[sr][sc] === 1) {
-                    const tr = r + sr;
-                    const tc = c + sc;
-                    if (boardMask[tr][tc] === 0 || board[tr][tc] === 1) {
-                      canPlace = false;
-                      break;
-                    }
-                  }
-                }
-                if (!canPlace) break;
-              }
-
-              if (canPlace) {
-                for (let sr = 0; sr < sRows; sr++) {
-                  for (let sc = 0; sc < sCols; sc++) {
-                    if (shape[sr][sc] === 1) {
-                      board[r + sr][c + sc] = 1;
-                    }
-                  }
-                }
-
-                placements.push({ pData, shape, r, c });
-
-                if (placeNext(idx + 1)) {
-                  placements.pop();
-                  for (let sr = 0; sr < sRows; sr++) {
-                    for (let sc = 0; sc < sCols; sc++) {
-                      if (shape[sr][sc] === 1) {
-                        board[r + sr][c + sc] = 0;
-                      }
-                    }
-                  }
-                  return true;
-                }
-
-                placements.pop();
-                for (let sr = 0; sr < sRows; sr++) {
-                  for (let sc = 0; sc < sCols; sc++) {
-                    if (shape[sr][sc] === 1) {
-                      board[r + sr][c + sc] = 0;
-                    }
-                  }
-                }
-              }
+          // 配置可能かチェック
+          let canPlace = true;
+          const cells = orient.cells;
+          for (let k = 0; k < cells.length; k++) {
+            const tr = placeR + cells[k][0];
+            const tc = placeC + cells[k][1];
+            if (tr < 0 || tr >= rows || tc < 0 || tc >= cols || state[tr][tc] !== 0) {
+              canPlace = false;
+              break;
             }
           }
-        }
-        return false;
-      }
+          if (!canPlace) continue;
 
-      placeNext(0);
+          stepCounter++;
+          if (stepCounter % 4000 === 0) {
+            await new Promise(resolve => setTimeout(resolve, 0));
+          }
+
+          // 配置実行
+          for (let k = 0; k < cells.length; k++) {
+            state[placeR + cells[k][0]][placeC + cells[k][1]] = 1;
+          }
+          usedMask[i] = 1;
+          placements.push({ pData, shape: orient.shape, r: placeR, c: placeC });
+
+          // 孤立領域が5の倍数なら再帰続行
+          if (hasValidRegions()) {
+            await solveExact(filledCells + pData.cellCount);
+          }
+
+          // バックトラック（元に戻す）
+          placements.pop();
+          usedMask[i] = 0;
+          for (let k = 0; k < cells.length; k++) {
+            state[placeR + cells[k][0]][placeC + cells[k][1]] = 0;
+          }
+        }
+      }
     }
 
-    searchCombinationsAndPlacement(0, []);
+    await solveExact(0);
     autoBtn.disabled = false;
 
     if (foundSolutions.length === 0) {
