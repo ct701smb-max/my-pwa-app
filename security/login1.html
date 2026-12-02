@@ -163,10 +163,10 @@ function findUser(searchId, searchPassword) {
   // 該当データの名前を表示する
   searchResult.textContent = targetData.name + 'がログインしました。';
 
-  // 1秒間メッセージを表示してから同じタブで遷移
+  // 0.3秒間メッセージを表示してから同じタブで遷移
   setTimeout(() => {
     window.location.href = 'login2.html';
-  }, 1000);
+  }, 300);
 }
 </script>
 </body>
