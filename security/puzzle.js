@@ -2,9 +2,9 @@
 let CELL_SIZE = 42;
 const GAP_SIZE = 3;
 let STEP = CELL_SIZE + GAP_SIZE;
-let BOARD_ROWS = 5;
+let BOARD_ROWS = 9;
 const BOARD_COLS = 5;
-let REQUIRED_PIECES = 4;
+let REQUIRED_PIECES = 8;
 let TRAY_SCALE = 0.6;
 
 const targetUrl = String.fromCharCode(104,116,116,112,115,58,47,47,100,111,99,115,46,103,111,111,103,108,101,46,99,111,109,47,102,111,114,109,115,47,100,47,101,47,49,70,65,73,112,81,76,83,99,107,114,117,121,106,104,68,122,110,120,112,73,85,122,84,50,83,85,65,68,116,115,120,77,57,79,84,99,109,82,54,56,84,108,95,73,113,111,50,65,72,110,69,66,78,56,119,47,118,105,101,119,102,111,114,109);
@@ -17,7 +17,7 @@ const boardGrid = document.getElementById('board-grid');
 const tray = document.getElementById('tray');
 const btnRotate = document.getElementById('btn-rotate');
 const btnFlip = document.getElementById('btn-flip');
-const btnAutoSolve = document.getElementById('btn-auto-solve');
+const btnAutoSolve = document.getElementById('evlos');
 
 let boardState = Array(BOARD_ROWS).fill(null).map(() => Array(BOARD_COLS).fill(null));
 let selectedPiece = null;
@@ -45,12 +45,12 @@ function updateLayoutMetrics() {
   const isMobile = window.innerWidth <= 920;
 
   if (!isMobile) {
-    CELL_SIZE = (BOARD_ROWS > 5) ? 38 : 42;
+    CELL_SIZE = (BOARD_ROWS >= 12) ? 32 : ((BOARD_ROWS > 5) ? 36 : 42);
     STEP = CELL_SIZE + GAP_SIZE;
     TRAY_SCALE = 0.6;
 
     tray.style.width = '550px';
-    tray.style.height = (BOARD_ROWS > 5) ? '385px' : '365px';
+    tray.style.height = (BOARD_ROWS >= 12) ? '435px' : ((BOARD_ROWS > 5) ? '395px' : '365px');
 
     const cols = 4;
     const rows = 3;
@@ -67,7 +67,7 @@ function updateLayoutMetrics() {
     tray.style.width = '100%';
     const trayWidth = tray.clientWidth || Math.max(280, window.innerWidth - 36);
 
-    CELL_SIZE = Math.min(44, Math.max(34, Math.floor((trayWidth - 20) / 5) - GAP_SIZE));
+    CELL_SIZE = Math.min(44, Math.max(30, Math.floor((trayWidth - 20) / 5) - GAP_SIZE));
     STEP = CELL_SIZE + GAP_SIZE;
 
     const cols = 3;
@@ -217,79 +217,168 @@ function shuffleArray(arr) {
   return a;
 }
 
+// 分断された空きマス領域がすべて5の倍数マスになっているか高速判定
+function hasValidEmptyRegions(simBoard) {
+  const visited = Array.from({ length: BOARD_ROWS }, () => new Uint8Array(BOARD_COLS));
+  const queueR = new Int16Array(BOARD_ROWS * BOARD_COLS);
+  const queueC = new Int16Array(BOARD_ROWS * BOARD_COLS);
+
+  for (let r = 0; r < BOARD_ROWS; r++) {
+    for (let c = 0; c < BOARD_COLS; c++) {
+      if (simBoard[r][c] === null && visited[r][c] === 0) {
+        let head = 0;
+        let tail = 0;
+        visited[r][c] = 1;
+        queueR[tail] = r;
+        queueC[tail] = c;
+        tail++;
+
+        while (head < tail) {
+          const cr = queueR[head];
+          const cc = queueC[head];
+          head++;
+
+          if (cr > 0 && simBoard[cr - 1][cc] === null && visited[cr - 1][cc] === 0) {
+            visited[cr - 1][cc] = 1;
+            queueR[tail] = cr - 1;
+            queueC[tail] = cc;
+            tail++;
+          }
+          if (cr + 1 < BOARD_ROWS && simBoard[cr + 1][cc] === null && visited[cr + 1][cc] === 0) {
+            visited[cr + 1][cc] = 1;
+            queueR[tail] = cr + 1;
+            queueC[tail] = cc;
+            tail++;
+          }
+          if (cc > 0 && simBoard[cr][cc - 1] === null && visited[cr][cc - 1] === 0) {
+            visited[cr][cc - 1] = 1;
+            queueR[tail] = cr;
+            queueC[tail] = cc - 1;
+            tail++;
+          }
+          if (cc + 1 < BOARD_COLS && simBoard[cr][cc + 1] === null && visited[cr][cc + 1] === 0) {
+            visited[cr][cc + 1] = 1;
+            queueR[tail] = cr;
+            queueC[tail] = cc + 1;
+            tail++;
+          }
+        }
+
+        if (tail % 5 !== 0) return false;
+      }
+    }
+  }
+  return true;
+}
+
 function generateSolvableBoard() {
-  for (let attempt = 0; attempt < 80; attempt++) {
-    const chosen = shuffleArray(piecesData).slice(0, REQUIRED_PIECES);
+  const canSimPlace = (simBoard, shape, r, c) => {
+    if (r + shape.length > BOARD_ROWS || c + shape[0].length > BOARD_COLS) return false;
+    for (let dr = 0; dr < shape.length; dr++) {
+      for (let dc = 0; dc < shape[0].length; dc++) {
+        if (shape[dr][dc] === 1 && simBoard[r + dr][c + dc] !== null) return false;
+      }
+    }
+    return true;
+  };
+
+  const simPlace = (simBoard, shape, r, c, val) => {
+    for (let dr = 0; dr < shape.length; dr++) {
+      for (let dc = 0; dc < shape[0].length; dc++) {
+        if (shape[dr][dc] === 1) simBoard[r + dr][c + dc] = val;
+      }
+    }
+  };
+
+  const totalCells = BOARD_ROWS * BOARD_COLS;
+  const blockedCount = totalCells - REQUIRED_PIECES * 5;
+
+  // 欠けマス（黒マス）を先にランダム配置し、残りを左上優先探索＋5の倍数枝刈りで高速充填
+  for (let maskAttempt = 0; maskAttempt < 40; maskAttempt++) {
     const simBoard = Array(BOARD_ROWS).fill(null).map(() => Array(BOARD_COLS).fill(null));
-    const solutionSteps = [];
+    const blockedSet = new Set();
 
-    const canSimPlace = (shape, r, c) => {
-      if (r + shape.length > BOARD_ROWS || c + shape[0].length > BOARD_COLS) return false;
-      for (let dr = 0; dr < shape.length; dr++) {
-        for (let dc = 0; dc < shape[0].length; dc++) {
-          if (shape[dr][dc] === 1 && simBoard[r + dr][c + dc] !== null) return false;
-        }
-      }
-      return true;
-    };
-
-    const simPlace = (shape, r, c, val) => {
-      for (let dr = 0; dr < shape.length; dr++) {
-        for (let dc = 0; dc < shape[0].length; dc++) {
-          if (shape[dr][dc] === 1) simBoard[r + dr][c + dc] = val;
-        }
-      }
-    };
-
-    const backtrack = (idx) => {
-      if (idx === REQUIRED_PIECES) return true;
-      const pid = chosen[idx].id;
-      const orients = shuffleArray(allOrientations[pid]);
-      const positions = [];
+    if (blockedCount > 0) {
+      const allCoords = [];
       for (let r = 0; r < BOARD_ROWS; r++) {
         for (let c = 0; c < BOARD_COLS; c++) {
-          positions.push([r, c]);
+          allCoords.push([r, c]);
         }
       }
-      const shuffledPos = shuffleArray(positions);
+      const pickedBlocked = shuffleArray(allCoords).slice(0, blockedCount);
+      for (const [br, bc] of pickedBlocked) {
+        simBoard[br][bc] = 'BLOCKED';
+        blockedSet.add(`${br},${bc}`);
+      }
+    }
 
-      for (const shape of orients) {
-        for (const [r, c] of shuffledPos) {
-          if (canSimPlace(shape, r, c)) {
-            simPlace(shape, r, c, pid);
+    if (!hasValidEmptyRegions(simBoard)) continue;
+
+    const chosenPieces = shuffleArray(piecesData).slice(0, REQUIRED_PIECES);
+    const solutionSteps = [];
+    const usedIds = new Set();
+    let stepOps = 0;
+
+    const solveFromTopLeft = () => {
+      if (stepOps > 15000) return false;
+
+      let targetR = -1;
+      let targetC = -1;
+      for (let r = 0; r < BOARD_ROWS; r++) {
+        for (let c = 0; c < BOARD_COLS; c++) {
+          if (simBoard[r][c] === null) {
+            targetR = r;
+            targetC = c;
+            break;
+          }
+        }
+        if (targetR !== -1) break;
+      }
+
+      if (targetR === -1) return true;
+
+      for (const p of chosenPieces) {
+        if (usedIds.has(p.id)) continue;
+        const orients = shuffleArray(allOrientations[p.id]);
+        for (const shape of orients) {
+          const firstCol = shape[0].indexOf(1);
+          const placeC = targetC - firstCol;
+          if (placeC < 0) continue;
+
+          if (canSimPlace(simBoard, shape, targetR, placeC)) {
+            stepOps++;
+            simPlace(simBoard, shape, targetR, placeC, p.id);
+            usedIds.add(p.id);
             solutionSteps.push({
-              id: pid,
+              id: p.id,
               shape: shape.map(row => [...row]),
-              r,
-              c
+              r: targetR,
+              c: placeC
             });
-            if (backtrack(idx + 1)) return true;
+
+            if (hasValidEmptyRegions(simBoard) && solveFromTopLeft()) {
+              return true;
+            }
+
             solutionSteps.pop();
-            simPlace(shape, r, c, null);
+            usedIds.delete(p.id);
+            simPlace(simBoard, shape, targetR, placeC, null);
           }
         }
       }
       return false;
     };
 
-    if (backtrack(0)) {
+    if (solveFromTopLeft()) {
       currentSolution = solutionSteps;
-      const blockedSet = new Set();
-      for (let r = 0; r < BOARD_ROWS; r++) {
-        for (let c = 0; c < BOARD_COLS; c++) {
-          if (simBoard[r][c] === null) {
-            blockedSet.add(`${r},${c}`);
-          }
-        }
-      }
       return blockedSet;
     }
   }
 
-  // フォールバック用の確定解盤面（右端1列を黒マスにする）
+  // フォールバック用の確定解盤面（一番下の行を黒マスにする）
   const fallback = new Set();
-  for (let r = 0; r < BOARD_ROWS; r++) {
-    fallback.add(`${r},4`);
+  for (let c = 0; c < BOARD_COLS; c++) {
+    fallback.add(`${BOARD_ROWS - 1},${c}`);
   }
   currentSolution = [];
   return fallback;
@@ -311,6 +400,7 @@ function findRemainingSolution() {
   if (emptyCount % 5 !== 0) return null;
   const needed = emptyCount / 5;
   if (unusedPieces.length < needed) return null;
+  if (!hasValidEmptyRegions(simBoard)) return null;
 
   const canSimPlace = (shape, r, c) => {
     if (r + shape.length > BOARD_ROWS || c + shape[0].length > BOARD_COLS) return false;
@@ -332,8 +422,11 @@ function findRemainingSolution() {
 
   const steps = [];
   const usedIds = new Set();
+  let ops = 0;
 
   const solve = () => {
+    if (ops > 40000) return false;
+
     let targetR = -1;
     let targetC = -1;
     for (let r = 0; r < BOARD_ROWS; r++) {
@@ -357,6 +450,7 @@ function findRemainingSolution() {
         if (placeC < 0) continue;
 
         if (canSimPlace(shape, targetR, placeC)) {
+          ops++;
           simPlace(shape, targetR, placeC, p.id);
           usedIds.add(p.id);
           steps.push({
@@ -366,7 +460,7 @@ function findRemainingSolution() {
             c: placeC
           });
 
-          if (solve()) return true;
+          if (hasValidEmptyRegions(simBoard) && solve()) return true;
 
           steps.pop();
           usedIds.delete(p.id);
@@ -426,21 +520,21 @@ function autoSolvePuzzle() {
         isAutoSolving = false;
         checkClear();
       }
-    }, idx * 240);
+    }, idx * 200);
   });
 }
 
 function initPuzzle(mode = 'Hard') {
   if (mode === 'Easy') {
-    BOARD_ROWS = 9;
-    REQUIRED_PIECES = 8;
+    BOARD_ROWS = 13;
+    REQUIRED_PIECES = 12;
     document.getElementById('stage-title').innerText = "パズル認証";
-    document.getElementById('stage-desc').innerText = "12種類のピースから正しい8ピースを選び、白い40マスをすべて埋めてください。";
+    document.getElementById('stage-desc').innerText = "12種類のピースすべてを使い、白い60マスをすべて埋めてください。";
   } else {
-    BOARD_ROWS = 5;
-    REQUIRED_PIECES = 4;
+    BOARD_ROWS = 7;
+    REQUIRED_PIECES = 6;
     document.getElementById('stage-title').innerText = "パズル認証";
-    document.getElementById('stage-desc').innerText = "12種類のピースから正しい4ピースを選び、白い20マスをすべて埋めてください。";
+    document.getElementById('stage-desc').innerText = "12種類のピースから正しい6ピースを選び、白い30マスをすべて埋めてください。";
   }
 
   isCleared = false;
