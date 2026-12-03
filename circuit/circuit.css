@@ -1,0 +1,1010 @@
+/* ==========================================================================
+   1. ベース・全体設定 (Reset & Base)
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+}
+
+body {
+  background-color: #f3f4f6;
+  color: #1f2937;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ==========================================================================
+   2. ヘッダー / ツールバー (Header & Toolbar)
+   ========================================================================== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px; /* アイコンと文字の間の隙間 */
+}
+
+.brand-icon {
+  width: 32px;  /* お好みのサイズに変更 */
+  height: 32px; /* widthと同じ値に設定 */
+  flex-shrink: 0;
+}
+.mode-tabs {
+  display: flex;
+  gap: 4px;
+  background-color: #f3f4f6;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.tab-btn {
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.tab-btn.active {
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  font-weight: bold;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* モードバッジとステータスボタンをまとめるコンテナ */
+.mode-control-container {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 100; /* キャンバス描画より前面に配置 */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 元の .mode-badge の absolute 配置をリセットして Flexbox 内に正しく納める */
+.mode-control-container .mode-badge {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* ボタンのサイズ調整 */
+.status-toggle-btn {
+  padding: 4px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* ==========================================================================
+   3. パレットバー (Palette Bar)
+   ========================================================================== */
+.palette-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  z-index: 10;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: auto;
+  scrollbar-color: #94a3b8 #f1f5f9;
+  touch-action: pan-x;
+}
+
+.palette-bar::-webkit-scrollbar {
+  height: 10px;
+}
+
+.palette-bar::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 5px;
+}
+
+.palette-bar::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 5px;
+}
+
+.palette-bar h3 {
+  font-size: 0.9rem;
+  color: #374151;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.palette-bar .help-text {
+  font-size: 0.75rem;
+  color: #6b7280;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.palette-items {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.palette-item {
+  padding: 10px 16px;
+  background-color: #ffffff;
+  border: 2px solid #93c5fd;
+  border-radius: 8px;
+  cursor: grab;
+  font-size: 0.95rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  touch-action: pan-x;
+  user-select: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.palette-item:active {
+  background-color: #eff6ff;
+}
+
+/* ==========================================================================
+   4. ボタン共通・バリエーション (Buttons)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  border: 1px solid #d1d5db;
+  background-color: #f9fafb;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn-primary { background-color: #2563eb; color: white; }
+.btn-warning { background-color: #f59e0b; color: white; }
+.btn-danger  { background-color: #ef4444; color: white; }
+.btn-icon    { background-color: #e5e7eb; }
+
+.btn-power-off { background-color: #10b981; color: white; }
+.btn-power-on  { background-color: #f59e0b; color: white; animation: pulse 1.5s infinite; }
+
+.btn-real-dent {
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  color: rgba(3, 69, 244, 0.54);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  text-align: center;
+  background: #f7f7f7;
+  box-shadow: inset 0 0 0px rgba(0, 0, 0, 0.08);
+}
+
+.btn-real-dent i {
+  position: absolute;
+  content: '';
+  width: 25px;
+  height: 25px;
+  line-height: 25px;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  font-size: 15px;
+  background-image: linear-gradient(#e8e8e8 0%, #d6d6d6 100%);
+  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.66);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #b5b5b5;
+}
+
+.btn-real-dent i:active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #d8d8d8;
+}
+
+/* ==========================================================================
+   5. メインキャンバス領域 (Main Content & Canvas)
+   ========================================================================== */
+.main-content {
+  display: flex;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas-container {
+  flex: 1;
+  background-color: #ffffff;
+  position: relative;
+  background-image: radial-gradient(#e5e7eb 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.mode-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  border: 1px solid #d1d5db;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.property-toolbar {
+  position: absolute;
+  background: #ffffff;
+  border: 1px solid #3b82f6;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 30;
+  transform: translate(-50%, -100%);
+  margin-top: -12px;
+}
+/* プロパティバー内のスライダー操作を許可し、キャンバスのドラッグと干渉させない */
+.property-toolbar input[type="range"] {
+  touch-action: auto !important;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.property-toolbar.hidden { display: none; }
+
+.prop-btn {
+  padding: 4px 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.prop-btn:hover { background: #dbeafe; }
+
+.prop-slider {
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.drag-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1000;
+  padding: 8px 16px;
+  background: rgba(37, 99, 235, 0.9);
+  color: white;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  transform: translate(-50%, -50%);
+}
+
+.drag-ghost.hidden { display: none; }
+
+/* ==========================================================================
+   6. SVG回路図描画要素 (SVG Circuit Elements)
+   ========================================================================== */
+svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* ★ ブラウザの標準ズーム・スクロールを完全に無効化 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#viewport-group {
+  transform-origin: 0 0;
+}
+
+.component-group { cursor: pointer; }
+
+.terminal {
+  cursor: pointer;
+  transition: r 0.15s, fill 0.15s;
+}
+
+.terminal:hover {
+  r: 8px;
+  fill: #3b82f6 !important;
+}
+
+.wire {
+  /* 変数 --wire-color を参照。設定がない場合はデフォルトの青 (#2563eb) を使う */
+  stroke: var(--wire-color, #2563eb);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  cursor: pointer;
+}
+
+.wire:hover {
+  /* 色は変えずに、太さや不透明度だけでホバーを表現する */
+  stroke-width: 6;
+  opacity: 0.85;
+}
+
+.wire.selected-wire {
+  stroke-width: 6 !important;
+  filter: drop-shadow(0 0 4px #ef4444);
+}
+
+.wire-temp {
+  stroke: #9ca3af;
+  stroke-width: 3;
+  stroke-dasharray: 4;
+  fill: none;
+}
+
+.selection-box {
+  fill: rgba(37, 99, 235, 0.05);
+  stroke: #2563eb;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+}
+
+.bb-hole {
+  cursor: pointer;
+  transition: fill 0.1s, stroke 0.1s;
+}
+.bb-hole:hover {
+  fill: #ef4444 !important;
+  stroke: #b91c1c !important;
+  stroke-width: 1.5px !important;
+}
+
+/* ==========================================================================
+   7. ステータスバー (Status Bar)
+   ========================================================================== */
+.status-bar {
+  position: absolute;
+  top: 50px;    /* 表示モードバッジの下に配置 */
+  left: 12px;   
+  right: auto;  
+  max-width: calc(100% - 24px); 
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+
+.status-info    { background-color: #dbeafe; color: #1e40af; }
+.status-success { background-color: #d1fae5; color: #065f46; }
+.status-warning { background-color: #fef3c7; color: #92400e; }
+.status-error   { background-color: #fee2e2; color: #991b1b; }
+
+/* 回路ごとの個別ステータスカード */
+.status-bar.status-multi {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.status-item.status-success {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #86efac;
+}
+
+.status-item.status-warning {
+  background: #fef9c3;
+  color: #a16207;
+  border-color: #fde047;
+}
+
+.status-item.status-error {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.status-item.status-info {
+  background: #f3f4f6;
+  color: #4b5563;
+  border-color: #e5e7eb;
+}
+
+/* ステータスバー非表示用のスタイル */
+.status-bar.hidden {
+  display: none !important;
+}
+
+/* ボタン活性時のスタイル（必要に応じて） */
+#toggleStatusBtn.active {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+/* ==========================================================================
+   8. モーダルダイアログ (Modal Dialog)
+   ========================================================================== */
+
+/* ★「パーツ解説」ボタンのデザイン */
+.parts-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+.parts-modal-btn:hover {
+  background-color: #1d4ed8;
+}
+
+.parts-modal-btn:active {
+  transform: scale(0.97);
+}
+
+/* モーダル背景 */
+.modal,
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 12px;
+}
+
+/* 非表示切り替え用クラス */
+.modal.hidden,
+.modal-overlay.hidden {
+  display: none !important;
+}
+
+/* ダイアログ本体 */
+.modal-content {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 12px;
+  width: 480px;
+  max-width: 90%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* モーダルヘッダー */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #111827;
+}
+
+/* 閉じるボタン */
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  color: #6b7280;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: #111827;
+}
+
+/* パーツ説明リスト */
+.parts-info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.parts-info-list li {
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.parts-info-list li:last-child {
+  border-bottom: none;
+}
+
+/* フォーム系レイアウト (PDF用等) */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-group {
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-group.full {
+  grid-column: span 2;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #374151;
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.checkbox-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+/* モーダル全体の横幅拡張 */
+.parts-modal-content {
+  width: 720px;
+  max-width: 95%;
+}
+
+.parts-modal-body {
+  display: flex;
+  gap: 16px;
+  min-height: 380px;
+}
+
+/* 左側：縦並びメニュー */
+.parts-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 190px;
+  flex-shrink: 0;
+  border-right: 1px solid #e5e7eb;
+  padding-right: 12px;
+}
+
+.parts-menu-btn {
+  padding: 8px 12px;
+  text-align: left;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.parts-menu-btn:hover {
+  background-color: #e5e7eb;
+}
+
+.parts-menu-btn.active {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* 右側：詳細エリア */
+.parts-detail-container {
+  flex: 1;
+  overflow-y: auto;
+  padding-left: 4px;
+}
+
+.parts-panel.hidden {
+  display: none !important;
+}
+
+.parts-panel h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1.1rem;
+  color: #111827;
+  border-bottom: 2px solid #2563eb;
+  padding-bottom: 4px;
+}
+
+.parts-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.parts-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #4b5563;
+  margin: 0;
+}
+
+/* スマホ・タブレット表示用の調整 */
+@media (max-width: 640px) {
+  .parts-modal-body {
+    flex-direction: column;
+  }
+  
+  .parts-menu {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+    padding-right: 0;
+    padding-bottom: 10px;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  
+  .parts-menu-btn {
+    white-space: nowrap;
+  }
+}
+
+/* SVGの親要素に基準位置を設定 */
+.parts-panel {
+  position: relative;
+}
+/* hidden クラスが付いているものは非表示 */
+.parts-panel.hidden {
+  display: none !important;
+}
+/* 拡大ボタン（🔍️）のスタイル */
+.svg-zoom-btn {
+  position: absolute;
+  top: 55px;
+  right: 18px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.svg-zoom-btn:hover {
+  background: #ffffff;
+  transform: scale(1.08);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* フルスクリーン表示用のモーダル背景 */
+.svg-fullscreen-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.9); /* 暗めの背景 */
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px 20px 20px;
+  box-sizing: border-box;
+}
+
+.svg-fullscreen-modal.active {
+  display: flex !important;
+}
+
+/* モーダル内のSVG表示コンテナ */
+.svg-modal-content {
+  width: 92vw;
+  height: 85vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.svg-fullscreen-modal svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.5));
+}
+
+/* 閉じるボタン (右上) */
+.svg-fullscreen-close {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  background: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  z-index: 10000;
+  transition: transform 0.2s;
+}
+
+.svg-fullscreen-close:hover {
+  transform: scale(1.1);
+}
+/* ==========================================================================
+   9. PDF生成レイアウト (PDF Render Settings)
+   ========================================================================== */
+#pdf-render-container {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 700px;
+  background: white;
+  padding: 16px;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pdf-page-title {
+  font-size: 18px;
+  font-weight: bold;
+  border-bottom: 2px solid #2563eb;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.pdf-info-table,
+.pdf-parts-table {
+  width: 90%;
+  margin: 0 auto 10px auto;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.pdf-info-table td,
+.pdf-parts-table th,
+.pdf-parts-table td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 8px;
+  font-size: 11px;
+  word-break: break-all;
+  overflow-wrap: break-word;
+}
+
+.pdf-parts-table th {
+  background: #f1f5f9;
+  text-align: left;
+}
+
+.pdf-row-container {
+  display: flex;
+  gap: 12px;
+  margin: 0 auto 10px auto;
+  width: 90%;
+}
+
+.pdf-img-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-img-title {
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 4px;
+  color: #1e293b;
+}
+
+.pdf-img-element-tall {
+  width: 100%;
+  height: 380px;
+  object-fit: contain;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+/* ==========================================================================
+   10. アニメーション (Keyframes)
+   ========================================================================== */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.rotating {
+  animation: spin linear infinite;
+  transform-origin: 0px 0px;
+}
+
+.rotating-reverse {
+  animation: spin-reverse linear infinite;
+  transform-origin: 0px 0px;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   11. レスポンシブ対応 (Media Queries)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .toolbar {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .brand { font-size: 14px; }
+  .brand ruby rt { display: none; }
+
+  .action-buttons {
+    margin-left: auto;
+    gap: 4px;
+  }
+
+  .action-buttons .btn-text { display: none; }
+
+  .btn {
+    padding: 6px 8px;
+    min-width: 36px;
+    height: 36px;
+  }
+
+  .mode-tabs {
+    width: 100%;
+    order: 3;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+}
