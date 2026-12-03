@@ -1,0 +1,1470 @@
+/*editor.css*/
+     * { 
+  box-sizing: border-box; 
+  margin: 0; 
+  padding: 0; 
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh; /* モバイルブラウザのアドレスバー考慮 */
+  background-color: #f7f7f7;
+  color: #333333;
+  overflow: hidden; /* 画面全体のスクロールを強制固定 */
+  
+  /* 画面全体でのピンチズーム動作を阻止（スクロールのみ許可） */
+  touch-action: pan-x pan-y;
+}
+
+/* Toolbar Header */
+header {
+  background: #ffffff;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e0e0e0;
+  z-index: 20;
+  flex-shrink: 0; /* ヘッダーの高さを固定 */
+  touch-action: pan-x pan-y;
+  overflow: visible !important; /* ★ ポップアップをはみ出させて表示するために必須 */
+}
+
+/* ===== ホームボタン ===== */
+.btn-real-dent {
+  /*周りの凹み*/
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  color: rgba(3, 69, 244, 0.54);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  text-align: center;
+  background: #f7f7f7;
+  box-shadow: inset 0 0 0px rgba(0, 0, 0, 0.08);
+}
+.btn-real-dent i {
+  /*ボタン自体*/
+  position: absolute;
+  content: '';
+  width: 25px;
+  height: 25px;
+  line-height: 25px;
+  left: 8px;
+  top: 6px;
+  border-radius: 50%;
+  font-size: 20px;
+  background-image: linear-gradient(#e8e8e8 0%, #d6d6d6 100%);
+  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.66);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #b5b5b5;
+}
+  
+.btn-real-dent .fa:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #d8d8d8;
+}
+
+.brand {
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #2e7d32; /* エディタのタグ色（緑）と統一 */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* PC時のベース指定 */
+.brand-logo-svg {
+  height: 52px;
+  width: auto;
+  max-width: 220px;
+  display: block;
+}
+
+
+/* モバイル用トグルボタン（PCでは隠す） */
+.sidebar-toggle-btn {
+  display: none;
+  background: transparent;
+  border: none;
+  color: #333333;
+  font-size: 1.2rem;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  overflow: visible !important; /* ★ ポップアップ切り取り防止 */
+}
+
+button {
+  background: #f0f0f0;
+  color: #333333;
+  border: 1px solid #cccccc;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+button:hover {
+  background: #e0e0e0;
+  color: #000000;
+}
+
+button.btn-primary {
+  background: #1976d2;
+  color: #ffffff;
+  font-weight: bold;
+  border: none;
+}
+
+button.btn-primary:hover {
+  background: #1565c0;
+}
+
+
+
+/* ==================================================
+   ★ ヘッダー内検索バー（戻るボタンの左に配置）
+   ================================================== */
+.header-search-container {
+  display: flex;
+  align-items: center;
+  position: relative !important; /* ★ ポップアップの基準位置 */
+}
+
+/* 縮小時に表示される🔍アイコンボタン */
+.search-toggle-btn {
+  display: none;
+  background: #f0f0f0;
+  border: 1px solid #cccccc;
+  color: #333333;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+/* 検索バー本体（PC時） */
+.header-search-container .search-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #f9f9f9;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #cccccc;
+  transition: all 0.2s ease;
+}
+
+.header-search-container .search-input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #666666;
+}
+
+.header-search-container #search-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #333333;
+  width: 110px;
+  font-size: 0.85rem;
+}
+
+.header-search-container #search-input::placeholder {
+  color: #999999;
+}
+
+/* 前へ・次へ用ボタン */
+.header-search-container .search-bar button {
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  background: #ffffff;
+}
+
+.header-search-container .search-counter {
+  font-size: 0.75rem;
+  color: #666666;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+/* Main Container Layout */
+.main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-height: 0; /* Flex要素の溢れを防ぐ必須プロパティ */
+}
+
+/* Sidebar - File Explorer & Tag Inserter */
+.sidebar {
+  width: 260px;
+  background: #ffffff;
+  border-right: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* ★100vhから100%に修正（親要素に合わせる） */
+  z-index: 9999 !important;
+  transition: transform 0.3s ease;
+  touch-action: pan-x pan-y;
+  overflow: hidden; /* サイドバー外へのみだしを防ぐ */
+}
+
+.sidebar-header {
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #555555;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+  background: #f0f0f0;
+  flex-shrink: 0; /* ヘッダーが潰れないようにする */
+}
+
+/* カテゴリー分けコンテナ */
+.category-container {
+  flex: 1;
+  overflow-y: auto;   /* サイドバー内全体でのスクロールを許可 */
+  display: flex;
+  flex-direction: column;
+}
+
+.category-group {
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+}
+
+.category-title {
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #1976d2;
+  background: #f7f7f7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+  border-top: 1px solid #e0e0e0;
+  flex-shrink: 0;
+}
+
+.category-title:hover {
+  background: #e8e8e8;
+}
+
+.category-title i.chevron {
+  transition: transform 0.2s ease;
+  font-size: 0.7rem;
+}
+
+.category-group.collapsed .category-title i.chevron {
+  transform: rotate(-90deg);
+}
+
+.category-group.collapsed .file-list,
+.category-group.collapsed .folder-container,
+.category-group.collapsed .tag-list-container {
+  display: none;
+}
+
+/* フォルダ階層構造 */
+.folder-container {
+  list-style: none;
+}
+
+.folder-group {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.folder-header {
+  padding: 6px 12px 6px 16px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #333333;
+  background: #fafafa;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.folder-header:hover {
+  background: #f0f0f0;
+}
+
+.folder-title-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.folder-title-left i.fa-folder {
+  color: #ffa000;
+}
+
+.folder-group.collapsed .folder-content {
+  display: none;
+}
+
+.folder-group.collapsed .folder-header i.chevron {
+  transform: rotate(-90deg);
+}
+
+.folder-content {
+  list-style: none;
+}
+
+.file-item {
+  padding: 6px 14px 6px 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #444444;
+  user-select: none;
+}
+
+.folder-content .file-item {
+  padding-left: 40px;
+}
+
+.folder-content .folder-content .file-item {
+  padding-left: 52px;
+}
+
+.file-list {
+  list-style: none;
+  overflow-y: auto;
+  max-height: 250px;
+}
+
+.file-item .file-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-item:hover {
+  background: #f0f0f0;
+  color: #000000;
+}
+
+.file-item.active {
+  background: #e3f2fd;
+  color: #1976d2;
+  font-weight: bold;
+}
+
+.file-item .delete-btn {
+  opacity: 0;
+  color: #d32f2f;
+  transition: opacity 0.2s;
+  padding: 2px 4px;
+}
+
+.file-item:hover .delete-btn {
+  opacity: 1;
+}
+
+/* モーダル */
+.student-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+.student-modal-content {
+  background: #ffffff;
+  color: #333333;
+  padding: 24px;
+  border-radius: 8px;
+  width: 320px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  font-family: sans-serif;
+  border: 1px solid #e0e0e0;
+}
+
+.student-modal-content h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+  text-align: center;
+  color: #2e7d32;
+}
+
+.student-form-group {
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.student-form-group label {
+  font-size: 0.9rem;
+}
+
+.student-form-group input {
+  width: 100px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #cccccc;
+  background: #ffffff;
+  color: #333333;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.student-form-group input:focus {
+  outline: none;
+  border-color: #1976d2;
+}
+
+.student-modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.student-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.student-btn-cancel {
+  background: #e0e0e0;
+  color: #333333;
+}
+
+.student-btn-draft {
+  background: #ed6c02;
+  color: #ffffff;
+}
+
+.student-btn-save {
+  background: #2e7d32;
+  color: #ffffff;
+}      
+
+/* Mobile Overlay */
+.sidebar-overlay {
+  display: none;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 14;
+}
+
+/* Editor Area */
+.editor-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Search Bar */
+.search-bar {
+  background: #f7f7f7;
+  padding: 8px 16px;
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid #e0e0e0;
+  align-items: center;
+  flex-shrink: 0;
+  touch-action: pan-x pan-y;
+}
+
+.search-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 300px;
+}
+
+.search-input-group i {
+  position: absolute;
+  left: 10px;
+  color: #888888;
+}
+
+.search-bar input {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  color: #333333;
+  padding: 6px 10px 6px 35px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.search-bar input:focus {
+  border-color: #1976d2;
+}
+
+.search-counter {
+  font-size: 0.85rem;
+  color: #666666;
+  margin-left: 10px;
+  min-width: 60px;
+}
+
+/* Editor Wrapper & CodeMirror */
+#editor-wrapper {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  /* ❌ touch-action: none; を削除（縦スクロールを許可） */
+  touch-action: pan-y; 
+  /* 万が一の画面突き抜けを強力に防ぐ */
+  overflow: hidden; 
+  
+}
+
+.CodeMirror {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100% !important;
+  font-family: 'Fira Code', 'Consolas', monospace;
+  font-size: 14px;
+  background-color: #fff !important;
+  color: #000 !important;
+}
+
+.CodeMirror-gutters {
+  background-color: #f7f7f7 !important;
+  border-right: 1px solid #e0e0e0 !important;
+}
+
+.CodeMirror-linenumber {
+  color: #333 !important;
+}
+
+.cm-tag, .cm-bracket {
+  color: #2e7d32 !important;
+}
+
+.cm-attribute {
+  color: #0000ff !important;
+}
+
+.cm-string {
+  color: #c62828 !important;
+}
+
+.cm-s-default .cm-tag {
+  font-weight: normal;
+}
+
+/* Media Preview */
+.media-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: #f7f7f7;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.media-preview img, .media-preview video {
+  max-width: 90%;
+  max-height: 100%;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  object-fit: contain;
+}
+
+.media-preview audio {
+  margin-top: 10px;
+  width: 80%;
+  max-width: 500px;
+}
+
+.media-preview embed {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background: #ffffff;
+  width: 100%;
+  height: 100%;
+}
+
+.media-info {
+  margin-bottom: 8px;
+  color: #555555;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background: #ffffff;
+  padding: 4px 12px;
+  border-radius: 16px;
+  border: 1px solid #cccccc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  user-select: none;
+  z-index: 2;
+}
+
+.media-info:hover {
+  background: #e3f2fd;
+  color: #1976d2;
+  border-color: #1976d2;
+}
+
+/* トースト通知 */
+.toast {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #2e7d32;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 8px 16px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.cm-custom-search-match {
+  background-color: #fff59d !important;
+  color: #000000 !important;
+  border-radius: 2px;
+}
+
+.cm-custom-search-match-active {
+  background-color: #ffb74d !important;
+  color: #000000 !important;
+  font-weight: bold !important;
+  border-radius: 2px;
+  box-shadow: 0 0 4px #ffb74d;
+}
+
+#file-input { display: none; }
+
+
+/* ========================================== */
+/* ▼ タグ一覧基本スタイル ▼ */
+/* ========================================== */
+
+/* タグ一覧本体（重複を統合＆保護を追加） */
+.editor-footer {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-top: 1px solid #e0e0e0;
+  height: 136px; /* 開いた状態の標準高さ */
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.03);
+  transition: height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* ★絶対につぶれないよう保護 */
+  flex-shrink: 0 !important;
+  z-index: 100 !important;
+}
+
+/* 折りたたまれた状態 */
+.editor-footer.collapsed {
+  height: 32px !important;
+}
+
+/* タブバー全体コンテナ */
+.footer-tabs {
+  display: flex;
+  align-items: center;
+  background-color: #f5f5f7;
+  border-bottom: 1px solid #e0e0e0;
+  height: 32px;
+  flex-shrink: 0;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* タブボタン群を横スクロールさせるコンテナ */
+.footer-tabs-scroll {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  flex: 1;
+  height: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.footer-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* タブボタン */
+.footer-tab-btn {
+  background: none;
+  border: none;
+  color: #666666;
+  padding: 0 16px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-right: 1px solid #e0e0e0;
+  transition: all 0.2s;
+  font-weight: 500;
+  height: 100%;
+  flex-shrink: 0;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.footer-tab-btn:hover {
+  color: #111111;
+  background-color: #ebebeb;
+}
+
+.footer-tab-btn.active {
+  background-color: #ffffff;
+  color: #1a73e8;
+  font-weight: bold;
+  border-bottom: 2px solid #1a73e8;
+}
+
+
+
+.editor-footer.collapsed #footer-toggle-icon {
+  transform: rotate(180deg);
+}
+
+
+/* ========================================== */
+/* ▼ コンテンツエリア（タグ一覧）スタイル ▼ */
+/* ========================================== */
+
+.footer-content-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.footer-pane {
+  display: none;
+  height: 100%;
+  width: 100%;
+}
+
+.footer-pane.active {
+  display: block;
+}
+
+/* 横スクロールコンテナ */
+.tag-list-container {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 16px;
+  padding: 8px 14px 14px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+.tag-list-container::-webkit-scrollbar {
+  height: 5px;
+}
+.tag-list-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+.tag-list-container::-webkit-scrollbar-thumb {
+  background: #cccccc;
+  border-radius: 3px;
+}
+.tag-list-container::-webkit-scrollbar-thumb:hover {
+  background: #aaaaaa;
+}
+
+.tag-sub-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  height: 100%;
+  border-right: 1px solid #eeeeee;
+  padding-right: 16px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.tag-sub-title {
+  font-size: 0.72rem;
+  color: #1a73e8;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.2;
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+
+.tag-grid {
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  grid-auto-flow: column;
+  gap: 5px 6px;
+}
+
+.tag-chip {
+  background-color: #f1f3f4;
+  color: #3c4043;
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+  height: 24px;
+  box-sizing: border-box;
+  border: 1px solid #e0e0e0;
+}
+
+.tag-chip:hover {
+  background-color: #e8f0fe;
+  color: #1a73e8;
+  border-color: #d2e3fc;
+}
+
+.tag-chip:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================
+   カラーピッカー
+========================================== */
+
+/* 現在選択中の色プレビュー枠 */
+#color-preview-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  padding: 3px;
+  background: #ffffff;
+  border: 2px solid #ddd;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: transform 0.2s, border-color 0.2s;
+}
+#color-preview-box:hover {
+  transform: scale(1.05);
+  border-color: #1976D2;
+}
+#color-preview-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+}
+
+/* モーダル背景（オーバーレイ） */
+.color-modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100000;
+  justify-content: center;
+  align-items: center;
+}
+.color-modal-overlay.active {
+  display: flex;
+}
+
+/* モーダル本体 */
+.color-modal-content {
+  background: #ffffff;
+  width: 90%;
+  max-width: 360px;
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+@keyframes modalPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* 閉じるボタン */
+.color-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #888;
+  cursor: pointer;
+}
+
+/* 情報パネル (スポイト / HEX / RGB) */
+.color-info-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 20px;
+  background: #f5f5f7;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* スポイトボタン */
+#eyedropper-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: #ffffff;
+  color: #333;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background 0.2s, color 0.2s;
+  flex-shrink: 0;
+}
+#eyedropper-btn:hover {
+  background: #1976D2;
+  color: #fff;
+}
+
+/* モーダル内の入力フィールド全体 */
+.color-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 8px;
+}
+.input-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.input-label {
+  font-size: 11px;
+  font-weight: bold;
+  color: #666;
+}
+
+/* --- HEX ( # 固定表示ラッパー ) --- */
+.hex-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0 8px;
+  width: 140px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.hex-input-wrapper:focus-within {
+  border-color: #1976D2;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+}
+.hex-prefix {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: bold;
+  color: #888;
+  user-select: none; /* ドラッグ選択不可 */
+}
+.hex-input-wrapper input {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 4px 2px !important;
+  width: 100% !important;
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: left !important;
+  text-transform: uppercase;
+  background: transparent !important;
+}
+
+/* --- RGB ( 3分割フォーム R / G / B ) --- */
+.rgb-inputs-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rgb-sub-label {
+  font-size: 11px;
+  font-weight: bold;
+  color: #888;
+  margin-left: 2px;
+}
+.rgb-inputs-wrapper input {
+  width: 38px !important;
+  padding: 4px 2px !important;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center !important;
+  outline: none;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  /* 上下矢印（スピンボタン）の非表示 */
+  -moz-appearance: textfield;
+}
+.rgb-inputs-wrapper input::-webkit-outer-spin-button,
+.rgb-inputs-wrapper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.rgb-inputs-wrapper input:focus {
+  border-color: #1976D2;
+  box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+}
+
+/* カラー履歴セクション */
+.color-history-section {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* カラー履歴ラベル */
+.history-label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.9;
+  transition: color 0.2s ease;
+}
+
+/* カラー履歴アイコンのワンポイント */
+.history-label::before {
+  content: '\f1da'; /* FontAwesomeの履歴アイコン (fa-clock-rotate-left) */
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 12px;
+}
+.history-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 28px;
+}
+.history-chip {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.history-chip:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
+
+/* 決定ボタン */
+.color-apply-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  background: #1976D2;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  /* ★ テキストの中央揃え設定 */
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-apply-btn:hover {
+  background: #1565C0;
+}
+
+/* ==========================================
+   モーダル共通スタイル
+   ========================================== */
+/* オーバーレイ（背景） */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  outline: none;
+}
+
+/* モーダルコンテンツ領域 */
+.modal-content {
+  background: #ffffff;
+  color: #333333;
+  padding: 20px;
+  border-radius: 8px;
+  width: 320px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e0e0e0;
+  box-sizing: border-box;
+}
+
+/* ダイアログタイトル */
+.modal-title {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 1rem;
+  color: #222222;
+}
+
+/* 削除用タイトルの色変更 */
+.modal-title.danger {
+  color: #d9534f;
+  margin-bottom: 12px;
+}
+
+/* フォームラベル */
+.modal-label {
+  font-size: 0.85rem;
+  display: block;
+  margin-bottom: 4px;
+  color: #555555;
+  font-weight: bold;
+}
+
+/* テキスト入力・セレクトボックス */
+.modal-input,
+.modal-select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background: #f9f9f9;
+  color: #333333;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.modal-select {
+  cursor: pointer;
+}
+
+.modal-input:focus,
+.modal-select:focus {
+  outline: none;
+  border-color: #007acc;
+  background: #ffffff;
+}
+
+/* 削除・確認メッセージ */
+.modal-message {
+  font-size: 0.85rem;
+  color: #555555;
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+
+/* ボタン配置コンテナ */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ボタン共通 */
+.modal-btn {
+  padding: 6px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: bold;
+  border: none;
+}
+
+/* 各種ボタンバリエーション */
+.modal-btn.cancel {
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  color: #555555;
+}
+
+.modal-btn.primary {
+  background: #007acc;
+  color: #ffffff;
+}
+
+.modal-btn.warning {
+  background: #ff9800;
+  color: #ffffff;
+}
+
+.modal-btn.danger {
+  background: #d9534f;
+  color: #ffffff;
+}
+
+/* アイコン色定義 */
+.icon-blue { color: #007acc; }
+.icon-orange { color: #ff9800; }
+
+/* ==========================================
+   リネーム・移動専用モーダル
+   ========================================== */
+.rename-input-group {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0 8px;
+  background: #fff;
+  margin-bottom: 16px;
+}
+
+.rename-input {
+  width: 100%;
+  border: none;
+  padding: 8px 0;
+  outline: none;
+  font-size: 13px;
+  font-family: monospace;
+}
+
+.rename-ext {
+  font-size: 12px;
+  color: #888;
+  font-family: monospace;
+  white-space: nowrap;
+}
+
+/* スマホ用底上げ */
+.editor-footer2 {
+  background-color: #ffffff;
+  border-top: 1px solid #e0e0e0;
+  box-sizing: border-box;
+  overflow: hidden;
+  
+  /* ★絶対につぶれないよう保護 */
+  flex-shrink: 0 !important;
+  z-index: 100 !important;
+}
+
+/* 折りたたまれた状態 */
+.editor-footer2.collapsed {
+  height: 40px !important;
+  margin: 20px 0 0 0;
+}
+/* ========================================== */
+/* ▼ レスポンシブスタイル（スマホ用: 768px以下） ▼ */
+/* ========================================== */
+@media (max-width: 768px) {
+
+  /* --- 1. ヘッダー & ブランドロゴ (Header & Brand) --- */
+  header {
+    padding: 6px 8px !important;
+    gap: 4px;
+  }
+
+  .brand {
+    gap: 4px !important; /* ホームとロゴの間隔を詰める */
+  }
+
+  .brand span {
+    display: none;
+  }
+
+  /* テキスト（Web Code EDITOR）を完全に非表示 */
+  .brand-logo-svg .logo-text {
+    display: none !important;
+  }
+
+  /* SVG全体をホームボタンと同じ52pxの正方形枠にする */
+  .brand-logo-svg {
+    width: 52px !important;
+    height: 52px !important;
+    flex-shrink: 0; /* つぶれ防止 */
+    overflow: visible !important; /* 角丸や影の欠け防止 */
+    margin: 0 4px;
+  }
+
+  /* 左側のアイコン部分の位置調整（Y方向をさらに上へ） */
+  .brand-logo-svg > g:first-of-type {
+    /* translate(-28px, -72px) : -62px から -72px にしてさらに上へ配置 */
+    transform: translate(-28px, -90px) scale(3.15) !important;
+    transform-origin: top left;
+  }
+
+
+  /* --- 2. 検索機能 (Header Search) --- */
+  /* 🔍アイコンボタンを強制表示 */
+  .search-toggle-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 非表示時の検索窓 */
+  .header-search-container .search-bar {
+    display: none !important;
+  }
+
+  /* ★ active 時：位置を下（110px）に移動し、最前面に表示 */
+  .header-search-container.active .search-bar {
+    display: flex !important;
+    position: fixed !important;       /* 画面全体基準 */
+    top: 110px !important;             /* ★ 位置をさらに下へ移動（好みに合わせて 100px〜130px で調整可能） */
+    right: 12px !important;            /* 画面右端からの余白 */
+    left: auto !important;
+    background: #ffffff !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+    z-index: 99999 !important;        /* すべての要素より手前に表示 */
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #cccccc !important;
+    width: max-content !important;
+  }
+
+  .header-search-container #search-input {
+    width: 130px !important;
+  }
+
+
+  /* --- 3. ツールバー & アクションボタン (Toolbar Actions) --- */
+  .toolbar-actions {
+    gap: 4px !important; /* 右側のボタン同士の間隔を詰める */
+  }
+
+  .toolbar-actions button {
+    padding: 6px 8px;
+  }
+
+  .toolbar-actions .btn-text,
+  .toolbar-actions button .btn-text {
+    display: none;
+  }
+
+  .btn-real-dent {
+    font-size: 1.5rem;
+  }
+
+
+  /* --- 4. サイドバー & ファイルツリー (Sidebar & File Tree) --- */
+  .sidebar-toggle-btn {
+    display: inline-block;
+  }
+
+  .sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 260px;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay.open {
+    display: block;
+  }
+
+  .file-item .delete-btn {
+    opacity: 1;
+  }
+
+}
