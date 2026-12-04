@@ -5,13 +5,14 @@
 
 class CircuitApp {
   constructor() {
-    this.mode = 'physical';
+    this.mode = 'schematic';
     this.powerOn = true;
     this.components = [];
     this.wires = [];
 
     // 表示フラグとカウンターの初期化
     this.isStatusVisible = true;
+    this.isPositionSynced = true;
     this.circuitLabelCounter = 1;
     this.clipboard = null;
 
@@ -23,6 +24,20 @@ class CircuitApp {
       });
     }
 
+    this.syncPosBtn = document.getElementById('btn-sync-pos');
+    if (this.syncPosBtn) {
+      // 初期モードが回路図（schematic）なので最初から有効化＆ON表示にしておく
+      this.syncPosBtn.disabled = false;
+      this.syncPosBtn.style.opacity = '1';
+      this.syncPosBtn.textContent = '🔗 位置連動: ON'; // ★ ON表示にする
+      this.syncPosBtn.classList.add('active');          // ★ ONのスタイルを適用
+
+      this.syncPosBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.togglePositionSync();
+      });
+    }
+      
     // 選択状態の管理
     this.selectedComponentIds = new Set();
     this.selectedWireIds = new Set();
@@ -302,6 +317,19 @@ class CircuitApp {
           this.modeIndicator.textContent = `表示モード: ${names[this.mode] || this.mode}`;
         }
 
+        // ★修正：回路図モード（schematic）のときだけ有効化し、それ以外は無効化
+        if (this.syncPosBtn) {
+          const isSchematic = (this.mode === 'schematic');
+          this.syncPosBtn.disabled = !isSchematic;
+          this.syncPosBtn.style.opacity = isSchematic ? '1' : '0.5';
+
+          // 実体配線図やブレッドボード図に切り替わったら連動をOFFに戻す
+          if (!isSchematic && this.isPositionSynced) {
+            this.isPositionSynced = false;
+            this.syncPosBtn.textContent = '🔗 位置連動: OFF';
+            this.syncPosBtn.classList.remove('active');
+          }
+        }
         this.selectedHole = null;
         this.connectingStart = null;
         this.tempWirePos = null;
@@ -1070,6 +1098,35 @@ class CircuitApp {
     }
   }
 
+    togglePositionSync() {
+    // 回路図モード以外では切り替えない
+    if (this.mode !== 'schematic') return;
+
+    this.isPositionSynced = !this.isPositionSynced;
+
+    if (this.syncPosBtn) {
+      if (this.isPositionSynced) {
+        this.syncPosBtn.textContent = '🔗 位置連動: ON';
+        this.syncPosBtn.classList.add('active');
+      } else {
+        this.syncPosBtn.textContent = '🔗 位置連動: OFF';
+        this.syncPosBtn.classList.remove('active');
+      }
+    }
+
+    // ONにした瞬間に、回路図の配置を実体配線図に一致させる
+    if (this.isPositionSynced) {
+      (this.components || []).forEach(comp => {
+        if (!comp.isBreadboard) {
+          const schematicPos = this.getCompPos(comp);
+          comp.positions.physical = { x: schematicPos.x, y: schematicPos.y };
+        }
+      });
+      this.saveState();
+      this.render();
+    }
+  }
+    
   setStatus(typeOrItems, icon, msg) {
     if (!this.statusMessage) return;
     const hiddenClass = !this.isStatusVisible ? ' hidden' : '';
@@ -1402,13 +1459,11 @@ class CircuitApp {
               const snapped = this.snapToGrid(initP.x + dx, initP.y + dy);
               if (!targetComp.positions) targetComp.positions = {};
 
-              // 1. 現在のモードの座標を更新
+              // 現在のモードの座標を更新
               targetComp.positions[this.mode] = { x: snapped.x, y: snapped.y };
 
-              // 2. 実体配線図 ⇔ 回路図 の座標も連動させる
-              if (this.mode === 'physical') {
-                targetComp.positions.schematic = { x: snapped.x, y: snapped.y };
-              } else if (this.mode === 'schematic') {
+              // ★回路図モードかつ位置連動ONのとき、実体配線図の座標も一致させる
+              if (this.isPositionSynced && this.mode === 'schematic') {
                 targetComp.positions.physical = { x: snapped.x, y: snapped.y };
               }
             }

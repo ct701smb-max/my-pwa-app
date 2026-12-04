@@ -7,18 +7,39 @@ Object.assign(CircuitApp.prototype, {
     const pdfModal = document.getElementById('pdf-modal');
     const pdfForm = document.getElementById('pdf-form');
     const cancelBtn = document.getElementById('btn-modal-cancel');
+    const previewBtn = document.getElementById('btn-modal-preview');       // ★追加
+    const closePreviewBtn = document.getElementById('btn-close-preview');  // ★追加
+    const previewArea = document.getElementById('pdf-preview-area');       // ★追加
     const chkPowerOn = document.getElementById('chk-power-on');
 
     if (!pdfModal || !pdfForm) return;
 
-    cancelBtn?.addEventListener('click', () => pdfModal.classList.add('hidden'));
+    const closeAllModal = () => {
+      pdfModal.classList.add('hidden');
+      if (previewArea) previewArea.classList.add('hidden');
+    };
+
+    cancelBtn?.addEventListener('click', closeAllModal);
+
     pdfModal.addEventListener('click', (e) => {
-      if (e.target === pdfModal) pdfModal.classList.add('hidden');
+      if (e.target === pdfModal) closeAllModal();
     });
 
+    // ★追加：プレビュー閉じるボタン
+    closePreviewBtn?.addEventListener('click', () => {
+      previewArea?.classList.add('hidden');
+    });
+
+    // ★追加：プレビューボタン押下時（isPreview = true で実行）
+    previewBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.createPDFDocument(true);
+    });
+
+    // ダウンロード保存ボタン押下時（isPreview = false で実行）
     pdfForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      this.generatePDFDirectDownload();
+      this.createPDFDocument(false);
     });
 
     chkPowerOn?.addEventListener('change', (e) => {
@@ -199,13 +220,22 @@ Object.assign(CircuitApp.prototype, {
     return canvas.toDataURL('image/png');
   },
 
-  async generatePDFDirectDownload() {
-    // ※ 元の generatePDFDirectDownload() の中身をそのまま配置
+  async createPDFDocument(isPreview = false) {
     const submitBtn = document.getElementById('btn-modal-download');
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'PDF生成中...'; }
+    const previewBtn = document.getElementById('btn-modal-preview');
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (previewBtn) {
+      previewBtn.disabled = true;
+      if (isPreview) previewBtn.textContent = 'プレビュー生成中...';
+    }
+    if (!isPreview && submitBtn) {
+      submitBtn.textContent = 'PDF生成中...';
+    }
 
     const originalPowerState = this.powerOn;
     const chkPowerOn = document.getElementById('chk-power-on')?.checked ?? true;
+
     this.powerOn = chkPowerOn;
     if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
     if (typeof this.render === 'function') this.render();
@@ -496,7 +526,9 @@ Object.assign(CircuitApp.prototype, {
       container.innerHTML = fullHtml;
 
       const jsPDFLib = window.jspdf?.jsPDF || window.jsPDF;
-      if (!jsPDFLib || !window.html2canvas) throw new Error('jsPDF または html2canvas ライブラリが読み込まれていません。');
+      if (!jsPDFLib || !window.html2canvas) {
+        throw new Error('jsPDF または html2canvas ライブラリが読み込まれていません。');
+      }
 
       const targetPageIds = [];
       partsPageHtmlList.forEach((_, pIdx) => targetPageIds.push(`pdf-page-parts-${pIdx + 1}`));
@@ -515,21 +547,50 @@ Object.assign(CircuitApp.prototype, {
         pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, (canvas.height * pdfWidth) / canvas.width);
       }
 
-      const toHalf = (val) => (val || '').toString().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xfee0)).replace(/[^0-9]/g, '');
-      const gNum = toHalf(grade), cNum = toHalf(className);
-      let sNum = toHalf(studentNo);
-      if (sNum && sNum.length === 1) sNum = sNum.padStart(2, '0');
+      // ★ プレビュー表示とダウンロード保存の分岐
+      if (isPreview) {
+        const previewArea = document.getElementById('pdf-preview-area');
+        const previewFrame = document.getElementById('pdf-preview-frame');
 
-      pdf.save((gNum || cNum || sNum) ? `circuit-${gNum}${cNum}${sNum}.pdf` : 'circuit_report.pdf');
-      document.getElementById('pdf-modal')?.classList.add('hidden');
+        if (previewArea && previewFrame) {
+          const pdfBlob = pdf.output('blob');
+          const blobUrl = URL.createObjectURL(pdfBlob);
+
+          if (previewFrame.dataset.prevUrl) {
+            URL.revokeObjectURL(previewFrame.dataset.prevUrl);
+          }
+          previewFrame.dataset.prevUrl = blobUrl;
+          previewFrame.src = blobUrl;
+
+          previewArea.classList.remove('hidden');
+        }
+      } else {
+        const toHalf = (val) => (val || '').toString().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xfee0)).replace(/[^0-9]/g, '');
+        const gNum = toHalf(grade), cNum = toHalf(className);
+        let sNum = toHalf(studentNo);
+        if (sNum && sNum.length === 1) sNum = sNum.padStart(2, '0');
+
+        pdf.save((gNum || cNum || sNum) ? `circuit-${gNum}${cNum}${sNum}.pdf` : 'circuit_report.pdf');
+        document.getElementById('pdf-modal')?.classList.add('hidden');
+        document.getElementById('pdf-preview-area')?.classList.add('hidden');
+      }
     } catch (err) {
       console.error('PDF生成処理エラー:', err);
-      alert(`PDFの出力中にエラーが発生しました。\n【エラー理由】\n${err.message || err}`);
+      alert(`PDFの処理中にエラーが発生しました。\n【エラー理由】\n${err.message || err}`);
     } finally {
       this.powerOn = originalPowerState;
       if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
       if (typeof this.render === 'function') this.render();
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'PDFダウンロード保存'; }
+
+      const previewBtn = document.getElementById('btn-modal-preview');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'PDFダウンロード保存';
+      }
+      if (previewBtn) {
+        previewBtn.disabled = false;
+        previewBtn.textContent = '👁️ プレビュー';
+      }
     }
   }
 });

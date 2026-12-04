@@ -30,12 +30,15 @@
 </div>
 
       <div class="mode-tabs">
-        <button class="tab-btn active" data-mode="physical">実体配線図</button>
-        <button class="tab-btn" data-mode="schematic">回路図</button>
-        <button class="tab-btn" data-mode="breadboard">ブレッドボード</button>
-      </div>
+  <button class="tab-btn active" data-mode="schematic">回路図</button>
+  <button class="tab-btn" data-mode="physical">実体配線図</button>
+  <button class="tab-btn" data-mode="breadboard">ブレッドボード図</button>
+</div>
 
       <div class="action-buttons">
+          <button id="btn-sync-pos" class="btn" title="実体配線図と回路図の部品位置を連動">
+  🔗 位置連動: OFF
+</button>
         <button id="btn-power" class="btn btn-power-off" title="電源">
           <span class="icon">🔌</span><span class="btn-text">電源 OFF</span>
         </button>
@@ -119,7 +122,7 @@
     
     <!-- ★ コンテナ要素に変更してまとめる ★ -->
     <div class="mode-control-container">
-      <div class="mode-badge" id="mode-indicator">表示モード: 実体配線図</div>
+      <div class="mode-badge" id="mode-indicator">表示モード: 回路図</div>
       <button id="toggleStatusBtn" class="btn status-toggle-btn" title="ステータスバーの表示/非表示を切替">
         📝 ステータス（表示中）
       </button>
@@ -188,10 +191,23 @@
               </div>
             </div>
           </div>
-          <div class="modal-actions">
-            <button type="button" id="btn-modal-cancel" class="btn btn-icon">キャンセル</button>
-            <button type="submit" id="btn-modal-download" class="btn btn-primary">PDFダウンロード保存</button>
-          </div>
+          <!-- PDF作成モーダル内のボタンエリア例 -->
+<div class="modal-actions">
+  <button type="button" id="btn-modal-cancel" class="btn">キャンセル</button>
+  <!-- ★追加：プレビューボタン -->
+  <button type="button" id="btn-modal-preview" class="btn">👁️ プレビュー</button>
+  <button type="submit" id="btn-modal-download" class="btn btn-primary">PDFダウンロード保存</button>
+</div>
+
+<!-- ★追加：プレビュー表示エリア（初期は非表示） -->
+<div id="pdf-preview-area" class="hidden" style="margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #f1f5f9;">
+  <div style="padding: 6px 10px; background: #e2e8f0; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+    <span>📄 PDFプレビュー</span>
+    <button type="button" id="btn-close-preview" style="border: none; background: transparent; cursor: pointer; font-size: 14px;">✖</button>
+  </div>
+  <!-- ブラウザ標準のPDFビューア（iframe）でページ送りや拡大縮小も可能 -->
+  <iframe id="pdf-preview-frame" style="width: 100%; height: 420px; border: none; display: block;"></iframe>
+</div>
         </form>
       </div>
     </div>
