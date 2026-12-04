@@ -36,28 +36,24 @@ function insertTag(snippet) {
   if (typeof editor === 'undefined' || !editor) return;
 
   const doc = editor.getDoc();
-  const cursor = doc.getCursor();
-  const selection = doc.getSelection();
+  // 選択中の場合は選択範囲の「開始位置」、未選択の場合は「現在のカーソル位置」を取得
+  const startPos = doc.getCursor("from");
 
-  let formattedSnippet = snippet;
-  let cursorOffset = -1;
+  // $0 の位置を特定して除去
+  const cursorOffset = snippet.indexOf('$0');
+  const formattedSnippet = snippet.replace('$0', '');
 
-  if (selection) {
-    formattedSnippet = snippet.replace('$0', selection);
-  } else {
-    cursorOffset = snippet.indexOf('$0');
-    formattedSnippet = snippet.replace('$0', '');
-  }
-
+  // 選択範囲があれば上書き（置換）、なければカーソル位置に挿入
   doc.replaceSelection(formattedSnippet);
 
-  if (!selection && cursorOffset !== -1) {
+  // $0 が含まれていた場合、挿入開始位置を基準にカーソルを移動
+  if (cursorOffset !== -1) {
     const lines = snippet.substring(0, cursorOffset).split('\n');
     const lineOffset = lines.length - 1;
-    const chOffset = lineOffset === 0 ? cursor.ch + lines[0].length : lines[lineOffset].length;
+    const chOffset = lineOffset === 0 ? startPos.ch + lines[0].length : lines[lineOffset].length;
 
     doc.setCursor({
-      line: cursor.line + lineOffset,
+      line: startPos.line + lineOffset,
       ch: chOffset
     });
   }
