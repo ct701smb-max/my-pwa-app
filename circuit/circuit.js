@@ -24,19 +24,20 @@ class CircuitApp {
       });
     }
 
-    this.syncPosBtn = document.getElementById('btn-sync-pos');
+        this.syncPosBtn = document.getElementById('btn-sync-pos');
     if (this.syncPosBtn) {
       // 初期モードが回路図（schematic）なので最初から有効化＆ON表示にしておく
       this.syncPosBtn.disabled = false;
       this.syncPosBtn.style.opacity = '1';
-      this.syncPosBtn.textContent = '🔗 位置連動: ON'; // ★ ON表示にする
-      this.syncPosBtn.classList.add('active');          // ★ ONのスタイルを適用
+      this.syncPosBtn.innerHTML = '🔗<span class="btn-text"> 位置連動: ON</span>'; // ★ ON表示にする
+      this.syncPosBtn.classList.add('active');                                   // ★ ONのスタイルを適用
 
       this.syncPosBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.togglePositionSync();
       });
     }
+
       
     // 選択状態の管理
     this.selectedComponentIds = new Set();
@@ -64,18 +65,21 @@ class CircuitApp {
       breadboard: { scale: 1, panX: 0, panY: 0 }
     };
 
-    // DOM要素の取得
+        // DOM要素の取得
     this.initElements();
 
-    // 電源ボタンの初期表示設定
+    // 電源ボタンの初期表示設定（this.powerOn の初期値に合わせる）
     if (this.btnPower) {
-      this.btnPower.innerHTML = '<span class="icon">⚡</span><span class="btn-text">電源 ON</span>';
-      this.btnPower.className = 'btn btn-power-on';
+      this.btnPower.innerHTML = this.powerOn
+        ? '<span class="icon">⚡</span><span class="btn-text">電源 ON</span>'
+        : '<span class="icon">🔌</span><span class="btn-text">電源 OFF</span>';
+      this.btnPower.className = `btn ${this.powerOn ? 'btn-power-on' : 'btn-power-off'}`;
     }
 
     this.initEvents();
     this.loadState();
     this.render();
+
   }
 
   get scale() { return this.viewState[this.mode].scale; }
@@ -323,10 +327,10 @@ class CircuitApp {
           this.syncPosBtn.disabled = !isSchematic;
           this.syncPosBtn.style.opacity = isSchematic ? '1' : '0.5';
 
-          // 実体配線図やブレッドボード図に切り替わったら連動をOFFに戻す
+                    // 実体配線図やブレッドボード図に切り替わったら連動をOFFに戻す
           if (!isSchematic && this.isPositionSynced) {
             this.isPositionSynced = false;
-            this.syncPosBtn.textContent = '🔗 位置連動: OFF';
+            this.syncPosBtn.innerHTML = '🔗<span class="btn-text"> 位置連動: OFF</span>';
             this.syncPosBtn.classList.remove('active');
           }
         }
@@ -340,11 +344,13 @@ class CircuitApp {
       });
     });
 
-    // 2. 電源ボタン
+        // 2. 電源ボタン
     if (this.btnPower) {
       this.btnPower.addEventListener('click', () => {
         this.powerOn = !this.powerOn;
-        this.btnPower.textContent = this.powerOn ? '⚡ 電源 ON' : '🔌 電源 OFF';
+        this.btnPower.innerHTML = this.powerOn
+          ? '<span class="icon">⚡</span><span class="btn-text">電源 ON</span>'
+          : '<span class="icon">🔌</span><span class="btn-text">電源 OFF</span>';
         this.btnPower.className = `btn ${this.powerOn ? 'btn-power-on' : 'btn-power-off'}`;
 
         const chkPowerOn = document.getElementById('chk-power-on');
@@ -354,6 +360,7 @@ class CircuitApp {
         this.render();
       });
     }
+
 
     // 3. 削除・ツールバー・データ操作ボタン
     document.getElementById('btn-delete')?.addEventListener('click', () => this.deleteSelected());
@@ -1104,12 +1111,12 @@ class CircuitApp {
 
     this.isPositionSynced = !this.isPositionSynced;
 
-    if (this.syncPosBtn) {
+        if (this.syncPosBtn) {
       if (this.isPositionSynced) {
-        this.syncPosBtn.textContent = '🔗 位置連動: ON';
+        this.syncPosBtn.innerHTML = '🔗<span class="btn-text"> 位置連動: ON</span>';
         this.syncPosBtn.classList.add('active');
       } else {
-        this.syncPosBtn.textContent = '🔗 位置連動: OFF';
+        this.syncPosBtn.innerHTML = '🔗<span class="btn-text"> 位置連動: OFF</span>';
         this.syncPosBtn.classList.remove('active');
       }
     }
