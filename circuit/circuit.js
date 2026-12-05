@@ -1250,6 +1250,35 @@ class CircuitApp {
     this.propToolbar.style.display = 'none';
   }
 
+  toggleSwitchComponent(comp) {
+    if (!comp || comp.type !== 'switch') return false;
+
+    const now = Date.now();
+    if (typeof comp._lastSwitchToggleAt === 'number' && (now - comp._lastSwitchToggleAt) < 80) {
+      return false;
+    }
+    comp._lastSwitchToggleAt = now;
+
+    if (comp.switchType === 'toggle') {
+      const sequence = [0, 1, 0, 2];
+      let currentIndex = typeof comp.seqIndex === 'number'
+        ? comp.seqIndex
+        : sequence.indexOf(Number(comp.state));
+      if (currentIndex === -1) currentIndex = 0;
+
+      const nextIndex = (currentIndex + 1) % sequence.length;
+      comp.seqIndex = nextIndex;
+      comp.state = sequence[nextIndex];
+    } else {
+      const currentVisual = typeof this.getSwitchVisualState === 'function'
+        ? this.getSwitchVisualState(comp).isClosed
+        : Boolean(comp.state);
+      comp.state = !currentVisual;
+    }
+
+    return true;
+  }
+
   render() {
     if (!this.viewportGroup) return;
     this.viewportGroup.innerHTML = '';
@@ -1431,7 +1460,7 @@ class CircuitApp {
       }
       g.appendChild(bodyG);
 
-      // 端子の描画・接続イベント
+      // 端子の描画・接続イベント（スイッチ状態は一切変更せず、親パーツ選択＋配線操作のみ行う）
       (comp.terminals || []).forEach(term => {
         const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circle.setAttribute('cx', term.relX);
@@ -1443,9 +1472,12 @@ class CircuitApp {
         circle.setAttribute('class', 'terminal');
 
         circle.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch' && !e.isPrimary) return;
           e.stopPropagation();
 
           this.selectedComponentIds.clear();
+          this.selectedComponentIds.add(comp.id);
+          this.selectedWireIds.clear();
           this.selectedWireId = null;
 
           if (!this.connectingStart) {
@@ -1470,6 +1502,7 @@ class CircuitApp {
             this.connectingStart = null;
             this.tempWirePos = null;
           }
+          this.updatePropertyToolbar();
           this.render();
         });
 
@@ -1478,6 +1511,7 @@ class CircuitApp {
 
       // コンポーネントのクリック・ドラッグ移動
       g.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' && !e.isPrimary) return;
         if (e.target.classList.contains('terminal')) return;
         e.stopPropagation();
 
@@ -1497,26 +1531,16 @@ class CircuitApp {
           this.selectedComponentIds.add(comp.id);
         }
 
-        this.updatePropertyToolbar();
-
+        let switchedNow = false;
         if (comp.type === 'switch') {
-          if (comp.switchType === 'toggle') {
-            const sequence = [0, 1, 0, 2];
-            let currentIndex = typeof comp.seqIndex === 'number'
-              ? comp.seqIndex
-              : sequence.indexOf(comp.state);
-            if (currentIndex === -1) currentIndex = 0;
-
-            const nextIndex = (currentIndex + 1) % sequence.length;
-            comp.seqIndex = nextIndex;
-            comp.state = sequence[nextIndex];
-          } else {
-            comp.state = !comp.state;
+          switchedNow = this.toggleSwitchComponent(comp);
+          if (switchedNow) {
+            this.saveState();
+            if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
           }
-          this.saveState();
-          if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
         }
 
+        this.updatePropertyToolbar();
         this.render();
 
         let isDragging = true;
@@ -1533,7 +1557,6 @@ class CircuitApp {
           }
         });
 
-        // 複数選択時（全選択含む）に動かす対象配線の初期 bendPos を記録
         const initialWireBends = new Map();
         if (this.selectedComponentIds.size > 1) {
           const isBbMode = this.mode === 'breadboard';
@@ -1552,10 +1575,14 @@ class CircuitApp {
           });
         }
 
+        let hasMoved = false;
+
         const onMove = (moveEvt) => {
           if (!isDragging) return;
+          if (moveEvt.pointerType === 'touch' && !moveEvt.isPrimary) return;
           const dx = (moveEvt.clientX - startX) / this.scale;
           const dy = (moveEvt.clientY - startY) / this.scale;
+          if (Math.hypot(dx, dy) > 2) hasMoved = true;
 
           const anchorInit = initialPositions.get(anchorId);
           const anchorSnapped = anchorInit
@@ -1573,10 +1600,8 @@ class CircuitApp {
                 : this.snapToGrid(initP.x + dx, initP.y + dy);
               if (!targetComp.positions) targetComp.positions = {};
 
-              // 現在のモードの座標を更新
               targetComp.positions[this.mode] = { x: snapped.x, y: snapped.y };
 
-              // 回路図モードかつ位置連動ONのとき、実体配線図の座標も一致させる
               if (this.isPositionSynced && this.mode === 'schematic') {
                 targetComp.positions.physical = { x: snapped.x, y: snapped.y };
               }
@@ -1604,12 +1629,16 @@ class CircuitApp {
             isDragging = false;
             window.removeEventListener('pointermove', onMove);
             window.removeEventListener('pointerup', onUp);
-            this.saveState();
+            window.removeEventListener('pointercancel', onUp);
+            if (hasMoved && !switchedNow) {
+              this.saveState();
+            }
           }
         };
 
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       });
 
       this.viewportGroup.appendChild(g);
