@@ -292,56 +292,6 @@ class CircuitApp {
   }
 
   // --------------------------------------------------------------------------
-  // 電源オフ時の導通・スイッチ状態リセット
-  // --------------------------------------------------------------------------
-  resetConductionOnPowerOff() {
-    (this.components || []).forEach(comp => {
-      if (!comp || typeof comp !== 'object') return;
-
-      if (comp.type === 'switch') {
-        if (comp.switchType === 'toggle') {
-          comp.state = 0;
-          comp.seqIndex = 0;
-        } else {
-          comp.state = false;
-        }
-        comp._lastSwitchToggleAt = 0;
-      }
-
-      if ('powered' in comp) comp.powered = false;
-      if ('active' in comp) comp.active = false;
-      if ('conducting' in comp) comp.conducting = false;
-      if ('isConducting' in comp) comp.isConducting = false;
-      if ('isActive' in comp) comp.isActive = false;
-      if ('current' in comp) comp.current = 0;
-      if ('voltageState' in comp) comp.voltageState = 0;
-      if ('_powered' in comp) comp._powered = false;
-      if ('_active' in comp) comp._active = false;
-      if ('_conducting' in comp) comp._conducting = false;
-      if ('_current' in comp) comp._current = 0;
-
-      if (Array.isArray(comp.terminals)) {
-        comp.terminals.forEach(term => {
-          if (!term || typeof term !== 'object') return;
-          if ('powered' in term) term.powered = false;
-          if ('active' in term) term.active = false;
-          if ('conducting' in term) term.conducting = false;
-          if ('current' in term) term.current = 0;
-          if ('voltage' in term) term.voltage = 0;
-        });
-      }
-    });
-
-    (this.wires || []).forEach(wire => {
-      if (!wire || typeof wire !== 'object') return;
-      if ('powered' in wire) wire.powered = false;
-      if ('active' in wire) wire.active = false;
-      if ('conducting' in wire) wire.conducting = false;
-      if ('current' in wire) wire.current = 0;
-    });
-  }
-
-  // --------------------------------------------------------------------------
   // 選択要素のコピー・貼り付け・削除
   // --------------------------------------------------------------------------
   copySelected() {
@@ -692,10 +642,6 @@ class CircuitApp {
 
         const chkPowerOn = document.getElementById('chk-power-on');
         if (chkPowerOn) chkPowerOn.checked = this.powerOn;
-
-        if (!this.powerOn) {
-          this.resetConductionOnPowerOff();
-        }
 
         if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
         this.render();
@@ -1749,8 +1695,8 @@ class CircuitApp {
         g.appendChild(selRect);
       }
 
-      const isCompWorking = this.powerOn ? (activeMap.get(comp.id) || false) : false;
-      const compCurrent = this.powerOn ? (currentMap.get(comp.id) || 0) : 0;
+      const isCompWorking = activeMap.get(comp.id) || false;
+      const compCurrent = currentMap.get(comp.id) || 0;
 
       const bodyG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       bodyG.setAttribute('transform', `rotate(${rot})`);
