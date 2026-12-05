@@ -12,6 +12,7 @@ class CircuitApp {
 
     // 表示フラグとカウンターの初期化
     this.isStatusVisible = true;
+    this.isVerifyMode = false; // false: 編集操作表示 / true: 動作確認モード（操作ボタン非表示・端子接続不可・配線色変更不可）
     this.isPositionSynced = true;
     this.circuitLabelCounter = 1;
     this.clipboard = null;
@@ -22,7 +23,17 @@ class CircuitApp {
         e.stopPropagation();
         this.toggleStatusVisibility();
       });
+      this.initVerifyModeButton();
     }
+
+    this.initResponsiveToolbarStyles();
+    this.updateStatusButtonLabel();
+    this.updateVerifyModeButton();
+
+    window.addEventListener('resize', () => {
+      this.updateStatusButtonLabel();
+      this.updateVerifyModeButton();
+    });
 
     this.syncPosBtn = document.getElementById('btn-sync-pos');
     if (this.syncPosBtn) {
@@ -86,6 +97,10 @@ class CircuitApp {
   set panX(val) { this.viewState[this.mode].panX = val; }
   get panY() { return this.viewState[this.mode].panY; }
   set panY(val) { this.viewState[this.mode].panY = val; }
+
+  isMobileViewport() {
+    return window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
+  }
 
   // --------------------------------------------------------------------------
   // 座標・表示パーツ取得ヘルパー
@@ -353,6 +368,121 @@ class CircuitApp {
     this.confirmModal = document.getElementById('confirm-modal');
     this.modalOkBtn = document.getElementById('modal-ok-btn');
     this.modalCancelBtn = document.getElementById('modal-cancel-btn');
+  }
+
+  initResponsiveToolbarStyles() {
+    if (document.getElementById('mobile-toolbar-fix-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'mobile-toolbar-fix-style';
+    style.textContent = `
+      @media (max-width: 600px) {
+        .mode-tabs,
+        .tab-group,
+        .tabs {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+          max-width: 100%;
+          box-sizing: border-box;
+        }
+
+        .mode-tabs .tab-btn,
+        .tab-group .tab-btn,
+        .tabs .tab-btn,
+        .tab-btn {
+          flex: 1 1 auto;
+          min-width: 0;
+          padding: 5px 7px;
+          font-size: 0.75rem;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+
+        #toggleStatusBtn,
+        #toggleVerifyBtn {
+          display: inline-flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 4px 7px !important;
+          font-size: 0.7rem !important;
+          line-height: 1.25 !important;
+          max-width: 100%;
+          box-sizing: border-box;
+          white-space: normal;
+          text-align: center;
+          vertical-align: middle;
+        }
+
+        #toggleVerifyBtn {
+          margin-left: 4px !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  updateStatusButtonLabel() {
+    if (!this.toggleStatusBtn) return;
+    const isMobile = this.isMobileViewport();
+    if (this.isStatusVisible) {
+      this.toggleStatusBtn.innerHTML = isMobile
+        ? '📃 ステータス<br>(表示中)'
+        : '📃 ステータス（表示中）';
+      this.toggleStatusBtn.classList.remove('active');
+    } else {
+      this.toggleStatusBtn.innerHTML = isMobile
+        ? '⛔️ ステータス<br>(非表示中)'
+        : '⛔️ ステータス（非表示中）';
+      this.toggleStatusBtn.classList.add('active');
+    }
+  }
+
+  initVerifyModeButton() {
+    if (!this.toggleStatusBtn || document.getElementById('toggleVerifyBtn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'toggleVerifyBtn';
+    btn.type = 'button';
+    btn.className = this.toggleStatusBtn.className || 'btn';
+    btn.style.marginLeft = '6px';
+    this.toggleStatusBtn.insertAdjacentElement('afterend', btn);
+    this.toggleVerifyBtn = btn;
+    this.updateVerifyModeButton();
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleVerifyMode();
+    });
+  }
+
+  updateVerifyModeButton() {
+    if (!this.toggleVerifyBtn) return;
+    const isMobile = this.isMobileViewport();
+    if (this.isVerifyMode) {
+      this.toggleVerifyBtn.innerHTML = isMobile
+        ? '🎛️ パーツ操作<br>(非表示・動作確認)'
+        : '🎛️ パーツ操作: 非表示（動作確認）';
+      this.toggleVerifyBtn.classList.add('active');
+    } else {
+      this.toggleVerifyBtn.innerHTML = isMobile
+        ? '🎛️ パーツ操作<br>(表示中)'
+        : '🎛️ パーツ操作: 表示中';
+      this.toggleVerifyBtn.classList.remove('active');
+    }
+  }
+
+  toggleVerifyMode() {
+    this.isVerifyMode = !this.isVerifyMode;
+    if (this.isVerifyMode) {
+      this.connectingStart = null;
+      this.tempWirePos = null;
+      this.selectedHole = null;
+    }
+    this.updateVerifyModeButton();
+    this.updatePropertyToolbar();
+    this.render();
   }
 
   initEvents() {
@@ -706,8 +836,8 @@ class CircuitApp {
       }
 
       const isComponent = e.target.closest('.component-group');
-      const isTerminal = e.target.classList.contains('terminal');
-      const isHole = e.target.classList.contains('bb-hole');
+      const isTerminal = !this.isVerifyMode && e.target.classList.contains('terminal');
+      const isHole = !this.isVerifyMode && e.target.classList.contains('bb-hole');
       const isWire = e.target.closest('.wire') || e.target.classList.contains('wire');
 
       if (!isComponent && !isTerminal && !isHole && !isWire) {
@@ -1173,15 +1303,7 @@ class CircuitApp {
     if (this.statusBar) {
       this.statusBar.classList.toggle('hidden', !this.isStatusVisible);
     }
-    if (this.toggleStatusBtn) {
-      if (this.isStatusVisible) {
-        this.toggleStatusBtn.textContent = '📃 ステータス（表示中）';
-        this.toggleStatusBtn.classList.remove('active');
-      } else {
-        this.toggleStatusBtn.textContent = '⛔️ ステータス（非表示中）';
-        this.toggleStatusBtn.classList.add('active');
-      }
-    }
+    this.updateStatusButtonLabel();
   }
 
   togglePositionSync() {
@@ -1394,7 +1516,7 @@ class CircuitApp {
     });
 
     // 2. ドラッグ作成中の仮配線
-    if (this.connectingStart && this.tempWirePos) {
+    if (!this.isVerifyMode && this.connectingStart && this.tempWirePos) {
       const p1 = this.getTerminalPos(this.connectingStart.compId, this.connectingStart.termId);
       if (p1) {
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -1460,7 +1582,7 @@ class CircuitApp {
       }
       g.appendChild(bodyG);
 
-      // 端子の描画・接続イベント（スイッチ状態は一切変更せず、親パーツ選択＋配線操作のみ行う）
+      // 端子の描画・接続イベント
       (comp.terminals || []).forEach(term => {
         const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circle.setAttribute('cx', term.relX);
@@ -1471,40 +1593,45 @@ class CircuitApp {
         circle.setAttribute('stroke-width', '2');
         circle.setAttribute('class', 'terminal');
 
-        circle.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'touch' && !e.isPrimary) return;
-          e.stopPropagation();
+        // 動作確認モード時は端子選択・配線操作を無効化し、パーツ本体のクリックに委ねる
+        if (this.isVerifyMode) {
+          circle.style.pointerEvents = 'none';
+        } else {
+          circle.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'touch' && !e.isPrimary) return;
+            e.stopPropagation();
 
-          this.selectedComponentIds.clear();
-          this.selectedComponentIds.add(comp.id);
-          this.selectedWireIds.clear();
-          this.selectedWireId = null;
+            this.selectedComponentIds.clear();
+            this.selectedComponentIds.add(comp.id);
+            this.selectedWireIds.clear();
+            this.selectedWireId = null;
 
-          if (!this.connectingStart) {
-            this.connectingStart = { compId: comp.id, termId: term.id };
-          } else {
-            if (this.connectingStart.termId !== term.id) {
-              this.wires.push({
-                id: 'wire_' + Date.now(),
-                mode: this.mode,
-                isBreadboard: this.mode === 'breadboard',
-                fromCompId: this.connectingStart.compId,
-                fromTermId: this.connectingStart.termId,
-                toCompId: comp.id,
-                toTermId: term.id,
-                midOffsetX: 0,
-                midOffsetY: 0,
-                bendPos: null
-              });
-              this.saveState();
-              if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
+            if (!this.connectingStart) {
+              this.connectingStart = { compId: comp.id, termId: term.id };
+            } else {
+              if (this.connectingStart.termId !== term.id) {
+                this.wires.push({
+                  id: 'wire_' + Date.now(),
+                  mode: this.mode,
+                  isBreadboard: this.mode === 'breadboard',
+                  fromCompId: this.connectingStart.compId,
+                  fromTermId: this.connectingStart.termId,
+                  toCompId: comp.id,
+                  toTermId: term.id,
+                  midOffsetX: 0,
+                  midOffsetY: 0,
+                  bendPos: null
+                });
+                this.saveState();
+                if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
+              }
+              this.connectingStart = null;
+              this.tempWirePos = null;
             }
-            this.connectingStart = null;
-            this.tempWirePos = null;
-          }
-          this.updatePropertyToolbar();
-          this.render();
-        });
+            this.updatePropertyToolbar();
+            this.render();
+          });
+        }
 
         g.appendChild(circle);
       });
@@ -1512,7 +1639,7 @@ class CircuitApp {
       // コンポーネントのクリック・ドラッグ移動
       g.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch' && !e.isPrimary) return;
-        if (e.target.classList.contains('terminal')) return;
+        if (!this.isVerifyMode && e.target.classList.contains('terminal')) return;
         e.stopPropagation();
 
         if (this.connectingStart) {
@@ -1649,6 +1776,12 @@ class CircuitApp {
 
   updatePropertyToolbar() {
     if (!this.propToolbar) return;
+
+    // 動作確認モード時はパーツ操作・配線色変更ツールバーを非表示にする
+    if (this.isVerifyMode) {
+      this.hidePropertyToolbar();
+      return;
+    }
 
     // 1. 配線が選択されている場合
     if (this.selectedWireIds && this.selectedWireIds.size > 0) {
