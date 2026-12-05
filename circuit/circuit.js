@@ -102,9 +102,90 @@ class CircuitApp {
     return window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
   }
 
+  supportsWireBendDrag() {
+    return this.mode === 'schematic' || this.mode === 'physical';
+  }
+
   // --------------------------------------------------------------------------
-  // 座標・表示パーツ取得ヘルパー
+  // 座標・表示パーツ・モード別配線形状ヘルパー
   // --------------------------------------------------------------------------
+  normalizeWiresByMode() {
+    if (!Array.isArray(this.wires)) return;
+    this.wires.forEach(wire => {
+      if (!wire || typeof wire !== 'object') return;
+      if (!wire.bendPosByMode || typeof wire.bendPosByMode !== 'object') {
+        wire.bendPosByMode = {};
+      }
+      if (!wire.offsetByMode || typeof wire.offsetByMode !== 'object') {
+        wire.offsetByMode = {};
+      }
+
+      const originMode = wire.mode || (wire.isBreadboard ? 'breadboard' : 'schematic');
+      if (wire.bendPos && typeof wire.bendPos.x === 'number' && typeof wire.bendPos.y === 'number') {
+        if (!wire.bendPosByMode[originMode]) {
+          wire.bendPosByMode[originMode] = { x: wire.bendPos.x, y: wire.bendPos.y };
+        }
+      }
+
+      if (
+        (typeof wire.midOffsetX === 'number' && wire.midOffsetX !== 0) ||
+        (typeof wire.midOffsetY === 'number' && wire.midOffsetY !== 0)
+      ) {
+        if (!wire.offsetByMode[originMode]) {
+          wire.offsetByMode[originMode] = {
+            midOffsetX: wire.midOffsetX || 0,
+            midOffsetY: wire.midOffsetY || 0
+          };
+        }
+      }
+    });
+  }
+
+  getWireBendPos(wire, mode = this.mode) {
+    if (!wire) return null;
+    if (wire.bendPosByMode && wire.bendPosByMode[mode]) {
+      const bp = wire.bendPosByMode[mode];
+      if (typeof bp.x === 'number' && typeof bp.y === 'number') {
+        return { x: bp.x, y: bp.y };
+      }
+    }
+    const originMode = wire.mode || (wire.isBreadboard ? 'breadboard' : 'schematic');
+    if (originMode === mode && wire.bendPos && typeof wire.bendPos.x === 'number' && typeof wire.bendPos.y === 'number') {
+      return { x: wire.bendPos.x, y: wire.bendPos.y };
+    }
+    return null;
+  }
+
+  setWireBendPos(wire, bendPos, mode = this.mode) {
+    if (!wire) return;
+    if (!wire.bendPosByMode || typeof wire.bendPosByMode !== 'object') {
+      wire.bendPosByMode = {};
+    }
+    if (bendPos && typeof bendPos.x === 'number' && typeof bendPos.y === 'number') {
+      wire.bendPosByMode[mode] = { x: bendPos.x, y: bendPos.y };
+    } else {
+      delete wire.bendPosByMode[mode];
+    }
+  }
+
+  getWireOffset(wire, mode = this.mode) {
+    if (!wire) return { midOffsetX: 0, midOffsetY: 0 };
+    if (wire.offsetByMode && wire.offsetByMode[mode]) {
+      return {
+        midOffsetX: wire.offsetByMode[mode].midOffsetX || 0,
+        midOffsetY: wire.offsetByMode[mode].midOffsetY || 0
+      };
+    }
+    const originMode = wire.mode || (wire.isBreadboard ? 'breadboard' : 'schematic');
+    if (originMode === mode) {
+      return {
+        midOffsetX: wire.midOffsetX || 0,
+        midOffsetY: wire.midOffsetY || 0
+      };
+    }
+    return { midOffsetX: 0, midOffsetY: 0 };
+  }
+
   clientToSvgPos(clientX, clientY) {
     const rect = this.svg.getBoundingClientRect();
     return {
@@ -148,9 +229,10 @@ class CircuitApp {
   }
 
   getSchematicWirePoints(wire, p1, p2) {
-    if (wire && wire.bendPos && typeof wire.bendPos.x === 'number' && typeof wire.bendPos.y === 'number') {
-      const bx = wire.bendPos.x;
-      const by = wire.bendPos.y;
+    const bend = this.getWireBendPos(wire, 'schematic');
+    if (bend) {
+      const bx = bend.x;
+      const by = bend.y;
       return [
         p1,
         { x: bx, y: p1.y },
@@ -160,8 +242,7 @@ class CircuitApp {
       ];
     }
 
-    const offsetX = (wire && wire.midOffsetX) || 0;
-    const offsetY = (wire && wire.midOffsetY) || 0;
+    const { midOffsetX: offsetX, midOffsetY: offsetY } = this.getWireOffset(wire, 'schematic');
 
     if (offsetY !== 0) {
       const yMid = (p1.y + p2.y) / 2 + offsetY;
@@ -186,6 +267,23 @@ class CircuitApp {
       { x: midX, y: p2.y },
       p2
     ];
+  }
+
+  getPhysicalControlPoint(wire, p1, p2) {
+    const bend = this.getWireBendPos(wire, 'physical');
+    if (bend) {
+      return { x: bend.x, y: bend.y };
+    }
+    const { midOffsetX: offsetX, midOffsetY: offsetY } = this.getWireOffset(wire, 'physical');
+    return {
+      x: (p1.x + p2.x) / 2 + offsetX,
+      y: (p1.y + p2.y) / 2 + 25 + offsetY
+    };
+  }
+
+  getPhysicalWirePathData(wire, p1, p2) {
+    const ctrl = this.getPhysicalControlPoint(wire, p1, p2);
+    return `M ${p1.x} ${p1.y} Q ${ctrl.x} ${ctrl.y} ${p2.x} ${p2.y}`;
   }
 
   pointsToSvgPath(pts) {
@@ -288,6 +386,15 @@ class CircuitApp {
         oldWire.bendPos.x += OFFSET;
         oldWire.bendPos.y += OFFSET;
       }
+      if (oldWire.bendPosByMode && typeof oldWire.bendPosByMode === 'object') {
+        Object.keys(oldWire.bendPosByMode).forEach(m => {
+          const bp = oldWire.bendPosByMode[m];
+          if (bp && typeof bp.x === 'number' && typeof bp.y === 'number') {
+            bp.x += OFFSET;
+            bp.y += OFFSET;
+          }
+        });
+      }
 
       const newWire = JSON.parse(JSON.stringify(oldWire));
       newWire.id = 'wire_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
@@ -302,6 +409,7 @@ class CircuitApp {
 
     this.components.push(...newComps);
     this.wires.push(...newWires);
+    this.normalizeWiresByMode();
 
     if (typeof this.updateCircuitLabelNumbers === 'function') {
       this.updateCircuitLabelNumbers();
@@ -731,7 +839,7 @@ class CircuitApp {
       if (e.target === modal) closeModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
     });
   }
 
@@ -852,11 +960,12 @@ class CircuitApp {
             : null);
 
         const hadSelectedWire = activeWireId !== null;
-        const isSchematicWireMove = this.mode === 'schematic' && hadSelectedWire;
-        const targetWire = isSchematicWireMove
+        const isWireBendMove = this.supportsWireBendDrag() && hadSelectedWire;
+        const targetWire = isWireBendMove
           ? (this.wires || []).find(w => w.id === activeWireId)
           : null;
 
+        const currentMode = this.mode;
         let p1 = null;
         let p2 = null;
         if (targetWire) {
@@ -868,15 +977,18 @@ class CircuitApp {
             : targetWire.toPos;
         }
 
+        const existingBend = targetWire ? this.getWireBendPos(targetWire, currentMode) : null;
         const initialBend =
-          targetWire && targetWire.bendPos
-            ? { x: targetWire.bendPos.x, y: targetWire.bendPos.y }
-            : p1 && p2
-              ? {
-                  x: (p1.x + p2.x) / 2 + (targetWire?.midOffsetX || 0),
-                  y: (p1.y + p2.y) / 2 + (targetWire?.midOffsetY || 0)
-                }
-              : { x: startX, y: startY };
+          existingBend
+            ? { x: existingBend.x, y: existingBend.y }
+            : currentMode === 'physical' && p1 && p2
+              ? this.getPhysicalControlPoint(targetWire, p1, p2)
+              : p1 && p2
+                ? {
+                    x: (p1.x + p2.x) / 2 + (this.getWireOffset(targetWire, currentMode).midOffsetX || 0),
+                    y: (p1.y + p2.y) / 2 + (this.getWireOffset(targetWire, currentMode).midOffsetY || 0)
+                  }
+                : { x: startX, y: startY };
 
         try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
 
@@ -890,7 +1002,7 @@ class CircuitApp {
           const dy = curPos.y - startY;
 
           if (!isSelecting && !isDraggingWire && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
-            if (isSchematicWireMove && targetWire) {
+            if (isWireBendMove && targetWire) {
               isDraggingWire = true;
             } else if (!hadSelectedWire) {
               isSelecting = true;
@@ -899,7 +1011,7 @@ class CircuitApp {
 
           if (isDraggingWire && targetWire) {
             const snapped = this.snapToGrid(initialBend.x + dx, initialBend.y + dy);
-            targetWire.bendPos = { x: snapped.x, y: snapped.y };
+            this.setWireBendPos(targetWire, { x: snapped.x, y: snapped.y }, currentMode);
             this.render();
             this.updatePropertyToolbar();
           }
@@ -1004,16 +1116,15 @@ class CircuitApp {
       }
       return false;
     } else if (this.mode === 'physical') {
-      const steps = 10;
+      const ctrl = this.getPhysicalControlPoint(wire, p1, p2);
+      const steps = 16;
       let prevX = p1.x;
       let prevY = p1.y;
-      const midX = (p1.x + p2.x) / 2;
-      const midY = (p1.y + p2.y) / 2 + 25;
 
       for (let i = 1; i <= steps; i++) {
         const t = i / steps;
-        const currX = (1 - t) * (1 - t) * p1.x + 2 * (1 - t) * t * midX + t * t * p2.x;
-        const currY = (1 - t) * (1 - t) * p1.y + 2 * (1 - t) * t * midY + t * t * p2.y;
+        const currX = (1 - t) * (1 - t) * p1.x + 2 * (1 - t) * t * ctrl.x + t * t * p2.x;
+        const currY = (1 - t) * (1 - t) * p1.y + 2 * (1 - t) * t * ctrl.y + t * t * p2.y;
         if (this.isLineIntersectBox(prevX, prevY, currX, currY, box)) return true;
         prevX = currX;
         prevY = currY;
@@ -1113,6 +1224,7 @@ class CircuitApp {
         if (data.components && data.wires) {
           this.components = data.components;
           this.wires = data.wires;
+          this.normalizeWiresByMode();
           if (data.viewState) this.viewState = data.viewState;
           this.components.forEach(c => {
             if (c.rotation === undefined) c.rotation = { physical: 0, schematic: 0, breadboard: 0 };
@@ -1141,6 +1253,7 @@ class CircuitApp {
 
   saveToLocalStorage() {
     try {
+      this.normalizeWiresByMode();
       const state = JSON.stringify({
         components: this.components,
         wires: this.wires,
@@ -1157,6 +1270,7 @@ class CircuitApp {
     if (this.historyIndex < this.history.length - 1) {
       this.history = this.history.slice(0, this.historyIndex + 1);
     }
+    this.normalizeWiresByMode();
     const state = JSON.stringify({
       components: this.components,
       wires: this.wires,
@@ -1181,6 +1295,7 @@ class CircuitApp {
         const data = JSON.parse(saved);
         this.components = data.components || [];
         this.wires = data.wires || [];
+        this.normalizeWiresByMode();
         if (data.viewState) this.viewState = data.viewState;
         if (data.circuitLabelCounter !== undefined) this.circuitLabelCounter = data.circuitLabelCounter;
 
@@ -1213,6 +1328,7 @@ class CircuitApp {
       const data = JSON.parse(this.history[this.historyIndex]);
       this.components = data.components || [];
       this.wires = data.wires || [];
+      this.normalizeWiresByMode();
       if (data.viewState) this.viewState = data.viewState;
 
       this.selectedComponentIds.clear();
@@ -1232,6 +1348,7 @@ class CircuitApp {
       const data = JSON.parse(this.history[this.historyIndex]);
       this.components = data.components || [];
       this.wires = data.wires || [];
+      this.normalizeWiresByMode();
       if (data.viewState) this.viewState = data.viewState;
 
       this.selectedComponentIds.clear();
@@ -1322,7 +1439,7 @@ class CircuitApp {
       }
     }
 
-    // ONにした瞬間に、回路図の配置を実体配線図に一致させる
+    // ONにした瞬間に、回路図のパーツ配置を実体配線図に一致させる（配線形状は各モード独立のまま維持）
     if (this.isPositionSynced) {
       (this.components || []).forEach(comp => {
         if (!comp.isBreadboard) {
@@ -1403,6 +1520,7 @@ class CircuitApp {
 
   render() {
     if (!this.viewportGroup) return;
+    this.normalizeWiresByMode();
     this.viewportGroup.innerHTML = '';
     this.viewportGroup.setAttribute('transform', `translate(${this.panX}, ${this.panY}) scale(${this.scale})`);
 
@@ -1440,7 +1558,7 @@ class CircuitApp {
         } else if (this.mode === 'breadboard') {
           d = `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
         } else {
-          d = `M ${p1.x} ${p1.y} Q ${(p1.x + p2.x) / 2} ${(p1.y + p2.y) / 2 + 25} ${p2.x} ${p2.y}`;
+          d = this.getPhysicalWirePathData(wire, p1, p2);
         }
 
         line.setAttribute('d', d);
@@ -1472,16 +1590,21 @@ class CircuitApp {
           this.updatePropertyToolbar();
           this.render();
 
-          if (this.mode === 'schematic') {
+          if (this.supportsWireBendDrag()) {
+            const currentMode = this.mode;
             let isDragging = false;
             const startPointer = this.clientToSvgPos(e.clientX, e.clientY);
+            const savedBend = this.getWireBendPos(wire, currentMode);
+            const offset = this.getWireOffset(wire, currentMode);
             const initialBend =
-              wire.bendPos && typeof wire.bendPos.x === 'number' && typeof wire.bendPos.y === 'number'
-                ? { x: wire.bendPos.x, y: wire.bendPos.y }
-                : {
-                    x: (p1.x + p2.x) / 2 + (wire.midOffsetX || 0),
-                    y: (p1.y + p2.y) / 2 + (wire.midOffsetY || 0)
-                  };
+              savedBend
+                ? { x: savedBend.x, y: savedBend.y }
+                : currentMode === 'physical'
+                  ? this.getPhysicalControlPoint(wire, p1, p2)
+                  : {
+                      x: (p1.x + p2.x) / 2 + (offset.midOffsetX || 0),
+                      y: (p1.y + p2.y) / 2 + (offset.midOffsetY || 0)
+                    };
 
             const onPointerMove = (moveEvt) => {
               const curPointer = this.clientToSvgPos(moveEvt.clientX, moveEvt.clientY);
@@ -1491,7 +1614,7 @@ class CircuitApp {
 
               if (isDragging) {
                 const snapped = this.snapToGrid(initialBend.x + dx, initialBend.y + dy);
-                wire.bendPos = { x: snapped.x, y: snapped.y };
+                this.setWireBendPos(wire, { x: snapped.x, y: snapped.y }, currentMode);
                 this.render();
                 this.updatePropertyToolbar();
               }
@@ -1620,7 +1743,9 @@ class CircuitApp {
                   toTermId: term.id,
                   midOffsetX: 0,
                   midOffsetY: 0,
-                  bendPos: null
+                  bendPos: null,
+                  bendPosByMode: {},
+                  offsetByMode: {}
                 });
                 this.saveState();
                 if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
@@ -1673,6 +1798,7 @@ class CircuitApp {
         let isDragging = true;
         const startX = e.clientX;
         const startY = e.clientY;
+        const activeMode = this.mode;
         const initialPositions = new Map();
         const anchorId = comp.id;
 
@@ -1686,7 +1812,7 @@ class CircuitApp {
 
         const initialWireBends = new Map();
         if (this.selectedComponentIds.size > 1) {
-          const isBbMode = this.mode === 'breadboard';
+          const isBbMode = activeMode === 'breadboard';
           (this.wires || []).forEach(w => {
             const isWireBb = w.isBreadboard === true || w.mode === 'breadboard';
             if (isBbMode !== isWireBb) return;
@@ -1696,8 +1822,9 @@ class CircuitApp {
               this.selectedComponentIds.has(w.toCompId);
             const wireSelected = this.selectedWireIds && this.selectedWireIds.has(w.id);
 
-            if ((bothEndsSelected || wireSelected) && w.bendPos && typeof w.bendPos.x === 'number' && typeof w.bendPos.y === 'number') {
-              initialWireBends.set(w.id, { x: w.bendPos.x, y: w.bendPos.y });
+            const modeBend = this.getWireBendPos(w, activeMode);
+            if ((bothEndsSelected || wireSelected) && modeBend) {
+              initialWireBends.set(w.id, { x: modeBend.x, y: modeBend.y });
             }
           });
         }
@@ -1727,9 +1854,9 @@ class CircuitApp {
                 : this.snapToGrid(initP.x + dx, initP.y + dy);
               if (!targetComp.positions) targetComp.positions = {};
 
-              targetComp.positions[this.mode] = { x: snapped.x, y: snapped.y };
+              targetComp.positions[activeMode] = { x: snapped.x, y: snapped.y };
 
-              if (this.isPositionSynced && this.mode === 'schematic') {
+              if (this.isPositionSynced && activeMode === 'schematic') {
                 targetComp.positions.physical = { x: snapped.x, y: snapped.y };
               }
             }
@@ -1739,10 +1866,10 @@ class CircuitApp {
             (this.wires || []).forEach(w => {
               const initBend = initialWireBends.get(w.id);
               if (initBend) {
-                w.bendPos = {
+                this.setWireBendPos(w, {
                   x: initBend.x + deltaX,
                   y: initBend.y + deltaY
-                };
+                }, activeMode);
               }
             });
           }
@@ -1798,15 +1925,16 @@ class CircuitApp {
       this.propToolbar.style.alignItems = 'center';
 
       let x = null, y = null;
+      const modeBend = this.getWireBendPos(selectedWire, this.mode);
       if (typeof selectedWire.x1 === 'number' && typeof selectedWire.x2 === 'number') {
         x = (selectedWire.x1 + selectedWire.x2) / 2;
         y = (selectedWire.y1 + selectedWire.y2) / 2;
       } else if (selectedWire.from && typeof selectedWire.from.x === 'number') {
         x = (selectedWire.from.x + selectedWire.to.x) / 2;
         y = (selectedWire.from.y + selectedWire.to.y) / 2;
-      } else if (selectedWire.bendPos && typeof selectedWire.bendPos.x === 'number') {
-        x = selectedWire.bendPos.x;
-        y = selectedWire.bendPos.y;
+      } else if (modeBend && typeof modeBend.x === 'number') {
+        x = modeBend.x;
+        y = modeBend.y;
       } else {
         const p1 = selectedWire.fromCompId && typeof this.getTerminalPos === 'function'
           ? this.getTerminalPos(selectedWire.fromCompId, selectedWire.fromTermId)
