@@ -200,9 +200,9 @@ Object.assign(CircuitApp.prototype, {
       const getToggleTerms = (comp) => {
         const terms = comp.terminals || [];
         return {
-          comTerm: terms.find(t => t.id?.endsWith('_t1') || t.name === 'COM') || terms[0],
-          term1:   terms.find(t => t.id?.endsWith('_t2') || t.name === '1')   || terms[1],
-          term2:   terms.find(t => t.id?.endsWith('_t3') || t.name === '2')   || terms[2]
+          comTerm: terms.find(t => t.id?.endsWith('_t1') || t.name?.startsWith('COM')) || terms[0],
+          term1:   terms.find(t => t.id?.endsWith('_t2') || t.name?.startsWith('1'))   || terms[1],
+          term2:   terms.find(t => t.id?.endsWith('_t3') || t.name?.startsWith('2'))   || terms[2]
         };
       };
 
@@ -250,8 +250,11 @@ Object.assign(CircuitApp.prototype, {
               if (comp.switchType === 'toggle') {
                 const { comTerm, term1, term2 } = getToggleTerms(comp);
                 let targetTerm = null;
-                if (stateNum === 1) targetTerm = (t.id === comTerm?.id) ? term1 : (t.id === term1?.id ? comTerm : null);
-                else if (stateNum === 2) targetTerm = (t.id === comTerm?.id) ? term2 : (t.id === term2?.id ? comTerm : null);
+                if (stateNum === 1 && comTerm && term1) {
+                  targetTerm = (t.id === comTerm.id) ? term1 : (t.id === term1.id ? comTerm : null);
+                } else if (stateNum === 2 && comTerm && term2) {
+                  targetTerm = (t.id === comTerm.id) ? term2 : (t.id === term2.id ? comTerm : null);
+                }
                 if (targetTerm) {
                   const nextN = termNodeMap.get(targetTerm.id);
                   if (nextN && !visited.has(nextN)) queue.push(nextN);
@@ -273,7 +276,7 @@ Object.assign(CircuitApp.prototype, {
 
       const subCircuitResults = [];
 
-      // --- 4. 独立回路ごとに解析を実行 ---
+      // --- 3. 独立回路ごとに解析を実行 ---
       subCircuits.forEach((subComps, index) => {
         const circuitId = index + 1;
         const batteriesInSub = subComps.filter(c => c.type === 'battery');
@@ -338,6 +341,10 @@ Object.assign(CircuitApp.prototype, {
         });
 
         if (hasReverseShort) {
+          subComps.forEach(c => {
+            activeMap.set(c.id, false);
+            currentMap.set(c.id, 0);
+          });
           subCircuitResults.push({
             id: circuitId, status: 'SHORT', type: 'error', icon: '💥',
             msg: '電池の向き（極性）が逆向き接続でショートしています！', totalVoltage: 0, totalResistance: 0, totalCurrent: 0
@@ -367,11 +374,20 @@ Object.assign(CircuitApp.prototype, {
                 const stateNum = Number(comp.state);
                 if (comp.switchType === 'toggle') {
                   const { comTerm, term1, term2 } = getToggleTerms(comp);
-                  if (stateNum === 1) outTerm = (inTerm.id === comTerm?.id) ? term1 : (inTerm.id === term1?.id ? comTerm : null);
-                  else if (stateNum === 2) outTerm = (inTerm.id === comTerm?.id) ? term2 : (inTerm.id === term2?.id ? comTerm : null);
+                  outTerm = null;
+                  if (stateNum === 1 && comTerm && term1) {
+                    if (inTerm.id === comTerm.id) outTerm = term1;
+                    else if (inTerm.id === term1.id) outTerm = comTerm;
+                  } else if (stateNum === 2 && comTerm && term2) {
+                    if (inTerm.id === comTerm.id) outTerm = term2;
+                    else if (inTerm.id === term2.id) outTerm = comTerm;
+                  }
                   if (!outTerm) canPass = false;
-                } else if (!stateNum) canPass = false;
-                else outTerm = terms.find(t => t.id !== inTerm.id);
+                } else if (!stateNum) {
+                  canPass = false;
+                } else {
+                  outTerm = terms.find(t => t.id !== inTerm.id);
+                }
               } else if (comp.type === 'led' || comp.type === 'rgb-led') {
                 if (inTerm.polarity === 'pos') outTerm = terms.find(t => t.polarity === 'neg');
                 else canPass = false;
@@ -418,7 +434,11 @@ Object.assign(CircuitApp.prototype, {
         });
 
         if (rawPaths.length === 0) {
-          const hasOffSwitch = subComps.some(c => c.type === 'switch' && !Number(c.state));
+          const hasOffSwitch = subComps.some(c => {
+            if (c.type !== 'switch') return false;
+            if (c.switchType === 'toggle') return Number(c.state) === 0;
+            return !Number(c.state);
+          });
           subCircuitResults.push({
             id: circuitId, status: 'OPEN', type: 'warning',
             icon: hasOffSwitch ? '🔘' : '⚡',
@@ -440,6 +460,42 @@ Object.assign(CircuitApp.prototype, {
           subCircuitResults.push({
             id: circuitId, status: 'REVERSE_BATTERY', type: 'warning', icon: '⚠️',
             msg: '電池の向き（極性）が打ち消し合っています', totalVoltage: 0, totalResistance: 0, totalCurrent: 0
+          });
+          return;
+        }
+
+        // --- ショート判定と低抵抗・過電流警告の分離 ---
+        let isShortCircuit = false;
+        let hasLowResistanceWarning = false;
+        let minPathResistance = Infinity;
+
+        validPaths.forEach(item => {
+          const pathResistors = item.path.filter(p => p.comp.type === 'resistor' || p.comp.type === 'cds');
+          const pathResistance = pathResistors.reduce((sum, p) => sum + getResValue(p.comp), 0);
+
+          if (pathResistors.length === 0 || pathResistance < 5) {
+            isShortCircuit = true;
+          } else {
+            if (pathResistance < minPathResistance) minPathResistance = pathResistance;
+            if (pathResistance < 100) {
+              hasLowResistanceWarning = true;
+            }
+          }
+        });
+
+        if (isShortCircuit) {
+          subComps.forEach(c => {
+            activeMap.set(c.id, false);
+            currentMap.set(c.id, 0);
+            if (c.type === 'rgb-led') {
+              c.rgbCurrents = { r: 0, g: 0, b: 0 };
+              c.rgbChannels = { r: false, g: false, b: false };
+            }
+          });
+
+          subCircuitResults.push({
+            id: circuitId, status: 'SHORT', type: 'error', icon: '💥',
+            msg: 'ショート（過電流）！適切な抵抗器を接続してください', totalVoltage, totalResistance: 0, totalCurrent: 0
           });
           return;
         }
@@ -468,21 +524,6 @@ Object.assign(CircuitApp.prototype, {
             if (R_branch_unique > 0) branchConductance += (1 / R_branch_unique);
           });
           totalResistance = R_common + (branchConductance > 0 ? (1 / branchConductance) : 0);
-        }
-
-        let isShortCircuit = false;
-        validPaths.forEach(item => {
-          const pathResistors = item.path.filter(p => p.comp.type === 'resistor' || p.comp.type === 'cds');
-          const pathResistance = pathResistors.reduce((sum, p) => sum + getResValue(p.comp), 0);
-          if (pathResistors.length === 0 || pathResistance < 100) isShortCircuit = true;
-        });
-
-        if (isShortCircuit) {
-          subCircuitResults.push({
-            id: circuitId, status: 'SHORT', type: 'error', icon: '💥',
-            msg: 'ショート（過電流）！適切な抵抗器を接続してください', totalVoltage, totalResistance: 0, totalCurrent: 0
-          });
-          return;
         }
 
         subComps.forEach(c => {
@@ -551,6 +592,16 @@ Object.assign(CircuitApp.prototype, {
         const formatV = `約 ${totalVoltage.toFixed(1)}V`;
         const formatR = totalResistance >= 1000 ? `約 ${(totalResistance / 1000).toFixed(2)} kΩ` : `約 ${totalResistance.toFixed(1)} Ω`;
         const formatI = totalCurrent >= 1 ? `約 ${totalCurrent.toFixed(2)} A` : `約 ${(totalCurrent * 1000).toFixed(1)} mA`;
+
+        if (hasLowResistanceWarning) {
+          const rWarnText = Number.isFinite(minPathResistance) ? `${minPathResistance}Ω` : formatR;
+          subCircuitResults.push({
+            id: circuitId, status: 'OVER_CURRENT', type: 'warning', icon: '⚠️',
+            msg: `過電流注意（抵抗値 ${rWarnText} が小さめです） ｜ 電圧: ${formatV} ｜ 合成抵抗: ${formatR} ｜ 全電流: ${formatI}`,
+            totalVoltage, totalResistance, totalCurrent
+          });
+          return;
+        }
 
         subCircuitResults.push({
           id: circuitId, status: 'OK', type: 'success', icon: '✅',
