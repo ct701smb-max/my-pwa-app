@@ -21,7 +21,7 @@ function getResistorColorCodes(resistance) {
   }
   let val = Math.round(resistance);
   let strVal = val.toString();
-  
+
   let d1 = parseInt(strVal[0]);
   let d2 = strVal.length > 1 ? parseInt(strVal[1]) : 0;
   let multiplier = strVal.length - 2;
@@ -55,6 +55,20 @@ Object.assign(CircuitApp.prototype, {
       return comp.breadboardFlipped !== undefined ? comp.breadboardFlipped : !!comp.flipped;
     }
     return !!comp.flipped;
+  },
+
+  // スイッチ見た目の正規化ヘルパー（通常: boolean, トグル: 0|1|2）
+  getSwitchVisualState(comp) {
+    if (!comp || comp.type !== 'switch') {
+      return { isToggle: false, isClosed: false, toggleState: 0 };
+    }
+    const isToggle = comp.switchType === 'toggle';
+    if (isToggle) {
+      const n = Number(comp.state);
+      const toggleState = (n === 1 || n === 2) ? n : 0;
+      return { isToggle: true, isClosed: toggleState !== 0, toggleState };
+    }
+    return { isToggle: false, isClosed: Boolean(comp.state), toggleState: 0 };
   },
 
   updateCircuitLabelNumbers() {
@@ -145,7 +159,7 @@ Object.assign(CircuitApp.prototype, {
   addComponent(type, rawX, rawY) {
     const { x, y } = this.snapToGrid(rawX, rawY);
     const id = 'comp_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-    
+
     const voltage = (type === 'battery') ? 1.5 : undefined;
     const resistance = (type === 'resistor') ? 100 : undefined;
     const light = (type === 'cds') ? 50 : undefined;
@@ -164,17 +178,20 @@ Object.assign(CircuitApp.prototype, {
     const positions = { physical: { x, y }, breadboard: { x, y }, schematic: { x, y } };
     const terminals = this.generateTerminals(id, type, flipped, rotation[this.mode]);
 
-    const newComp = { 
-      id, type, text, width, height, positions, state: false, 
+    const newComp = {
+      id, type, text, width, height, positions,
+      state: false,
       voltage, resistance, light, hFE, flipped, rotation, terminals,
       isBreadboard: this.mode === 'breadboard'
     };
 
     this.components.push(newComp);
     if (type === 'circuit-label') this.updateCircuitLabelNumbers();
-    
-    this.selectedComponentIds.clear();
-    this.selectedComponentIds.add(id);
+
+    if (this.selectedComponentIds) {
+      this.selectedComponentIds.clear();
+      this.selectedComponentIds.add(id);
+    }
     this.selectedWireId = null;
 
     this.saveState();
@@ -374,7 +391,6 @@ Object.assign(CircuitApp.prototype, {
   },
 
   renderComponentBody(g, comp, isWorking, current) {
-    // ※ 元の renderComponentBody(g, comp, isWorking, current) の中身をそのままここに配置
     if (g && typeof g === 'object' && g.type && (!comp || !comp.type)) {
       const temp = g; g = comp; comp = temp;
     }
@@ -458,7 +474,6 @@ Object.assign(CircuitApp.prototype, {
                         <text x="${negX}" y="-10" font-size="12" font-weight="bold" fill="#2563eb">-</text>`;
       }
     } else if (comp.type === 'rgb-led') {
-      // ※ 元の rgb-led 描画ロジックをそのまま配置
       let opacity = 0.3, glowRadius = 0, activeColor = '#6b7280';
       if (isWorking) {
         if (comp.color) activeColor = comp.color;
@@ -479,7 +494,7 @@ Object.assign(CircuitApp.prototype, {
         glowRadius = Math.round(lumRatio * 18);
       }
       const glowStyle = isWorking ? `style="filter: drop-shadow(0 0 ${glowRadius}px ${activeColor});"` : '';
-      const labels = comp.flipped 
+      const labels = comp.flipped
         ? [{ x: -45, text: 'B', color: '#3b82f6' }, { x: -15, text: 'G', color: '#10b981' }, { x: 15, text: 'R', color: '#ef4444' }, { x: 45, text: 'ー', color: '#2563eb' }]
         : [{ x: -45, text: 'ー', color: '#2563eb' }, { x: -15, text: 'R', color: '#ef4444' }, { x: 15, text: 'G', color: '#10b981' }, { x: 45, text: 'B', color: '#3b82f6' }];
 
@@ -536,42 +551,50 @@ Object.assign(CircuitApp.prototype, {
                         <text x="-22" y="26" font-size="10" font-weight="bold" fill="#374151">☀️${lightVal}%</text>`;
       }
     } else if (comp.type === 'switch') {
-      const isToggle = comp.switchType === 'toggle';
+      const { isToggle, isClosed, toggleState } = this.getSwitchVisualState(comp);
       const isFlipped = typeof this.getCompFlipped === 'function' ? this.getCompFlipped(comp) : !!comp.flipped;
-      if (isFlipped) g.setAttribute('transform', `${g.getAttribute('transform') || ''} scale(-1, 1)`);
+      const scaleX = isFlipped ? -1 : 1;
       const textTransformAttr = isFlipped ? 'transform="scale(-1, 1)" text-anchor="middle" x="0"' : '';
 
       if (mode === 'schematic') {
         if (isToggle) {
-          let targetY = comp.state === 1 ? -15 : (comp.state === 2 ? 15 : 0);
-          g.innerHTML += `<rect x="-35" y="-25" width="70" height="50" fill="white" stroke="black" stroke-width="2" rx="4"/>
-                          <circle cx="-15" cy="0" r="3" fill="black"/><circle cx="15" cy="-15" r="3" fill="black"/><circle cx="15" cy="15" r="3" fill="black"/>
-                          <line x1="-15" y1="0" x2="15" y2="${targetY}" stroke="black" stroke-width="2.5"/>
-                          <line x1="-35" y1="0" x2="-15" y2="0" stroke="black" stroke-width="2"/>
-                          <line x1="15" y1="-15" x2="35" y2="-15" stroke="black" stroke-width="2"/>
-                          <line x1="15" y1="15" x2="35" y2="15" stroke="black" stroke-width="2"/>`;
+          let targetY = toggleState === 1 ? -15 : (toggleState === 2 ? 15 : 0);
+          g.innerHTML += `<g transform="scale(${scaleX}, 1)">
+                            <rect x="-35" y="-25" width="70" height="50" fill="white" stroke="black" stroke-width="2" rx="4"/>
+                            <circle cx="-15" cy="0" r="3" fill="black"/><circle cx="15" cy="-15" r="3" fill="black"/><circle cx="15" cy="15" r="3" fill="black"/>
+                            <line x1="-15" y1="0" x2="15" y2="${targetY}" stroke="black" stroke-width="2.5"/>
+                            <line x1="-35" y1="0" x2="-15" y2="0" stroke="black" stroke-width="2"/>
+                            <line x1="15" y1="-15" x2="35" y2="-15" stroke="black" stroke-width="2"/>
+                            <line x1="15" y1="15" x2="35" y2="15" stroke="black" stroke-width="2"/>
+                          </g>`;
         } else {
-          const lineY = !comp.state ? -12 : 0;
-          g.innerHTML += `<rect x="-35" y="-22" width="70" height="44" fill="white" stroke="black" stroke-width="2" rx="4"/>
-                          <circle cx="-15" cy="0" r="3" fill="black"/><circle cx="15" cy="0" r="3" fill="black"/>
-                          <line x1="-15" y1="0" x2="15" y2="${lineY}" stroke="black" stroke-width="2.5"/>
-                          <line x1="-35" y1="0" x2="-15" y2="0" stroke="black" stroke-width="2"/>
-                          <line x1="15" y1="0" x2="35" y2="0" stroke="black" stroke-width="2"/>`;
+          const lineY = !isClosed ? -12 : 0;
+          g.innerHTML += `<g transform="scale(${scaleX}, 1)">
+                            <rect x="-35" y="-22" width="70" height="44" fill="white" stroke="black" stroke-width="2" rx="4"/>
+                            <circle cx="-15" cy="0" r="3" fill="black"/><circle cx="15" cy="0" r="3" fill="black"/>
+                            <line x1="-15" y1="0" x2="15" y2="${lineY}" stroke="black" stroke-width="2.5"/>
+                            <line x1="-35" y1="0" x2="-15" y2="0" stroke="black" stroke-width="2"/>
+                            <line x1="15" y1="0" x2="35" y2="0" stroke="black" stroke-width="2"/>
+                          </g>`;
         }
       } else {
         if (isToggle) {
           let knobY = 0, btnColor = '#ef4444', labelText = 'OFF';
-          if (comp.state === 1) { knobY = -10; btnColor = '#10b981'; labelText = '回路1 ON'; }
-          else if (comp.state === 2) { knobY = 10; btnColor = '#3b82f6'; labelText = '回路2 ON'; }
-          g.innerHTML += `<rect x="-25" y="-22" width="50" height="44" rx="6" fill="#374151" stroke="#1f2937" stroke-width="2"/>
-                          <line x1="0" y1="0" x2="0" y2="${knobY}" stroke="#9ca3af" stroke-width="4"/>
-                          <circle cx="0" cy="${knobY}" r="8" fill="${btnColor}"/>
+          if (toggleState === 1) { knobY = -10; btnColor = '#10b981'; labelText = '回路1 ON'; }
+          else if (toggleState === 2) { knobY = 10; btnColor = '#3b82f6'; labelText = '回路2 ON'; }
+          g.innerHTML += `<g transform="scale(${scaleX}, 1)">
+                            <rect x="-25" y="-22" width="50" height="44" rx="6" fill="#374151" stroke="#1f2937" stroke-width="2"/>
+                            <line x1="0" y1="0" x2="0" y2="${knobY}" stroke="#9ca3af" stroke-width="4"/>
+                            <circle cx="0" cy="${knobY}" r="8" fill="${btnColor}"/>
+                          </g>
                           <text ${textTransformAttr || 'x="-20"'} y="32" font-size="10" font-weight="bold" fill="#374151">${labelText}</text>`;
         } else {
-          const btnColor = comp.state ? '#10b981' : '#ef4444';
-          g.innerHTML += `<rect x="-25" y="-15" width="50" height="30" rx="6" fill="#374151" stroke="#1f2937" stroke-width="2"/>
-                          <circle cx="${comp.state ? 8 : -8}" cy="0" r="9" fill="${btnColor}"/>
-                          <text ${textTransformAttr || 'x="-18"'} y="26" font-size="11" font-weight="bold" fill="#374151">${comp.state ? 'スイッチON' : 'スイッチOFF'}</text>`;
+          const btnColor = isClosed ? '#10b981' : '#ef4444';
+          g.innerHTML += `<g transform="scale(${scaleX}, 1)">
+                            <rect x="-25" y="-15" width="50" height="30" rx="6" fill="#374151" stroke="#1f2937" stroke-width="2"/>
+                            <circle cx="${isClosed ? 8 : -8}" cy="0" r="9" fill="${btnColor}"/>
+                          </g>
+                          <text ${textTransformAttr || 'x="-18"'} y="26" font-size="11" font-weight="bold" fill="#374151">${isClosed ? 'スイッチON' : 'スイッチOFF'}</text>`;
         }
       }
     } else if (comp.type === 'motor') {
@@ -673,8 +696,8 @@ Object.assign(CircuitApp.prototype, {
   },
 
   handleHoleClick(x, y, nodeId) {
-    const holePos = nodeId 
-      ? { x, y, nodeId } 
+    const holePos = nodeId
+      ? { x, y, nodeId }
       : { ...this.snapToGrid(x, y), nodeId: this.getBreadboardHoleNodeId(x, y) };
 
     const startPin = this.connectingStart || this.selectedPin;
@@ -719,8 +742,16 @@ Object.assign(CircuitApp.prototype, {
 
   handleTerminalClick(comp, terminal) {
     if (!comp || !terminal) return;
-    const compId = comp.id || comp;
-    const termId = terminal.id || terminal;
+    const compObj = typeof comp === 'object' ? comp : (this.components || []).find(c => c.id === comp);
+    const compId = compObj ? compObj.id : comp;
+    const termId = typeof terminal === 'object' ? terminal.id : terminal;
+
+    // 端子を触ったときに親パーツも選択状態にして、選択漏れを防ぐ
+    if (compId && this.selectedComponentIds) {
+      this.selectedComponentIds.clear();
+      this.selectedComponentIds.add(compId);
+      this.selectedWireId = null;
+    }
 
     if (this.selectedHole) {
       this.wires.push({
@@ -750,7 +781,6 @@ Object.assign(CircuitApp.prototype, {
   },
 
   renderBreadboardBackground() {
-    // ※ 元の renderBreadboardBackground() の中身をそのまま配置
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('class', 'breadboard-bg');
     const startX = 140;

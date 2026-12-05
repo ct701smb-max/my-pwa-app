@@ -206,6 +206,42 @@ Object.assign(CircuitApp.prototype, {
         };
       };
 
+      // 見た目の状態（getSwitchVisualState）と完全に一致するスイッチ状態取得
+      const resolveSwitchState = (comp) => {
+        if (typeof this.getSwitchVisualState === 'function') {
+          return this.getSwitchVisualState(comp);
+        }
+        const isToggle = comp.switchType === 'toggle';
+        if (isToggle) {
+          const n = Number(comp.state);
+          const toggleState = (n === 1 || n === 2) ? n : 0;
+          return { isToggle: true, isClosed: toggleState !== 0, toggleState };
+        }
+        return { isToggle: false, isClosed: Boolean(comp.state), toggleState: 0 };
+      };
+
+      // 通常スイッチ・トグルスイッチ共通の導通先端子取得（見た目OFF時は必ず null）
+      const getSwitchConnectedTerm = (comp, inTerm) => {
+        if (!comp || comp.type !== 'switch' || !inTerm) return null;
+        const terms = comp.terminals || [];
+        const { isToggle, isClosed, toggleState } = resolveSwitchState(comp);
+
+        if (isToggle) {
+          const { comTerm, term1, term2 } = getToggleTerms(comp);
+          if (toggleState === 1 && comTerm && term1) {
+            if (inTerm.id === comTerm.id) return term1;
+            if (inTerm.id === term1.id) return comTerm;
+          } else if (toggleState === 2 && comTerm && term2) {
+            if (inTerm.id === comTerm.id) return term2;
+            if (inTerm.id === term2.id) return comTerm;
+          }
+          return null;
+        }
+
+        if (!isClosed || terms.length < 2) return null;
+        return terms.find(t => t.id !== inTerm.id) || null;
+      };
+
       const getResValue = (r) => {
         if (r.type === 'cds') {
           const val = typeof this.getCdsResistance === 'function' ? this.getCdsResistance(r) : 100000;
@@ -246,21 +282,12 @@ Object.assign(CircuitApp.prototype, {
             if (!comp || comp.type === 'battery' || comp.type === 'transistor') continue;
 
             if (comp.type === 'switch') {
-              const stateNum = Number(comp.state);
-              if (comp.switchType === 'toggle') {
-                const { comTerm, term1, term2 } = getToggleTerms(comp);
-                let targetTerm = null;
-                if (stateNum === 1 && comTerm && term1) {
-                  targetTerm = (t.id === comTerm.id) ? term1 : (t.id === term1.id ? comTerm : null);
-                } else if (stateNum === 2 && comTerm && term2) {
-                  targetTerm = (t.id === comTerm.id) ? term2 : (t.id === term2.id ? comTerm : null);
-                }
-                if (targetTerm) {
-                  const nextN = termNodeMap.get(targetTerm.id);
-                  if (nextN && !visited.has(nextN)) queue.push(nextN);
-                }
-                continue;
-              } else if (!stateNum) continue;
+              const targetTerm = getSwitchConnectedTerm(comp, t);
+              if (targetTerm) {
+                const nextN = termNodeMap.get(targetTerm.id);
+                if (nextN && !visited.has(nextN)) queue.push(nextN);
+              }
+              continue;
             }
 
             (comp.terminals || []).forEach(otherT => {
@@ -371,23 +398,8 @@ Object.assign(CircuitApp.prototype, {
               const terms = comp.terminals || [];
 
               if (comp.type === 'switch') {
-                const stateNum = Number(comp.state);
-                if (comp.switchType === 'toggle') {
-                  const { comTerm, term1, term2 } = getToggleTerms(comp);
-                  outTerm = null;
-                  if (stateNum === 1 && comTerm && term1) {
-                    if (inTerm.id === comTerm.id) outTerm = term1;
-                    else if (inTerm.id === term1.id) outTerm = comTerm;
-                  } else if (stateNum === 2 && comTerm && term2) {
-                    if (inTerm.id === comTerm.id) outTerm = term2;
-                    else if (inTerm.id === term2.id) outTerm = comTerm;
-                  }
-                  if (!outTerm) canPass = false;
-                } else if (!stateNum) {
-                  canPass = false;
-                } else {
-                  outTerm = terms.find(t => t.id !== inTerm.id);
-                }
+                outTerm = getSwitchConnectedTerm(comp, inTerm);
+                if (!outTerm) canPass = false;
               } else if (comp.type === 'led' || comp.type === 'rgb-led') {
                 if (inTerm.polarity === 'pos') outTerm = terms.find(t => t.polarity === 'neg');
                 else canPass = false;
@@ -436,8 +448,7 @@ Object.assign(CircuitApp.prototype, {
         if (rawPaths.length === 0) {
           const hasOffSwitch = subComps.some(c => {
             if (c.type !== 'switch') return false;
-            if (c.switchType === 'toggle') return Number(c.state) === 0;
-            return !Number(c.state);
+            return !resolveSwitchState(c).isClosed;
           });
           subCircuitResults.push({
             id: circuitId, status: 'OPEN', type: 'warning',
