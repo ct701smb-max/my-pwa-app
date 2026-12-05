@@ -295,6 +295,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            pointer-events: none;
         }
 
         #player-aura {
@@ -490,6 +491,7 @@
             backdrop-filter: blur(5px);
             z-index: 20;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            pointer-events: none;
         }
 
         .status-row {
@@ -524,7 +526,7 @@
 
         .message-container {
             position: absolute;
-            bottom: 150px;
+            bottom: 40px;
             left: 50%;
             transform: translateX(-50%);
             width: 90%;
@@ -548,29 +550,28 @@
             transition: opacity 1s ease-in-out;
         }
 
+        /* フローティングジョイスティック用スタイル */
         .joystick-wrapper {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            display: none; /* タップしていない時は非表示 */
             align-items: center;
-            z-index: 20;
-            transition: opacity 0.3s;
+            justify-content: center;
+            z-index: 25;
+            pointer-events: none; /* タッチイベントは画面全体で拾うため無効化 */
         }
 
         #joystick-base {
             width: 100px;
             height: 100px;
-            background: rgba(255, 255, 255, 0.5);
-            border: 2px solid rgba(52, 152, 219, 0.3);
+            background: rgba(255, 255, 255, 0.55);
+            border: 2px solid rgba(52, 152, 219, 0.45);
             border-radius: 50%;
             position: relative;
-            touch-action: none;
-            cursor: pointer;
             backdrop-filter: blur(3px);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
         }
 
         #joystick-stick {
@@ -582,8 +583,7 @@
             position: absolute;
             top: 26px;
             left: 26px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            pointer-events: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
         }
 
         #gameover-container {
@@ -728,7 +728,7 @@
     </div>
 
      <div class="message-container">
-        <div id="message">拠点で肉を消費して防御オーラを展開しよう！</div>
+        <div id="message">画面をドラッグして移動！拠点で肉を消費して防御オーラを展開しよう！</div>
     </div>
 
     <div class="joystick-wrapper" id="joystick-wrapper">
@@ -789,6 +789,9 @@
 
         let joystick = {
             active: false,
+            pointerId: null,
+            originX: 0,
+            originY: 0,
             dirX: 0,
             dirY: 0,
             maxDistance: 35
@@ -1305,39 +1308,54 @@
             }, 700);
         }
 
-        const joystickBase = document.getElementById('joystick-base');
+        // --- フローティングジョイスティック制御 ---
+        const gameField = document.getElementById('game-field');
+        const joystickWrapper = document.getElementById('joystick-wrapper');
         const joystickStick = document.getElementById('joystick-stick');
 
-        joystickBase.addEventListener('pointerdown', startJoystick);
+        gameField.addEventListener('pointerdown', startJoystick);
         window.addEventListener('pointermove', moveJoystick);
         window.addEventListener('pointerup', endJoystick);
+        window.addEventListener('pointercancel', endJoystick);
 
         function startJoystick(e) {
-            if (gameState.isDead) return;
+            if (gameState.isDead || joystick.active) return;
+
             joystick.active = true;
-            updateJoystickPosition(e);
-        }
-
-        function moveJoystick(e) {
-            if (!joystick.active) return;
-            updateJoystickPosition(e);
-        }
-
-        function endJoystick() {
-            if (!joystick.active) return;
-            joystick.active = false;
+            joystick.pointerId = e.pointerId;
+            joystick.originX = e.clientX;
+            joystick.originY = e.clientY;
             joystick.dirX = 0;
             joystick.dirY = 0;
+
+            // タップした位置にジョイスティックを表示
+            joystickWrapper.style.left = `${e.clientX}px`;
+            joystickWrapper.style.top = `${e.clientY}px`;
+            joystickWrapper.style.display = 'flex';
             joystickStick.style.transform = `translate(0px, 0px)`;
         }
 
-        function updateJoystickPosition(e) {
-            const rect = joystickBase.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
+        function moveJoystick(e) {
+            if (!joystick.active || e.pointerId !== joystick.pointerId) return;
+            updateJoystickPosition(e);
+        }
 
-            let dx = e.clientX - centerX;
-            let dy = e.clientY - centerY;
+        function endJoystick(e) {
+            if (!joystick.active || (e && e.pointerId !== joystick.pointerId)) return;
+
+            joystick.active = false;
+            joystick.pointerId = null;
+            joystick.dirX = 0;
+            joystick.dirY = 0;
+
+            // 指を離したら非表示にしてリセット
+            joystickStick.style.transform = `translate(0px, 0px)`;
+            joystickWrapper.style.display = 'none';
+        }
+
+        function updateJoystickPosition(e) {
+            let dx = e.clientX - joystick.originX;
+            let dy = e.clientY - joystick.originY;
             let distance = Math.sqrt(dx * dx + dy * dy);
 
             if (distance > joystick.maxDistance) {
@@ -1349,6 +1367,7 @@
             joystick.dirX = dx / joystick.maxDistance;
             joystick.dirY = dy / joystick.maxDistance;
         }
+        // ----------------------------------------
 
         let lastTime = performance.now();
         let turretTimers = {};
@@ -1587,10 +1606,8 @@
                     }
                 }
 
-                // 【修正1】ボス🐉🫈への斧の当たり判定を正確にする（ボス専用の判定サイズや大きめなヒットボックスを適用）
                 let hitThreshold = innerHitRadius;
                 if (en.isBoss) {
-                    // ボスの見た目の大きさに応じて当たり判定を大幅に拡張（ボスの中心から半径75px以内、または外側オーラ範囲）
                     hitThreshold = 75;
                 }
 
@@ -1803,11 +1820,10 @@
                 spawnFloatingItems(en.x, en.y, '💎', 3);
                 setMessage(`💎 ボス「${ENEMY_TYPES[bossTypeKey].icon}」を討伐した！ダイヤを手に入れた！`);
 
-                // 【修正2】ボス🫈🐉を倒したあとは、10秒ほどで再出現させる
                 setTimeout(() => {
                     if (gameState.isDead) return;
                     spawnBoss(bossTypeKey);
-                }, 10000); // 10秒（10000ミリ秒）後に再出現
+                }, 10000);
             }
 
             setTimeout(() => {
@@ -1826,12 +1842,12 @@
         function triggerGameOver() {
             gameState.isDead = true;
             joystick.active = false;
+            joystick.pointerId = null;
             joystick.dirX = 0;
             joystick.dirY = 0;
             joystickStick.style.transform = `translate(0px, 0px)`;
+            joystickWrapper.style.display = 'none';
 
-            document.getElementById('joystick-wrapper').style.opacity = '0';
-            document.getElementById('joystick-wrapper').style.pointerEvents = 'none';
             document.getElementById('gameover-container').style.display = 'block';
             document.getElementById('base-indicator').style.display = 'none';
 
@@ -1840,15 +1856,12 @@
             player.style.transform = 'translate(-50%, -50%) rotate(90deg)';
         }
 
-        // 【修正3】コンティニューは「はい」か「いいえ」を選ぶ形にする
         function continueGame(isYes) {
             if (!isYes) {
-                // 「いいえ」を選んだ場合はページをリロードしてタイトル（初期状態）に戻す
                 location.reload();
                 return;
             }
 
-            // 「はい」を選んだ場合のコンティニュー処理
             gameState.isDead = false;
             gameState.heat = gameState.maxHeat;
             
@@ -1859,8 +1872,6 @@
             gameState.playerX = 0;
             gameState.playerY = 0;
 
-            document.getElementById('joystick-wrapper').style.opacity = '1';
-            document.getElementById('joystick-wrapper').style.pointerEvents = 'auto';
             document.getElementById('gameover-container').style.display = 'none';
 
             const player = document.getElementById('player');
