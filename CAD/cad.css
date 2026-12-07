@@ -1,0 +1,1382 @@
+/* ======================================================================
+   00. デザインシステム（変数・共通定義）====================================================================*/
+:root {
+  /* カラーパレット */
+  --primary-blue: #007aff;
+  --bg-light: #f5f5f7;
+  --text-main: #1d1d1f;
+  --border-color: #d2d2d7;
+  
+  /* 危険・削除系 */
+  --danger-red: #d32f2f;
+  --danger-bg: #fff5f5;
+  --danger-border: #ffcdd2;
+  
+  /* パープル系（メインアクション・形状加工） */
+  --purple-main: #5856d6;
+  --purple-hover: #4644b1;
+  --purple-bg: #f3e5f5;
+}
+
+/* 全体レイアウトの初期化 */
+body { 
+  margin: 0; 
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden; 
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+  color: var(--text-main); 
+  touch-action: pan-x pan-y;
+}
+
+/* 3D描画用キャンバス */
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 0; 
+}
+
+/* ===== ホームボタン ===== */
+.btn-real-dent {
+  /*周りの凹み*/
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  color: rgba(3, 69, 244, 0.54);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  text-align: center;
+  background: #f7f7f7;
+  box-shadow: inset 0 0 0px rgba(0, 0, 0, 0.08);
+}
+.btn-real-dent i {
+  /*ボタン自体*/
+  position: absolute;
+  content: '';
+  width: 25px;
+  height: 25px;
+  line-height: 25px;
+  left: 3px;
+  top: 0px;
+  border-radius: 50%;
+  font-size: 15px;
+  background-image: linear-gradient(#e8e8e8 0%, #d6d6d6 100%);
+  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.66);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #b5b5b5;
+}
+  
+.btn-real-dent .fa:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #d8d8d8;
+}
+
+/*=====================================================================
+   01. ヘッダー・トップボタンエリア
+====================================================================*/
+/* ボタンとロゴをまとめる最外枠（縦並び制御） */
+.top-buttons {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex; 
+  flex-direction: column; /* 縦に並べる */
+  gap: 10px;      
+  z-index: 1001;
+}
+
+/* ロゴ用のコンテナ（背景を白にして浮き立たせる） */
+.brand-logo-container {
+  box-sizing: border-box;
+  width: 364px; /* 下のボタン3つ分＋隙間に合わせたベスト幅 */
+  height: 60px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+}
+
+/* ボタンだけを横並びにする箱 */
+.top-buttons-inner {
+  display: flex;
+  gap: 8px;
+}
+
+/* メニュー・言語・使い方ボタンの共通デザイン */
+#menu-toggle-btn, 
+#lang-toggle-btn, 
+.help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center; 
+  box-sizing: border-box;
+  width: 116px;            
+  height: 40px;
+  padding: 0;         
+  border: 1px solid var(--border-color); 
+  border-radius: 20px;
+  background: #ffffff; 
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600; 
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); 
+  cursor: pointer; 
+  transition: background 0.2s, opacity 0.2s;
+}
+
+#menu-toggle-btn:hover, 
+#lang-toggle-btn:hover, 
+.help-btn:hover {
+  background: var(--bg-light);
+}
+
+#menu-toggle-btn:active, 
+#lang-toggle-btn:active, 
+.help-btn:active {
+  opacity: 0.6;
+}
+
+
+/*=====================================================================
+   02. メインUIパネル & タブシステム====================================================================*/
+/* 操作パネル本体 */
+#ui-panel {
+  position: absolute; 
+  top: 135px; 
+  left: 10px;
+  width: 340px;
+  max-height: calc(100vh - 85px); 
+  padding: 15px 15px 0 15px; 
+  border-radius: 12px; 
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  
+  backdrop-filter: blur(10px);
+  z-index: 1000; 
+}
+
+#ui-panel.hidden { 
+  display: none; 
+}
+
+/* パネル最上部のメインタイトル */
+.panel-main-title {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: var(--text-main);
+  font-weight: 800;
+}
+
+/* タブメニューのコンテナ */
+.tab-menu-container {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 15px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--border-color);
+}
+
+/* タブボタン */
+.tab-btn {
+  flex: 1;
+  margin-bottom: -7px; 
+  padding: 10px 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px 6px 0 0; 
+  background: #f0f0f2;
+  color: #666;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  background: var(--bg-light);
+}
+
+.tab-btn.active {
+  z-index: 2;
+  border-bottom-color: #ffffff; 
+  border-top: 2px solid var(--primary-blue);
+  background: #ffffff;
+  color: var(--primary-blue);
+}
+
+/* タブコンテンツの表示・非表示 */
+.tab-content { display: none; }
+
+.tab-content.active { 
+  display: block; 
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(100vh - 320px);
+  padding-bottom: 20px;
+  padding-right: 4px;
+}
+
+/* ====================================================================
+   03. 汎用パーツ（見出し・グリッド・ボタン）
+=====================================================================*/
+/* セクション見出し（H4） */
+h4 { 
+  margin: 18px 0 10px 0; 
+  padding-bottom: 4px; 
+  border-bottom: 2px solid var(--border-color); 
+  font-size: 13px; 
+  color: var(--text-main); 
+  font-weight: 800; 
+}
+
+/* 特殊カラー見出し */
+.purple-heading {
+  border-color: var(--purple-main) !important;
+  color: var(--purple-main) !important;
+}
+.orange-heading {
+  border-color: #FF8C00 !important;
+  color: #FF8C00 !important;
+}
+
+/* 汎用ベースボタン */
+button { 
+  margin-bottom: 5px; 
+  padding: 10px 8px;
+  border: 1px solid var(--border-color); 
+  border-radius: 6px; 
+  background: #fff; 
+  font-size: 12px; 
+  cursor: pointer; 
+  transition: background 0.2s, color 0.2s, opacity 0.1s, transform 0.1s; 
+}
+
+button:active { 
+  opacity: 0.6; 
+}
+
+/* 汎用レイアウトグリッド */
+.row-2-cols { display: grid; grid-template-columns: repeat(2, 1fr); }
+.row-3-cols { display: grid; grid-template-columns: repeat(3, 1fr); }
+.action-grid { display: grid; gap: 8px; margin-bottom: 8px; }
+
+/* フル幅・ブロック要素化用 */
+.btn-block {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 0;
+  font-weight: bold;
+}
+
+
+/* ====================================================================
+   04. 板サイズ入力
+==================================================================== */
+.size-section { 
+  display: flex; 
+  gap: 10px; 
+  margin-bottom: 20px; 
+  padding: 12px; 
+  border-radius: 10px; 
+  background: var(--bg-light); 
+}
+
+.size-field { 
+  display: flex; 
+  flex-direction: column; 
+  flex: 1; 
+}
+
+.size-field label { 
+  margin-bottom: 4px; 
+  font-size: 12px; 
+  font-weight: 900; 
+  color: #333; 
+  text-transform: uppercase; 
+}
+
+.size-field input { 
+  width: 100%; 
+  border: none; 
+  border-bottom: 2px solid transparent; 
+  background: transparent; 
+  font-size: 15px; 
+  font-weight: 600; 
+  color: var(--primary-blue); 
+  outline: none; 
+}
+
+.size-field input:focus { 
+  border-bottom-color: var(--primary-blue); 
+}
+
+
+/* ====================================================================
+   05. トランスフォーム（位置・回転・XYZ）
+=====================================================================*/
+.transform-container { 
+  display: flex; 
+  flex-direction: column;
+  gap: 12px; 
+  margin-bottom: 10px; 
+  width: 100%; 
+}
+
+.control-row { 
+  display: flex; 
+  align-items: center; 
+  gap: 4px;
+  padding: 4px; 
+  border: 1px solid #ccc; 
+  border-radius: 6px; 
+  background: #f8f8f8; 
+  font-size: 12px; 
+}
+
+/* スピンボタン付き数値入力 */
+.num-input { 
+  box-sizing: border-box;
+  flex: 1; 
+  width: 100%; 
+  min-width: 45px; 
+  padding: 6px 0;
+  border: 1px solid var(--border-color); 
+  border-radius: 4px; 
+  background: #fff; 
+  font-size: 14px; 
+  font-weight: bold; 
+  text-align: center; 
+  outline: none; 
+}
+
+/* 通常のスピンボタン（矢印） */
+.spin-btn { 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0; 
+  width: 32px;
+  height: 32px;
+  padding: 0; 
+  border: none; 
+  border-radius: 4px; 
+  background: #e0e0e0; 
+  font-size: 16px;
+  font-weight: bold; 
+  cursor: pointer; 
+}
+.spin-btn:hover { background: #d0d0d0; }
+
+/* 軸ラベル（XYZカラー指定） */
+.axis-x, .axis-y, .axis-z { 
+  flex-shrink: 0; 
+  width: 24px; 
+  font-size: 12px; 
+  font-weight: 800; 
+  text-align: center; 
+}
+.axis-x { color: #d00000; }
+.axis-y { color: #00875a; }
+.axis-z { color: #0052cc; }
+
+/* 軸リセットボタン（接着・接地・90°） */
+.reset-x, .reset-y, .reset-z {
+  flex-shrink: 0; 
+  width: 50px;
+  height: 32px;
+  padding: 0;
+  border-radius: 4px;
+  color: #000;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 30px;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* --- X軸（赤系） --- */
+.reset-x { 
+  background: #ffebee; 
+  border: 1px solid #ffcdd2; 
+}
+.reset-x:hover { 
+  background-color: #ffcdd2;
+  border-color: #ef9a9a;
+}
+
+/* --- Y軸（緑系） --- */
+.reset-y { 
+  background: #e8f5e9; 
+  border: 1px solid #81c784; 
+}
+.reset-y:hover { 
+  background-color: #c8e6c9;
+  border-color: #a5d6a7;
+}
+
+/* --- Z軸（青系） --- */
+.reset-z { 
+  background: #e3f2fd; 
+  border: 1px solid #90caf9; 
+}
+.reset-z:hover { 
+  background-color: #bbdefb;
+  border-color: #90caf9;
+}
+
+
+/* ====================================================================
+   06. 形状加工（面取り・穴あけ）
+=====================================================================*/
+.processing-container {
+  display: flex;
+  flex-direction: column;   
+  gap: 10px;                
+  width: 100%;
+  box-sizing: border-box; /* はみ出し防止 */
+}
+
+/* --- 面取り設定 --- */
+.chamfer-inputs-row {
+  display: flex;
+  flex-direction: column; /* 確実に縦並び（幅削りの段 / 奥行き削りの段）にする */
+  gap: 8px;                
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 幅削り・奥行き削りの各1行のスタイル */
+.chamfer-inputs-row .control-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #f8f8f8;
+  font-size: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 「幅(W)削り:」「Cut Width:」などのラベル */
+.processing-container .chamfer-label {
+  display: inline-block;
+  min-width: 85px; /* 英語の "Cut Width:" が1行で綺麗に入る最小幅 */
+  max-width: 105px;
+  flex-grow: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* 面取りエリア内の数値入力欄（他の入力欄とバッティングしないよう限定割り当て） */
+.chamfer-inputs-row .num-input {
+  flex: 1; /* ボタンの間の余白をすべて使って伸縮させる */
+  width: 100%;
+  min-width: 40px;
+  padding: 6px 0;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  outline: none;
+}
+
+.chamfer-select-wrap {
+  flex-grow: 1;             
+  display: flex;
+}
+
+.chamfer-select-wrap select {
+  box-sizing: border-box;
+  width: 100%;              
+  padding: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.chamfer-select {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+  font-size: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+#chamfer-btn {
+  margin-bottom: 0;
+  flex: 1;
+  border: 1px solid #d1c4e9;
+  background: var(--purple-bg);
+  color: #5e35b1;
+  font-weight: bold;
+}
+#chamfer-btn:hover {
+  background: #5e35b1; color: #f3e5f5; 
+}
+
+/* --- 穴あけ共通設定 --- */
+#hole-selector {
+  margin-bottom: 8px;
+  padding: 8px; 
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  width: 100%;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.hole-flex-row {
+  display: flex;
+  align-items: center;        
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.hole-inputs-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hole-size-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ui-group .hole-size-label {
+  display: inline-block;
+  width: 65px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.ui-group .num-input {
+  width: 75px;
+}
+
+/* 穴追加ボタン */
+.btn-equal-height {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-grow: 1;
+  padding: 10px 4px;
+  height: 40px;
+}
+
+#add-hole-circle-btn, 
+#add-hole-rect-btn {
+  flex: 1;
+}
+
+/* --- 穴の位置調整（スピンコントロール） --- */
+.hole-position-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.hole-axis-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.hole-axis-label {
+  flex-shrink: 0;
+  width: 100px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.hole-spin-controls {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* 穴あけ位置調整のボタン幅 */
+.hole-spin-btn {
+  border: none;
+  background: #eee;
+  width: 32px;
+  height: 34px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* ◀ ▶ ボタン用のフォントサイズ微調整 */
+.hole-spin-btn.small-step {
+  font-size: 11px;
+  background: #e8e8e8;
+}
+.hole-spin-btn.small-step:hover {
+  background: #dbdbdb;
+}
+
+.hole-spin-btn:hover { background: #e0e0e0; }
+
+.hole-input-field {
+  flex: 1;
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  border: none;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* 穴あけ用入力欄の標準ブラウザスピンボタンを非表示化 */
+.hole-input-field::-webkit-outer-spin-button,
+.hole-input-field::-webkit-inner-spin-button,
+.hole-input::-webkit-outer-spin-button,
+.hole-input::-webkit-inner-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+.hole-input-field,
+.hole-input {
+  -moz-appearance: textfield;
+}
+
+/* 穴の個別アクション（削除等） */
+.hole-action-row {
+  display: flex;
+  gap: 8px;
+}
+
+#delete-selected-hole-btn {
+  flex: 1;
+  padding: 8px 0;
+  font-size: 12px;
+}
+
+/* ラジオボタン自体のサイズを大きくする */
+.large-radio {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  margin: 0;
+  display: inline-grid;
+  place-content: center;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+/* ホバー時の境界線カラー */
+.large-radio:hover {
+  border-color: var(--purple-main);
+}
+
+/* ラジオボタンが選択されたときのスタイル（紫のドット） */
+.large-radio:checked {
+  border-color: var(--purple-main);
+}
+
+.large-radio:checked::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--purple-main);
+}
+
+/* ========== 2D編集 ========== */     
+#your-canvas-id {
+    max-width: 100%;
+    height: auto !important; /* JSでの制御を優先 */
+    display: block;
+}
+
+/* アコーディオンのベース */
+.accordion-panel {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* タイトル部分：クリック領域を広くして押しやすく */
+.accordion-title {
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
+.accordion-title:hover {
+    background: #f9f9f9;
+}
+
+/* 中身部分：余白を確保して読みやすく */
+.accordion-content {
+    padding: 0 15px;
+    border-top: 1px solid #eee;
+}
+
+.guide-list {
+    margin: 15px 0;
+    padding-left: 20px;
+    line-height: 1.6;
+    color: #555;
+}
+
+.guide-list li {
+    margin-bottom: 8px;
+}
+
+.free-2d-container {
+    background: #1e1e1e;
+    padding: 5px;
+    border: 1px solid #444;
+    margin-top: 5px;
+    position: relative;
+    text-align: center;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    height: 110px;
+    overflow: hidden;
+}
+.zoom-2d{
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #fff;
+    padding: 3px 6px;
+    font-size: 11px;
+    z-index: 10;
+    border-radius: 3px;
+    opacity: 0.8;
+}
+.free-2d-canvas{
+    background: #2a2a2a;
+    cursor: crosshair;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    border-radius: 4px;
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+    margin: 0 auto;
+}
+.canvas-overlay{
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.85);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+.zoom-mode1{
+    background: #222;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #555;
+    text-align: center;
+    position: relative;
+    width: 90%;
+    max-width: 1200px;
+    box-sizing: border-box;
+    flex: 1;                   /* 利用可能なスペースを広げる */
+}
+.zoom-mode2{
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 15px;
+}
+.overlay-canvas-container{
+    width: 100%;
+    max-width: 700px;
+    aspect-ratio: 3 / 2;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #1a1a1a;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* 拡大モード内のメインレイアウト */
+.zoom-main-content {
+    display: flex;
+    flex-direction: row;       /* 横並び */
+    justify-content: center;
+    align-items: flex-start;   /* 上揃え */
+    gap: 20px;                 /* キャンバスとメニューの隙間 */
+    width: 100%;
+    max-width: 1600px;         /* 必要に応じて調整 */
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+
+/* 右側：操作方法メニューのスタイル調整 */
+.accordion-panel.side-menu {
+    width: 320px;              /* メニューの固定幅 */
+    flex-shrink: 0;            /* 画面が狭くなっても潰さない */
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #555;
+    border-radius: 8px;
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.accordion-panel.side-menu .accordion-title {
+    background: #fff;
+    padding: 12px 15px;
+    font-weight: bold;
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+}
+
+.accordion-panel.side-menu .accordion-content {
+    padding: 15px;
+}
+
+.accordion-panel.side-menu .guide-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.accordion-panel.side-menu .guide-list li {
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    border-bottom: 1px solid #333;
+    padding-bottom: 8px;
+}
+
+.accordion-panel.side-menu .guide-list li:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+/* タイトルエリア全体のレイアウト調整 */
+.zoom-title-area {
+    display: flex;
+    justify-content: space-between; /* 左右に要素を分散配分 */
+    align-items: center;
+    width: 100%;
+    max-width: 1600px;             /* 下の zoom-main-content の最大幅と同期 */
+    margin: 0 auto 15px auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+/* タイトルテキストのスタイル指定（HTMLのインラインから移行） */
+.zoom-title-area .zoom-mode2 {
+    color: #fff;
+    margin: 0;
+    font-size: 18px;
+    text-align: center;
+    flex-grow: 1;         /* 中央寄せを維持するため空間を広げる */
+}
+
+/* 閉じるボタンのデザイン */
+.btn-close-2d {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;           /* 丸型ボタン */
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 10;                  /* 前面に確実に表示 */
+}
+
+/* ホバー時の演出 */
+.btn-close-2d:hover {
+    background: #ff4d4d;          /* マウスホバーで赤色に変化 */
+    border-color: #ff4d4d;
+    box-shadow: 0 0 10px rgba(255, 77, 77, 0.5);
+}
+
+/* クリックした瞬間 */
+.btn-close-2d:active {
+    transform: scale(0.95);
+}
+/* 📱 タブレット・スマホ用のレスポンシブ対応 */
+@media (max-width: 1024px) {
+    .zoom-main-content {
+        flex-direction: column; /* 縦並びに変更 */
+        align-items: center;
+    }
+    
+    .accordion-panel.side-menu {
+        width: 100%;            /* 横幅いっぱい */
+        max-width: 600px;
+    }
+}
+/* ====================================================================
+   07. 表示形式（ビュー制御・寸法線）
+=====================================================================*/
+.view-grid-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 5px;
+}
+
+.view-grid-container button {
+  padding: 12px 4px;
+}
+
+#toggle-dim-btn {
+  border-color: #fbc02d;
+  background: #fff9c4;
+  font-weight: bold;
+}
+
+#reset-view-btn {
+  background: var(--bg-light);
+}
+
+
+/* ====================================================================
+   08. レポート入力 & PDF出力
+=====================================================================*/
+.report-panel {
+  margin-top: 10px; 
+  padding: 16px; 
+  border: 1px solid #d1d5db; 
+  border-radius: 8px;
+  background: #ffffff; 
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+}
+
+.panel-title { 
+  margin-bottom: 12px; 
+  padding-bottom: 4px; 
+  border-bottom: 1px solid #e5e7eb; 
+  font-size: 12px; 
+  font-weight: bold; 
+  color: #4b5563; 
+}
+
+.input-row { 
+  display: flex; 
+  gap: 8px; 
+  margin-bottom: 12px; 
+}
+
+.field-set { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 4px; 
+}
+
+.field-set label { 
+  font-size: 12px; 
+  color: #6b7280; 
+  font-weight: 600; 
+}
+
+.field-set input { 
+  border: 1px solid #d1d5db; 
+  border-radius: 4px; 
+  padding: 8px;
+  font-size: 14px; 
+  outline: none; 
+  transition: border-color 0.2s, background-color 0.2s; 
+}
+
+.field-set input:focus { 
+  border-color: var(--purple-main); 
+  background-color: #fefeff; 
+}
+
+#pdf-grade, 
+#pdf-class, 
+#pdf-no { 
+  width: 80px; 
+  text-align: center; 
+}
+
+.full-width { 
+  margin-bottom: 16px; 
+}
+
+#pdf-name { 
+  box-sizing: border-box; 
+  width: 100%; 
+}
+
+/* PDF保存ボタン */
+#save-pdf-btn {
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px;
+  width: 100%; 
+  padding: 14px;
+  border: none; 
+  border-radius: 6px;
+  background: var(--purple-main); 
+  color: white; 
+  font-size: 14px; 
+  font-weight: bold; 
+}
+#save-pdf-btn:hover { background: var(--purple-hover); }
+
+
+/* ====================================================================
+   09. データ管理（保存・読込・リセット）
+=====================================================================*/
+/* ファイル・プロジェクト保存 */
+.save-grid-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 5px;
+}
+.save-grid-container button {
+  padding: 12px 4px;
+}
+
+#save-file-btn { background: var(--purple-bg); }
+#load-file-btn { background: #fffde7; }
+
+/* PNG画像エクスポート */
+.png-grid-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-top: 5px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+}
+
+#save-png-btn {
+  padding: 12px;
+  background: #e8f5e9;
+  font-weight: bold;
+}
+
+/* 全削除・リセット機能 */
+.clear-all-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+}
+
+#clear-all-btn, 
+#chamfer-clear-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}  
+#clear-all-btn { background: var(--danger-bg); color: var(--danger-red); }
+#clear-all-btn:hover { background: var(--danger-red); color: #fff; }
+
+#chamfer-clear-btn { background: var(--danger-bg); color: var(--danger-red); }
+#chamfer-clear-btn:hover { background: var(--danger-red); color: #fff; }
+
+
+/* ====================================================================
+   10. 特殊アクションボタン・状態インジケータ
+=====================================================================*/
+/* 特殊装飾ボタン */
+.add-btn { background: #e1f5fe; border-color: #b3e5fc; color: #0288d1; font-weight: bold; }
+.copy-btn { background: #f1f8e9; border-color: #dcedc8; color: #558b2f; font-weight: bold; }
+.commit-btn { background: var(--purple-bg); border-color: #d1c4e9; color: #5e35b1; font-weight: bold; border: 1px solid #d1c4e9; }
+
+/* スナップ（吸着）機能 */
+.snap-active { 
+  border-color: #d70015 !important; 
+  background: #ff3b30 !important; 
+  color: white !important; 
+}
+
+.snap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px; 
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.snap-btn {
+  border-color: #ffcdd2;
+  background: #ffebee;
+  color: var(--danger-red);
+  font-weight: bold;
+  padding: 12px;
+}
+
+/* スナップガイド通知（画面中央下部ポップアップ） */
+#snap-guide {
+  position: absolute; 
+  bottom: 30px; 
+  left: 50%; 
+  transform: translateX(-50%);
+  padding: 12px 24px; 
+  border-radius: 30px;
+  background: rgba(0, 0, 0, 0.8); 
+  color: white; 
+  font-size: 14px; 
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  pointer-events: none; 
+  display: none; 
+  z-index: 2000; 
+}
+
+/* デンジャー・削除エリア全般 */
+.delete-grid-container {
+  display: flex;
+  gap: 8px; /* ボタン同士の間隔 */
+  margin-top: 8px;
+}
+
+/* 横並びにする削除系ボタンの共通設定 */
+.delete-grid-container button,
+.delete-btn, 
+.danger-btn {
+  flex: 1; /* 均等な幅に広げる */
+  padding: 10px 6px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-red);
+  font-weight: bold;
+  font-size: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ホバー時の挙動 */
+.delete-grid-container button:hover,
+.delete-btn:hover, 
+.danger-btn:hover {
+  background-color: var(--danger-red); 
+  color: #fff;
+}
+    
+/*提出ボタン*/
+.submit-link-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #4caf50; /* ボタンの背景色（緑系） */
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.submit-link-btn:hover {
+  background-color: #45a049; /* ホバー時の背景色 */
+}
+
+/* 注記ボックス全体 */
+.notice-box {
+  margin: 12px 0;
+  padding: 14px 16px;
+  background-color: #fffde7; /* 視認性の高いやわらかい黄色 */
+  border: 1px solid #ffe082;
+  border-left: 5px solid #f57c00; /* 左側にアクセントライン */
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+/* ヘッダー部分 */
+.notice-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-weight: bold;
+  color: #e65100;
+  font-size: 0.95rem;
+}
+
+/* 提出物のリスト */
+.notice-list {
+  margin: 0 0 12px 0;
+  padding: 0;
+  list-style: none; /* デフォルトのポッチを消して番号で整理 */
+}
+
+.notice-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed #ffe0b2; /* 項目間の区切り線 */
+  font-size: 0.88rem;
+}
+
+.notice-list li:last-child {
+  border-bottom: none;
+}
+
+.item-name {
+  font-weight: bold;
+  color: #333333;
+}
+
+/* 例示バッジ */
+.example-tag {
+  font-size: 0.78rem;
+  color: #555555;
+  background-color: #ffffff;
+  padding: 2px 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-family: monospace; /* ファイル名らしく見せるフォント */
+}
+
+/* 説明テキスト */
+.example-note {
+  font-size: 0.78rem;
+  color: #666666;
+}
+
+/* フッター・注意事項 */
+.notice-footer {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ffe0b2;
+}
+
+.footer-main {
+  margin: 0 0 4px 0;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #e65100;
+}
+
+.footer-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #757575;
+}
+
+/* 作品集ボタン（薄いピンク） */
+.gallery-link-btn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #fce4ec;
+  color: #c2185b;
+  border: 1px solid #f8bbd0;
+  text-align: center;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 6px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.2s ease;
+}
+
+.gallery-link-btn:hover {
+  background-color: #f8bbd0;
+}
+
+/* 反映待ちの注意文ボックス */
+.gallery-notice-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background-color: #fff8f9; /* ごく薄いピンク背景 */
+  border-radius: 4px;
+}
+
+.notice-mini-icon {
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.notice-mini-text {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #880e4f; /* 読みやすい濃いめの控えめな赤・ピンク系 */
+  line-height: 1.3;
+}
+/* ====================================================================
+   11. 共通フッター & ユーティリティ
+=====================================================================*/
+/* パネル下部固定の共通操作フッターエリア */
+.ui-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.ui-footer button {
+  padding: 12px 0;
+}
+
+/* 一時的な余白調整用ヘルパーククラス */
+.m-bottom-12 {
+  margin-bottom: 12px;
+}
