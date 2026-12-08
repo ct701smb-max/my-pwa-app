@@ -927,7 +927,7 @@ class CircuitApp {
     this.svg.style.touchAction = 'none';
 
     this.svg.addEventListener('pointermove', (e) => {
-      if (this.connectingStart) {
+      if (this.connectingStart || this.selectedHole) {
         this.tempWirePos = this.clientToSvgPos(e.clientX, e.clientY);
         this.render();
       }
@@ -936,17 +936,19 @@ class CircuitApp {
     this.svg.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' && !e.isPrimary) return;
 
-      if (this.connectingStart && !e.target.classList.contains('terminal') && !e.target.classList.contains('bb-hole')) {
+     const isComponent = e.target.closest('.component-group');
+      const isTerminal = !this.isVerifyMode && (e.target.classList.contains('terminal') || e.target.classList.contains('terminal-hit'));
+      const isHole = !this.isVerifyMode && (e.target.classList.contains('bb-hole') || e.target.closest('.bb-hole-group'));
+      const isWire = e.target.closest('.wire') || e.target.classList.contains('wire');
+
+      if ((this.connectingStart || this.selectedHole) && !isTerminal && !isHole) {
         this.connectingStart = null;
+        this.selectedPin = null;
+        this.selectedHole = null;
         this.tempWirePos = null;
         this.render();
         return;
       }
-
-      const isComponent = e.target.closest('.component-group');
-      const isTerminal = !this.isVerifyMode && e.target.classList.contains('terminal');
-      const isHole = !this.isVerifyMode && e.target.classList.contains('bb-hole');
-      const isWire = e.target.closest('.wire') || e.target.classList.contains('wire');
 
       if (!isComponent && !isTerminal && !isHole && !isWire) {
         const startPos = this.clientToSvgPos(e.clientX, e.clientY);
@@ -1638,9 +1640,12 @@ class CircuitApp {
       }
     });
 
-    // 2. ドラッグ作成中の仮配線
-    if (!this.isVerifyMode && this.connectingStart && this.tempWirePos) {
-      const p1 = this.getTerminalPos(this.connectingStart.compId, this.connectingStart.termId);
+    // 2. ドラッグ作成中の仮配線（端子起点・ブレッドボード穴起点の両対応）
+    if (!this.isVerifyMode && (this.connectingStart || this.selectedHole) && this.tempWirePos) {
+      const p1 = this.connectingStart
+        ? this.getTerminalPos(this.connectingStart.compId, this.connectingStart.termId)
+        : (this.selectedHole ? { x: this.selectedHole.x, y: this.selectedHole.y } : null);
+
       if (p1) {
         const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         let d = '';
@@ -1652,6 +1657,7 @@ class CircuitApp {
         }
         line.setAttribute('d', d);
         line.setAttribute('class', 'wire-temp');
+        line.setAttribute('pointer-events', 'none');
         this.viewportGroup.appendChild(line);
       }
     }
@@ -1707,22 +1713,43 @@ class CircuitApp {
 
       // 端子の描画・接続イベント
       (comp.terminals || []).forEach(term => {
+        const isSelectedTerm = this.connectingStart &&
+          this.connectingStart.compId === comp.id &&
+          this.connectingStart.termId === term.id;
+
         const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         circle.setAttribute('cx', term.relX);
         circle.setAttribute('cy', term.relY);
-        circle.setAttribute('r', 6);
+        circle.setAttribute('r', isSelectedTerm ? 8 : 6);
         circle.setAttribute('fill', term.polarity === 'pos' ? '#ef4444' : (term.polarity === 'neg' ? '#2563eb' : '#4b5563'));
-        circle.setAttribute('stroke', '#ffffff');
-        circle.setAttribute('stroke-width', '2');
+        circle.setAttribute('stroke', isSelectedTerm ? '#facc15' : '#ffffff');
+        circle.setAttribute('stroke-width', isSelectedTerm ? '3' : '2');
         circle.setAttribute('class', 'terminal');
+
+        // クリック・タップしやすい透明ヒットエリア（半径14px）
+        const hitCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hitCircle.setAttribute('cx', term.relX);
+        hitCircle.setAttribute('cy', term.relY);
+        hitCircle.setAttribute('r', 14);
+        hitCircle.setAttribute('fill', 'transparent');
+        hitCircle.setAttribute('class', 'terminal-hit');
+        hitCircle.style.cursor = 'pointer';
 
         // 動作確認モード時は端子選択・配線操作を無効化し、パーツ本体のクリックに委ねる
         if (this.isVerifyMode) {
           circle.style.pointerEvents = 'none';
+          hitCircle.style.pointerEvents = 'none';
         } else {
-          circle.addEventListener('pointerdown', (e) => {
+          const onTerminalPointerDown = (e) => {
             if (e.pointerType === 'touch' && !e.isPrimary) return;
             e.stopPropagation();
+
+            // ブレッドボードモード時は専用ハンドラ（「穴→端子」「端子→穴」両対応）に委譲
+            if (this.mode === 'breadboard' && typeof this.handleTerminalClick === 'function') {
+              this.handleTerminalClick(comp, term);
+              this.updatePropertyToolbar();
+              return;
+            }
 
             this.selectedComponentIds.clear();
             this.selectedComponentIds.add(comp.id);
@@ -1731,12 +1758,14 @@ class CircuitApp {
 
             if (!this.connectingStart) {
               this.connectingStart = { compId: comp.id, termId: term.id };
+              const pos = this.getTerminalPos(comp.id, term.id);
+              this.tempWirePos = pos ? { x: pos.x, y: pos.y } : null;
             } else {
               if (this.connectingStart.termId !== term.id) {
                 this.wires.push({
                   id: 'wire_' + Date.now(),
                   mode: this.mode,
-                  isBreadboard: this.mode === 'breadboard',
+                  isBreadboard: false,
                   fromCompId: this.connectingStart.compId,
                   fromTermId: this.connectingStart.termId,
                   toCompId: comp.id,
@@ -1755,24 +1784,20 @@ class CircuitApp {
             }
             this.updatePropertyToolbar();
             this.render();
-          });
+          };
+
+          circle.addEventListener('pointerdown', onTerminalPointerDown);
+          hitCircle.addEventListener('pointerdown', onTerminalPointerDown);
         }
 
         g.appendChild(circle);
+        g.appendChild(hitCircle);
       });
 
       // コンポーネントのクリック・ドラッグ移動
       g.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch' && !e.isPrimary) return;
-        if (!this.isVerifyMode && e.target.classList.contains('terminal')) return;
-        e.stopPropagation();
-
-        if (this.connectingStart) {
-          this.connectingStart = null;
-          this.tempWirePos = null;
-          this.render();
-          return;
-        }
+        if (!this.isVerifyMode && (e.target.classList.contains('terminal') || e.target.classList.contains('terminal-hit'))) return;
 
         if (!this.selectedComponentIds.has(comp.id) && !e.shiftKey) {
           this.selectedComponentIds.clear();

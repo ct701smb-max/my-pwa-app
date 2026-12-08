@@ -680,50 +680,101 @@ Object.assign(CircuitApp.prototype, {
   },
 
   // --- ブレッドボード関連 ---
+  // 座標から一意のブレッドボードノードIDを取得（電源ラインのID不整合を統一）
   getBreadboardHoleNodeId(x, y) {
-    if (y === 80) return 'bb_power_top_pos';
-    if (y === 100) return 'bb_power_top_neg';
-    if (y === 360) return 'bb_power_bottom_pos';
-    if (y === 380) return 'bb_power_bottom_neg';
-
+    const near = (val, target) => Math.abs(val - target) <= 5;
     const startX = 140;
-    const col = Math.round((x - startX) / 20) + 1;
-    if (col >= 1 && col <= 27) {
-      if (y >= 130 && y <= 210) return `bb_col_${col}_top`;
-      if (y >= 250 && y <= 330) return `bb_col_${col}_bottom`;
+    const colIndex = Math.round((x - startX) / 20);
+    const colX = startX + colIndex * 20;
+
+    if (colIndex < 0 || colIndex >= 26 || !near(x, colX)) {
+      return `bb_invalid_${Math.round(x)}_${Math.round(y)}`;
     }
-    return `bb_point_${x}_${y}`;
+
+    if (near(y, 80)) return 'bb_power_top_pos';
+    if (near(y, 100)) return 'bb_power_top_neg';
+    if (near(y, 360)) return 'bb_power_bottom_pos';
+    if (near(y, 380)) return 'bb_power_bottom_neg';
+
+    for (let r = 0; r < 5; r++) {
+      if (near(y, 130 + r * 20)) return `bb_col_${colIndex + 1}_top`;
+    }
+    for (let r = 0; r < 5; r++) {
+      if (near(y, 250 + r * 20)) return `bb_col_${colIndex + 1}_bottom`;
+    }
+
+    return `bb_invalid_${Math.round(x)}_${Math.round(y)}`;
+  },
+
+  // 接続選択状態の一括リセットヘルパー
+  clearBreadboardSelection() {
+    this.connectingStart = null;
+    this.selectedPin = null;
+    this.selectedHole = null;
+    this.tempWirePos = null;
   },
 
   handleHoleClick(x, y, nodeId) {
-    const holePos = nodeId
-      ? { x, y, nodeId }
-      : { ...this.snapToGrid(x, y), nodeId: this.getBreadboardHoleNodeId(x, y) };
+    // 常に座標ベースで正規化したnodeIdを使用する（ID不一致による導通漏れを防止）
+    const normalizedNodeId = this.getBreadboardHoleNodeId(x, y);
+    const holePos = { x, y, nodeId: normalizedNodeId };
 
+    // 1. すでに「パーツの端子」が選択されている場合 → この穴と接続
     const startPin = this.connectingStart || this.selectedPin;
     if (startPin) {
-      this.wires.push({
-        id: 'wire_' + Date.now(),
-        mode: 'breadboard',
-        isBreadboard: true,
-        fromCompId: startPin.compId || startPin.componentId,
-        fromTermId: startPin.termId || startPin.terminalId,
-        toPos: holePos
-      });
-      this.connectingStart = null;
-      this.selectedPin = null;
-      this.tempWirePos = null;
-      if (typeof this.saveState === 'function') this.saveState();
-      if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
+      const compId = startPin.compId || startPin.componentId;
+      const termId = startPin.termId || startPin.terminalId;
+
+      // 同じ端子・穴への重複配線を防止
+      const isDuplicate = (this.wires || []).some(w =>
+        w.mode === 'breadboard' &&
+        w.fromCompId === compId &&
+        w.fromTermId === termId &&
+        w.toPos && w.toPos.x === holePos.x && w.toPos.y === holePos.y
+      );
+
+      if (!isDuplicate) {
+        this.wires.push({
+          id: 'wire_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          mode: 'breadboard',
+          isBreadboard: true,
+          fromCompId: compId,
+          fromTermId: termId,
+          toPos: holePos
+        });
+        if (typeof this.saveState === 'function') this.saveState();
+        if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
+      }
+
+      this.clearBreadboardSelection();
       this.render();
       return;
     }
 
+    // 2. まだ何も選択されていない場合 → この穴を選択状態にする
     if (!this.selectedHole) {
       this.selectedHole = holePos;
-    } else if (this.selectedHole.x === holePos.x && this.selectedHole.y === holePos.y) {
-      this.selectedHole = null;
-    } else {
+      this.tempWirePos = { x: holePos.x, y: holePos.y };
+      this.selectedWireId = null;
+      this.render();
+      return;
+    }
+
+    // 3. 同じ穴をもう一度クリックした場合 → 選択解除
+    if (this.selectedHole.x === holePos.x && this.selectedHole.y === holePos.y) {
+      this.clearBreadboardSelection();
+      this.render();
+      return;
+    }
+
+    // 4. 別の穴がすでに選択されている場合 → 穴同士をジャンパー線（bridge）で接続
+    const isDuplicateBridge = (this.wires || []).some(w =>
+      w.type === 'bridge' && w.mode === 'breadboard' &&
+      ((w.fromPos.x === this.selectedHole.x && w.fromPos.y === this.selectedHole.y && w.toPos.x === holePos.x && w.toPos.y === holePos.y) ||
+       (w.fromPos.x === holePos.x && w.fromPos.y === holePos.y && w.toPos.x === this.selectedHole.x && w.toPos.y === this.selectedHole.y))
+    );
+
+    if (!isDuplicateBridge) {
       this.wires.push({
         id: 'bridge_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         type: 'bridge',
@@ -733,10 +784,11 @@ Object.assign(CircuitApp.prototype, {
         toPos: holePos,
         color: '#ef4444'
       });
-      this.selectedHole = null;
       if (typeof this.saveState === 'function') this.saveState();
       if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
     }
+
+    this.clearBreadboardSelection();
     this.render();
   },
 
@@ -746,37 +798,95 @@ Object.assign(CircuitApp.prototype, {
     const compId = compObj ? compObj.id : comp;
     const termId = typeof terminal === 'object' ? terminal.id : terminal;
 
-    // 端子を触ったときに親パーツも選択状態にして、選択漏れを防ぐ
+    // 親パーツを選択状態にする
     if (compId && this.selectedComponentIds) {
       this.selectedComponentIds.clear();
       this.selectedComponentIds.add(compId);
       this.selectedWireId = null;
     }
 
-    if (this.selectedHole) {
-      this.wires.push({
-        id: 'wire_' + Date.now(),
-        mode: 'breadboard',
-        isBreadboard: true,
-        fromCompId: compId,
-        fromTermId: termId,
-        toPos: { ...this.selectedHole }
-      });
-      this.selectedHole = null;
-      if (typeof this.saveState === 'function') this.saveState();
-      if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
+    // 1. ブレッドボードモードで「穴」が先に選択されている場合 → この端子と接続！
+    if (this.mode === 'breadboard' && this.selectedHole) {
+      const holePos = {
+        ...this.selectedHole,
+        nodeId: this.getBreadboardHoleNodeId(this.selectedHole.x, this.selectedHole.y)
+      };
+
+      const isDuplicate = (this.wires || []).some(w =>
+        w.mode === 'breadboard' &&
+        w.fromCompId === compId &&
+        w.fromTermId === termId &&
+        w.toPos && w.toPos.x === holePos.x && w.toPos.y === holePos.y
+      );
+
+      if (!isDuplicate) {
+        this.wires.push({
+          id: 'wire_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          mode: 'breadboard',
+          isBreadboard: true,
+          fromCompId: compId,
+          fromTermId: termId,
+          toPos: holePos
+        });
+        if (typeof this.saveState === 'function') this.saveState();
+        if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
+      }
+
+      this.clearBreadboardSelection();
       this.render();
       return;
     }
 
-    if (!this.connectingStart) {
+    // 2. すでに別の端子が選択されている場合
+    const startPin = this.connectingStart || this.selectedPin;
+    if (startPin) {
+      const startCompId = startPin.compId || startPin.componentId;
+      const startTermId = startPin.termId || startPin.terminalId;
+
+      // 同じ端子を再クリックした場合はキャンセル
+      if (startCompId === compId && startTermId === termId) {
+        this.clearBreadboardSelection();
+        this.render();
+        return;
+      }
+
+      // 回路図・実体配線図モードなら端子同士を直接ワイヤー接続
+      if (this.mode !== 'breadboard') {
+        if (typeof this.addWire === 'function') {
+          this.addWire(startCompId, startTermId, compId, termId);
+        } else {
+          this.wires.push({
+            id: 'wire_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            mode: this.mode,
+            fromCompId: startCompId,
+            fromTermId: startTermId,
+            toCompId: compId,
+            toTermId: termId
+          });
+          if (typeof this.saveState === 'function') this.saveState();
+          if (typeof this.evaluateCircuit === 'function') this.evaluateCircuit();
+        }
+        this.clearBreadboardSelection();
+        this.render();
+        return;
+      }
+
+      // ブレッドボードモードで別の端子をクリックした場合は、選択端子を新しい方に切り替え
+      const termPos = this.getTerminalPos(compId, termId);
       this.connectingStart = { compId, termId };
       this.selectedPin = { compId, termId };
       this.selectedHole = null;
-    } else {
-      this.connectingStart = null;
-      this.selectedPin = null;
+      this.tempWirePos = termPos ? { x: termPos.x, y: termPos.y } : null;
+      this.render();
+      return;
     }
+
+    // 3. 新しく端子を選択開始
+    const termPos = this.getTerminalPos(compId, termId);
+    this.connectingStart = { compId, termId };
+    this.selectedPin = { compId, termId };
+    this.selectedHole = null;
+    this.tempWirePos = termPos ? { x: termPos.x, y: termPos.y } : null;
     this.render();
   },
 
@@ -829,51 +939,97 @@ Object.assign(CircuitApp.prototype, {
     }
     g.innerHTML = html;
 
-    const createSquareHole = (x, y, nodeId, customColor, customStroke) => {
+    // 選択中の穴と「同じ導通グループ（列・電源ライン）」をハイライト判定
+    const activeNodeId = this.selectedHole
+      ? this.getBreadboardHoleNodeId(this.selectedHole.x, this.selectedHole.y)
+      : null;
+
+    const createSquareHole = (x, y, customColor, customStroke) => {
+      const nodeId = this.getBreadboardHoleNodeId(x, y);
       const isSelected = this.selectedHole && this.selectedHole.x === x && this.selectedHole.y === y;
+      const isSameNode = !isSelected && activeNodeId && activeNodeId === nodeId;
+
+      const holeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      holeGroup.style.cursor = 'pointer';
+      holeGroup.style.touchAction = 'none';
+
+      // 当たり判定を広げた透明なヒットエリア（18x18px）でクリック・タップ漏れを防止
+      const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      hitArea.setAttribute('x', x - 9);
+      hitArea.setAttribute('y', y - 9);
+      hitArea.setAttribute('width', 18);
+      hitArea.setAttribute('height', 18);
+      hitArea.setAttribute('fill', 'transparent');
+
+      // 見た目の穴
       const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', x - 4.5); rect.setAttribute('y', y - 4.5);
-      rect.setAttribute('width', 9); rect.setAttribute('height', 9); rect.setAttribute('rx', 1.5);
-      rect.setAttribute('fill', isSelected ? '#ef4444' : (customColor || '#475569'));
-      rect.setAttribute('stroke', isSelected ? '#b91c1c' : (customStroke || '#cbd5e1'));
-      rect.setAttribute('stroke-width', '1'); rect.setAttribute('class', 'bb-hole');
-      rect.style.touchAction = 'none';
-      rect.setAttribute('data-x', x); rect.setAttribute('data-y', y);
-      if (nodeId) rect.setAttribute('data-node-id', nodeId);
+      rect.setAttribute('x', x - 4.5);
+      rect.setAttribute('y', y - 4.5);
+      rect.setAttribute('width', 9);
+      rect.setAttribute('height', 9);
+      rect.setAttribute('rx', 1.5);
+      rect.setAttribute('fill', isSelected ? '#ef4444' : (isSameNode ? '#fde047' : (customColor || '#475569')));
+      rect.setAttribute('stroke', isSelected ? '#b91c1c' : (isSameNode ? '#ca8a04' : (customStroke || '#cbd5e1')));
+      rect.setAttribute('stroke-width', isSelected || isSameNode ? '1.8' : '1');
+      rect.setAttribute('class', 'bb-hole');
+      rect.setAttribute('data-x', x);
+      rect.setAttribute('data-y', y);
+      rect.setAttribute('data-node-id', nodeId);
+
+      // 選択中の穴には外周リングを表示して視認性を向上
+      if (isSelected) {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', x);
+        ring.setAttribute('cy', y);
+        ring.setAttribute('r', 8);
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', '#ef4444');
+        ring.setAttribute('stroke-width', '1.5');
+        holeGroup.appendChild(ring);
+      }
+
+      holeGroup.appendChild(rect);
+      holeGroup.appendChild(hitArea);
 
       let startXPos = 0, startYPos = 0, isTouchMoved = false;
-      rect.addEventListener('pointerdown', (e) => {
+      holeGroup.addEventListener('pointerdown', (e) => {
         if (this.isPinching || (e.pointerType === 'touch' && !e.isPrimary)) return;
-        if (e.pointerType === 'touch') { isTouchMoved = false; startXPos = e.clientX; startYPos = e.clientY; return; }
+        if (e.pointerType === 'touch') {
+          isTouchMoved = false;
+          startXPos = e.clientX;
+          startYPos = e.clientY;
+          return;
+        }
         e.stopPropagation();
         this.handleHoleClick(x, y, nodeId);
       });
-      rect.addEventListener('pointermove', (e) => {
+      holeGroup.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch' && !isTouchMoved && Math.hypot(e.clientX - startXPos, e.clientY - startYPos) > 8) {
           isTouchMoved = true;
         }
       });
-      rect.addEventListener('pointerup', (e) => {
+      holeGroup.addEventListener('pointerup', (e) => {
         if (e.pointerType === 'touch' && !this.isPinching && !isTouchMoved) {
-          e.stopPropagation(); e.preventDefault();
+          e.stopPropagation();
+          e.preventDefault();
           this.handleHoleClick(x, y, nodeId);
         }
       });
-      return rect;
+      return holeGroup;
     };
 
     for (let col = 0; col < 26; col++) {
       const x = startX + col * 20;
-      g.appendChild(createSquareHole(x, 80, 'bb_power_vcc_top', '#fca5a5', '#ef4444'));
-      g.appendChild(createSquareHole(x, 100, 'bb_power_gnd_top', '#93c5fd', '#3b82f6'));
-      g.appendChild(createSquareHole(x, 360, 'bb_power_vcc_bottom', '#fca5a5', '#ef4444'));
-      g.appendChild(createSquareHole(x, 380, 'bb_power_gnd_bottom', '#93c5fd', '#3b82f6'));
+      g.appendChild(createSquareHole(x, 80, '#fca5a5', '#ef4444'));
+      g.appendChild(createSquareHole(x, 100, '#93c5fd', '#3b82f6'));
+      g.appendChild(createSquareHole(x, 360, '#fca5a5', '#ef4444'));
+      g.appendChild(createSquareHole(x, 380, '#93c5fd', '#3b82f6'));
     }
 
     for (let col = 1; col <= 26; col++) {
       const x = startX + (col - 1) * 20;
-      for (let r = 0; r < 5; r++) g.appendChild(createSquareHole(x, 130 + r * 20, `bb_col_${col}_top`));
-      for (let r = 0; r < 5; r++) g.appendChild(createSquareHole(x, 250 + r * 20, `bb_col_${col}_bottom`));
+      for (let r = 0; r < 5; r++) g.appendChild(createSquareHole(x, 130 + r * 20));
+      for (let r = 0; r < 5; r++) g.appendChild(createSquareHole(x, 250 + r * 20));
     }
     this.viewportGroup.appendChild(g);
   }

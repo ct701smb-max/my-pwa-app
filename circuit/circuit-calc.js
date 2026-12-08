@@ -94,37 +94,64 @@ Object.assign(CircuitApp.prototype, {
       });
 
       if (this.mode === 'breadboard') {
-        const holeToTerms = new Map();
-        allTerms.forEach(t => {
-          const p = this.getTerminalPosByTermId(t.id);
-          if (!p) return;
-          const holeNode = this.getBreadboardHoleNodeId(p.x, p.y);
-          if (!holeNode) return;
-          if (!holeToTerms.has(holeNode)) holeToTerms.set(holeNode, []);
-          holeToTerms.get(holeNode).push(t.id);
-        });
+        // 穴同士をジャンパー線（bridge）で結んだグループを管理するUnion-Find
+        const holeParent = new Map();
+        const findHoleRoot = (hId) => {
+          if (!hId) return null;
+          if (!holeParent.has(hId)) holeParent.set(hId, hId);
+          if (holeParent.get(hId) !== hId) {
+            holeParent.set(hId, findHoleRoot(holeParent.get(hId)));
+          }
+          return holeParent.get(hId);
+        };
+        const unionHoles = (h1, h2) => {
+          const r1 = findHoleRoot(h1);
+          const r2 = findHoleRoot(h2);
+          if (r1 && r2 && r1 !== r2) holeParent.set(r2, r1);
+        };
 
+        // 1. まずジャンパー線（穴 ⇔ 穴）の導通グループをすべて確定させる（順序依存を解消）
         validWires.forEach(w => {
-          if (w.fromTermId && w.toPos) {
-            const hNode = this.getBreadboardHoleNodeId(w.toPos.x, w.toPos.y);
-            if (hNode) {
-              if (!holeToTerms.has(hNode)) holeToTerms.set(hNode, []);
-              holeToTerms.get(hNode).push(w.fromTermId);
-            }
-          } else if (w.type === 'bridge' && w.fromPos && w.toPos) {
+          if (w.type === 'bridge' && w.fromPos && w.toPos) {
             const hNode1 = this.getBreadboardHoleNodeId(w.fromPos.x, w.fromPos.y);
             const hNode2 = this.getBreadboardHoleNodeId(w.toPos.x, w.toPos.y);
-            if (hNode1 && hNode2) {
-              const merged = [...(holeToTerms.get(hNode1) || []), ...(holeToTerms.get(hNode2) || [])];
-              holeToTerms.set(hNode1, merged);
-              holeToTerms.set(hNode2, merged);
+            if (hNode1 && hNode2 && !hNode1.startsWith('bb_invalid_') && !hNode2.startsWith('bb_invalid_')) {
+              unionHoles(hNode1, hNode2);
             }
           }
         });
 
-        holeToTerms.forEach((terms) => {
+        // 2. 明示的に接続された「パーツ端子 ⇔ 穴」のワイヤーを、確定した穴グループへ紐づける
+        const holeGroupToTerms = new Map();
+        validWires.forEach(w => {
+          if (w.type === 'bridge') return;
+
+          // 端子 → 穴
+          if (w.fromTermId && w.toPos) {
+            const hNode = this.getBreadboardHoleNodeId(w.toPos.x, w.toPos.y);
+            if (hNode && !hNode.startsWith('bb_invalid_')) {
+              const rootHole = findHoleRoot(hNode);
+              if (!holeGroupToTerms.has(rootHole)) holeGroupToTerms.set(rootHole, []);
+              holeGroupToTerms.get(rootHole).push(w.fromTermId);
+            }
+          }
+          // 穴 → 端子（逆向きデータ構造の保険）
+          if (w.fromPos && w.toTermId) {
+            const hNode = this.getBreadboardHoleNodeId(w.fromPos.x, w.fromPos.y);
+            if (hNode && !hNode.startsWith('bb_invalid_')) {
+              const rootHole = findHoleRoot(hNode);
+              if (!holeGroupToTerms.has(rootHole)) holeGroupToTerms.set(rootHole, []);
+              holeGroupToTerms.get(rootHole).push(w.toTermId);
+            }
+          }
+        });
+
+        // 3. 同じブレッドボード導通グループ（同じ縦列・電源ライン・ジャンパー線経由）に挿さっている端子同士を結合
+        holeGroupToTerms.forEach((terms) => {
           for (let i = 0; i < terms.length; i++) {
-            for (let j = i + 1; j < terms.length; j++) unionNodes(terms[i], terms[j]);
+            for (let j = i + 1; j < terms.length; j++) {
+              unionNodes(terms[i], terms[j]);
+            }
           }
         });
       } else {
