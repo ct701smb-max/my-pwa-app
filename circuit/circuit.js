@@ -937,8 +937,15 @@ class CircuitApp {
       if (e.pointerType === 'touch' && !e.isPrimary) return;
 
      const isComponent = e.target.closest('.component-group');
-      const isTerminal = !this.isVerifyMode && (e.target.classList.contains('terminal') || e.target.classList.contains('terminal-hit'));
-      const isHole = !this.isVerifyMode && (e.target.classList.contains('bb-hole') || e.target.closest('.bb-hole-group'));
+      const isTerminal = !this.isVerifyMode && (
+        e.target.classList.contains('terminal') ||
+        e.target.classList.contains('terminal-hit')
+      );
+      const isHole = !this.isVerifyMode && (
+        e.target.classList.contains('bb-hole') ||
+        e.target.closest('.bb-hole-group') ||
+        e.target.closest('[data-node-id]')
+      );
       const isWire = e.target.closest('.wire') || e.target.classList.contains('wire');
 
       if ((this.connectingStart || this.selectedHole) && !isTerminal && !isHole) {

@@ -950,6 +950,8 @@ Object.assign(CircuitApp.prototype, {
       const isSameNode = !isSelected && activeNodeId && activeNodeId === nodeId;
 
       const holeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      holeGroup.setAttribute('class', 'bb-hole-group');
+      holeGroup.setAttribute('data-node-id', nodeId);
       holeGroup.style.cursor = 'pointer';
       holeGroup.style.touchAction = 'none';
 
