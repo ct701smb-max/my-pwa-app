@@ -35,6 +35,23 @@
     ・【丸棒 (cylinder)】の場合のUI設定
     ・【角材 (square)】の場合のUI設定
     ====================================================-->
+  <style>
+    #toggle-transparent-btn.active {
+      background-color: #ff9800;
+      color: #ffffff;
+      border-color: #f57c00;
+      font-weight: bold;
+    }
+    #gather-boards-btn {
+      background-color: #e3f2fd;
+      color: #0d47a1;
+      border-color: #90caf9;
+      font-weight: bold;
+    }
+    #gather-boards-btn:hover {
+      background-color: #bbdefb;
+    }
+  </style>
   <script type="importmap">
     {
       "imports": {
@@ -504,8 +521,9 @@
       <div class="view-grid-container">
         <button id="toggle-dim-btn" data-ja="📏 寸法表示 (V)" data-en="📏 Dimensions (V)" data-ja-title="サイズを表記します (V)" data-en-title="Show board dimensions (V)">📏 寸法表示 (V)</button>
         <button id="reset-view-btn" data-ja="🏠 視点リセット (A)" data-en="🏠 Reset View (A)" data-ja-title="視点をリセットします (A)" data-en-title="Reset camera view (A)">🏠 視点リセット (A)</button>
-        <button id="view-transparent-btn" data-ja="全体半透明 (T)" data-en="Transparent (T)" data-ja-title="全体を半透明化します (T)" data-en-title="Make all boards semi-transparent (T)">全体半透明 (T)</button>
-        <button id="view-normal-btn" data-ja="通常表示 (T)" data-en="Opaque (Normal) (T)" data-ja-title="半透明化した状態から通常に戻します (T)" data-en-title="Restore normal solid display (T)">通常表示 (T)</button>
+        <button id="toggle-transparent-btn" data-ja="🔍 全体半透明 (T)" data-en="🔍 Transparent (T)" data-ja-title="全体半透明と通常表示を切り替えます (T)" data-en-title="Toggle semi-transparent and normal display (T)">🔍 全体半透明 (T)</button>
+        <button id="gather-boards-btn" data-ja="🧲 範囲外を集約" data-en="🧲 Gather Out-of-Bounds" data-ja-title="X/Y ±2000以上の板を±500に、Zマイナスの板を0に集約します" data-en-title="Gather boards beyond ±2000 on X/Y to ±500 or below 0 on Z to 0">🧲 範囲外を集約</button>
+
       </div>
 
 <!--保存セクション-->
@@ -1396,6 +1414,21 @@
     }
   }
 
+  function updateTransparentButtonUI() {
+    const btn = $('toggle-transparent-btn');
+    if (!btn) return;
+    if (isTransparentMode) {
+      btn.dataset.ja = '🧱 通常表示 (T)';
+      btn.dataset.en = '🧱 Normal (T)';
+      btn.classList.add('active');
+    } else {
+      btn.dataset.ja = '🔍 全体半透明 (T)';
+      btn.dataset.en = '🔍 Transparent (T)';
+      btn.classList.remove('active');
+    }
+    btn.textContent = currentLang === 'en' ? btn.dataset.en : btn.dataset.ja;
+  }
+
   function applyTranslation() {
     const isEn = currentLang === 'en';
     document.querySelectorAll('[data-ja][data-en]').forEach(el => {
@@ -1410,6 +1443,7 @@
     });
     translateSelectOptions();
     updateShapeInputUI(false);
+    updateTransparentButtonUI();
   }
 
   const langToggleBtn = $('lang-toggle-btn');
@@ -2624,7 +2658,7 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-        // 共通ヘルパー：2点間の辺の長さラベルを描画（背景四角形なし・暗背景でも見やすい青）
+    // 共通ヘルパー：2点間の辺の長さラベルを描画（背景四角形なし・暗背景でも見やすい青）
     const drawEdgeLengthLabel = (pA, pB, highlight = false) => {
       const dist = Math.hypot(pB.x - pA.x, pB.y - pA.y);
       if (dist < 0.5) return;
@@ -3081,8 +3115,61 @@
   // 5-1. 表示形式ボタン
   $('toggle-dim-btn').onclick = () => { showDimensions = !showDimensions; updateAllVisuals(); };
   $('reset-view-btn').onclick = setView;
-  $('view-transparent-btn').onclick = () => { isTransparentMode = true; updateAllVisuals(); };
-  $('view-normal-btn').onclick = () => { isTransparentMode = false; updateAllVisuals(); };
+  $('toggle-transparent-btn').onclick = () => {
+    isTransparentMode = !isTransparentMode;
+    updateTransparentButtonUI();
+    updateAllVisuals();
+  };
+
+        $('gather-boards-btn').onclick = () => {
+    if (isSaving) return;
+    let movedCount = 0;
+
+    boards.forEach((b) => {
+      let changed = false;
+
+      if (Math.abs(b.position.x) >= 1000) {
+        b.position.x = Math.sign(b.position.x) * 500;
+        changed = true;
+      }
+      if (Math.abs(b.position.y) >= 1000) {
+        b.position.y = Math.sign(b.position.y) * 500;
+        changed = true;
+      }
+      if (b.position.z >= 1000) {
+        b.position.z = 500;
+        changed = true;
+      } else if (b.position.z < 0) {
+        b.position.z = 0;
+        changed = true;
+      }
+
+      if (changed) {
+        b.updateMatrix();
+        b.updateMatrixWorld(true);
+        movedCount++;
+      }
+    });
+
+    if (movedCount > 0) {
+      if (control.object) {
+        updateUIFromObj(control.object);
+      }
+      updateAllVisuals();
+      saveHistory();
+      alert(msg(
+        `🧲 ${movedCount} 個の板をエリア内（±500 / Z:0〜500）に集約しました。`,
+        `🧲 Gathered ${movedCount} out-of-bounds board(s) back inside (±500 / Z:0–500).`
+      ));
+    } else {
+      alert(msg(
+        '集約対象の板はありませんでした。',
+        'No out-of-bounds boards needed gathering.'
+      ));
+    }
+  };
+
+
 
   // 5-2. JSON保存・読込
   $('save-file-btn').onclick = () => {
@@ -3893,9 +3980,8 @@
     } else if (!isCtrl && !e.shiftKey && !e.altKey) {
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('delete-btn')?.click(); }
       else if (key === 'f') { e.preventDefault(); $('btn-zoom-2d')?.click(); }
-      else if (key === 't') { $(isTransparentMode ? 'view-normal-btn' : 'view-transparent-btn')?.click(); }
       else {
-        const map = { s: 'snap-mode-btn', x: 'jump-x-btn', y: 'jump-y-btn', z: 'jump-z-btn', v: 'toggle-dim-btn', a: 'reset-view-btn', p: 'save-png-btn', k: 'make-kidori-btn' };
+        const map = { s: 'snap-mode-btn', x: 'jump-x-btn', y: 'jump-y-btn', z: 'jump-z-btn', v: 'toggle-dim-btn', a: 'reset-view-btn', t: 'toggle-transparent-btn', p: 'save-png-btn', k: 'make-kidori-btn' };
         if (map[key]) $(map[key])?.click();
       }
     }
