@@ -108,63 +108,60 @@ Object.assign(CircuitApp.prototype, {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
 
     if (targetMode === 'breadboard') {
-      if (this.breadboard && typeof this.breadboard.x === 'number') {
-        minX = Math.min(minX, this.breadboard.x);
-        minY = Math.min(minY, this.breadboard.y);
-        maxX = Math.max(maxX, this.breadboard.x + (this.breadboard.width || 800));
-        maxY = Math.max(maxY, this.breadboard.y + (this.breadboard.height || 450));
-      } else {
-        const bbElem = this.svg.querySelector('.breadboard, [id*="breadboard"], rect');
-        if (bbElem && typeof bbElem.getBBox === 'function') {
-          try {
-            const b = bbElem.getBBox();
-            if (b && b.width > 0 && b.height > 0) {
-              minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
-              maxX = Math.max(maxX, b.x + b.width); maxY = Math.max(maxY, b.y + b.height);
-            }
-          } catch (e) { console.warn('Breadboard getBBox failed:', e); }
-        }
+      // ブレッドボード本体（x:100..680, y:50..410）を基準範囲にする
+      minX = 100;
+      minY = 50;
+      maxX = 680;
+      maxY = 410;
+    }
+
+    // 対象モードに表示されるパーツのみ範囲計算に含める
+    const targetComps = (this.components || []).filter(c => {
+      if (!c) return false;
+      return targetMode === 'breadboard' ? c.isBreadboard === true : !c.isBreadboard;
+    });
+
+    targetComps.forEach(c => {
+      const p = this.getCompPos ? this.getCompPos(c) : { x: c.x, y: c.y };
+      if (p && typeof p.x === 'number' && !isNaN(p.x) && !isNaN(p.y)) {
+        minX = Math.min(minX, p.x - 85); maxX = Math.max(maxX, p.x + 85);
+        minY = Math.min(minY, p.y - 70); maxY = Math.max(maxY, p.y + 70);
       }
-    }
+    });
 
-    if (this.components && this.components.length > 0) {
-      this.components.forEach(c => {
-        const p = this.getCompPos ? this.getCompPos(c) : { x: c.x, y: c.y };
-        if (p && typeof p.x === 'number' && !isNaN(p.x) && !isNaN(p.y)) {
-          minX = Math.min(minX, p.x - 85); maxX = Math.max(maxX, p.x + 85);
-          minY = Math.min(minY, p.y - 70); maxY = Math.max(maxY, p.y + 70);
-        }
-      });
-    }
+    // 対象モードの配線のみ範囲計算に含める
+    const targetWires = (this.wires || []).filter(w => {
+      if (!w) return false;
+      const isWireBb = w.isBreadboard === true || w.mode === 'breadboard';
+      return targetMode === 'breadboard' ? isWireBb : !isWireBb;
+    });
 
-    if (this.wires && this.wires.length > 0) {
-      this.wires.forEach(w => {
-        const p1 = this.getTerminalPos ? this.getTerminalPos(w.fromCompId, w.fromTermId) : null;
-        const p2 = this.getTerminalPos ? this.getTerminalPos(w.toCompId, w.toTermId) : null;
-        if (p1 && typeof p1.x === 'number' && !isNaN(p1.x)) {
-          minX = Math.min(minX, p1.x); maxX = Math.max(maxX, p1.x);
-          minY = Math.min(minY, p1.y); maxY = Math.max(maxY, p1.y);
-        }
-        if (p2 && typeof p2.x === 'number' && !isNaN(p2.x)) {
-          minX = Math.min(minX, p2.x); maxX = Math.max(maxX, p2.x);
-          minY = Math.min(minY, p2.y); maxY = Math.max(maxY, p2.y);
-        }
-      });
-    }
+    targetWires.forEach(w => {
+      const p1 = w.fromCompId && this.getTerminalPos ? this.getTerminalPos(w.fromCompId, w.fromTermId) : w.fromPos;
+      const p2 = w.toCompId && this.getTerminalPos ? this.getTerminalPos(w.toCompId, w.toTermId) : w.toPos;
+      if (p1 && typeof p1.x === 'number' && !isNaN(p1.x)) {
+        minX = Math.min(minX, p1.x); maxX = Math.max(maxX, p1.x);
+        minY = Math.min(minY, p1.y); maxY = Math.max(maxY, p1.y);
+      }
+      if (p2 && typeof p2.x === 'number' && !isNaN(p2.x)) {
+        minX = Math.min(minX, p2.x); maxX = Math.max(maxX, p2.x);
+        minY = Math.min(minY, p2.y); maxY = Math.max(maxY, p2.y);
+      }
+    });
 
     if (!isFinite(minX) || !isFinite(maxX) || !isFinite(minY) || !isFinite(maxY)) {
       minX = 0; minY = 0; maxX = 800; maxY = 500;
     }
 
     let padLeft = 80, padRight = 80, padTop = 80, padBottom = 80;
-    if (targetMode === 'breadboard') { padTop = 100; padBottom = 100; }
+    if (targetMode === 'breadboard') { padLeft = 30; padRight = 30; padTop = 30; padBottom = 30; }
     else if (targetMode === 'schematic') { padLeft = 110; padRight = 70; }
 
     const rawWidth = (maxX - minX) + padLeft + padRight;
     const rawHeight = (maxY - minY) + padTop + padBottom;
     let cropX = minX - padLeft, cropY = minY - padTop;
-    let cropWidth = targetMode === 'breadboard' ? Math.max(rawWidth, 750) : Math.max(rawWidth, 400);
-    let cropHeight = targetMode === 'breadboard' ? Math.max(rawHeight, 500) : Math.max(rawHeight, 250);
+    let cropWidth = targetMode === 'breadboard' ? rawWidth : Math.max(rawWidth, 400);
+    let cropHeight = targetMode === 'breadboard' ? rawHeight : Math.max(rawHeight, 250);
 
     if (cropWidth > rawWidth) cropX -= (cropWidth - rawWidth) / 2;
     if (cropHeight > rawHeight) cropY -= (cropHeight - rawHeight) / 2;
@@ -428,16 +425,21 @@ Object.assign(CircuitApp.prototype, {
       if (!container) throw new Error('PDF描画用コンテナ(#pdf-render-container)が見つかりません。');
 
       let fullHtml = '';
+      const hasStandardDiagrams = chkPhysical || chkSchematic;
       const totalPartsPages = partsPageHtmlList.length;
-      partsPageHtmlList.forEach((htmlContent, pIdx) => {
-        const pageNum = pIdx + 1;
-        fullHtml += `
-          <div id="pdf-page-parts-${pageNum}" style="min-height: 900px; padding: 15px 0;">
-            <div class="pdf-page-title">電子回路実験レポート${totalPartsPages > 1 ? ` (${pageNum}/${totalPartsPages})` : ''}</div>
-            ${pIdx === 0 ? `<table class="pdf-info-table"><tr><td><strong>学年:</strong> ${grade}年</td><td><strong>クラス:</strong> ${className}組</td><td><strong>出席番号:</strong> ${studentNo}番</td><td><strong>氏名:</strong> ${studentName}</td></tr></table>` : ''}
-            ${htmlContent}
-          </div>`;
-      });
+
+      // 実体配線図・回路図のいずれかが選択されている場合のみ、通常パーツ一覧ページを出力
+      if (hasStandardDiagrams) {
+        partsPageHtmlList.forEach((htmlContent, pIdx) => {
+          const pageNum = pIdx + 1;
+          fullHtml += `
+            <div id="pdf-page-parts-${pageNum}" style="min-height: 900px; padding: 15px 0;">
+              <div class="pdf-page-title">電子回路実験レポート${totalPartsPages > 1 ? ` (${pageNum}/${totalPartsPages})` : ''}</div>
+              ${pIdx === 0 ? `<table class="pdf-info-table"><tr><td><strong>学年:</strong> ${grade}年</td><td><strong>クラス:</strong> ${className}組</td><td><strong>出席番号:</strong> ${studentNo}番</td><td><strong>氏名:</strong> ${studentName}</td></tr></table>` : ''}
+              ${htmlContent}
+            </div>`;
+        });
+      }
 
       const boxStyle = "width: 100%; height: 385px; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; display: flex; justify-content: center; align-items: center; padding: 8px; box-sizing: border-box;";
       const boxStyleSingle = "width: 100%; height: 720px; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; display: flex; justify-content: center; align-items: center; padding: 8px; box-sizing: border-box;";
@@ -508,16 +510,22 @@ Object.assign(CircuitApp.prototype, {
         else if (bbEval.status === 'NO_BATTERY') bbStatusText = '電源（乾電池）が配置されていないか、回路が未接続です。';
         else if (bbEval.status === 'OFF') bbStatusText = '電源はOFFです。';
 
+        // ブレッドボードのみ選択されている場合は、このページ先頭に氏名テーブルを表示する
+        const studentInfoHtml = !hasStandardDiagrams
+          ? `<table class="pdf-info-table" style="margin-bottom: 8px;"><tr><td><strong>学年:</strong> ${grade}年</td><td><strong>クラス:</strong> ${className}組</td><td><strong>出席番号:</strong> ${studentNo}番</td><td><strong>氏名:</strong> ${studentName}</td></tr></table>`
+          : '';
+
         fullHtml += `
           <div id="pdf-page-bb" style="min-height: 900px; padding: 15px 0; box-sizing: border-box;">
             <div class="pdf-page-title">電子回路実験レポート (ブレッドボード図)</div>
+            ${studentInfoHtml}
             <div style="width: 92%; margin: 8px auto 6px auto; padding: 6px 12px; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px; color: #334155; box-sizing: border-box;"><strong>■ ブレッドボード動作ステータス:</strong> ${bbStatusText}</div>
             <div style="width: 92%; margin: 6px auto 2px auto; font-size: 11px; font-weight: bold;">■ 使用パーツ一覧（ブレッドボード）</div>
             <table class="pdf-parts-table" style="width: 92%; margin: 0 auto 10px auto;"><thead><tr><th>パーツ名</th><th>規格・仕様</th><th>数量</th></tr></thead><tbody>${bbPartsRows}</tbody></table>
             <div style="width: 92%; margin: 8px auto 0 auto; box-sizing: border-box;">
               <div class="pdf-img-title" style="font-size: 12px; font-weight: bold; margin-bottom: 4px; text-align: left;">■ ブレッドボード図</div>
-              <div style="width: 100%; height: 500px; border: 1px solid #cbd5e1; border-radius: 6px; background-color: #ffffff; display: flex; justify-content: center; align-items: center; padding: 8px; box-sizing: border-box; overflow: hidden;">
-                <img src="${images.breadboard}" class="pdf-img-element-bb" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; margin: auto; display: block; transform: scale(1.6) translateX(-20%) translateY(20%); transform-origin: center center;" />
+              <div style="width: 100%; height: 480px; border: 1px solid #cbd5e1; border-radius: 6px; background-color: #ffffff; display: flex; justify-content: center; align-items: center; padding: 8px; box-sizing: border-box; overflow: hidden;">
+                <img src="${images.breadboard}" class="pdf-img-element-bb" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; margin: auto; display: block;" />
               </div>
             </div>
           </div>`;
@@ -531,8 +539,10 @@ Object.assign(CircuitApp.prototype, {
       }
 
       const targetPageIds = [];
-      partsPageHtmlList.forEach((_, pIdx) => targetPageIds.push(`pdf-page-parts-${pIdx + 1}`));
-      if (chkPhysical || chkSchematic) targetPageIds.push('pdf-page-diagrams');
+      if (hasStandardDiagrams) {
+        partsPageHtmlList.forEach((_, pIdx) => targetPageIds.push(`pdf-page-parts-${pIdx + 1}`));
+        targetPageIds.push('pdf-page-diagrams');
+      }
       if (chkBreadboard) targetPageIds.push('pdf-page-bb');
 
       const pdf = new jsPDFLib('p', 'mm', 'a4');
