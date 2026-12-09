@@ -546,12 +546,12 @@
       <div class="report-panel">
   <div class="panel-title" id="title-report" data-ja="レポート情報入力" data-en="Report Information">レポート情報入力</div>
   
-  <div class="report-mode-section" style="margin-bottom: 15px;">
-    <label style="cursor: pointer;">
-      <input type="radio" name="report-mode" value="practice" checked>
+  <div class="report-mode-section">
+    <label class="report-mode-option">
+      <input type="radio" name="report-mode" value="practice">
       <span data-ja="練習" data-en="Practice">練習</span>
     </label>
-    <label style="margin-left: 20px; cursor: pointer;">
+    <label class="report-mode-option">
       <input type="radio" name="report-mode" value="final">
       <span data-ja="本番" data-en="Final Product">本番</span>
     </label>
@@ -1405,7 +1405,7 @@
   }
 
   // ==========================================================================
-  // 2. ヘッダーメニュー & タブ切り替え（HTML最上部に対応）
+  // 2. ヘッダーメニュー & タブ切り替え
   // ==========================================================================
   $('menu-toggle-btn').onclick = () => $('ui-panel').classList.toggle('hidden');
 
@@ -3756,12 +3756,14 @@
 
   // 5-6. レポート作成（PDF出力 & 入力欄のEnter/Tab移動）
   $('save-pdf-btn').onclick = async () => {
+    const selectedMode = document.querySelector('input[name="report-mode"]:checked')?.value;
     const grade = $('pdf-grade').value.trim();
     const cl = $('pdf-class').value.trim();
     const no = $('pdf-no').value.trim();
     const name = $('pdf-name').value.trim();
 
     const missing = [];
+    if (!selectedMode) missing.push(msg('種別（練習 / 本番）', 'Type (Practice / Final)'));
     if (!grade) missing.push(msg('学年', 'Grade'));
     if (!cl) missing.push(msg('組', 'Class'));
     if (!no) missing.push(msg('番号', 'No.'));
@@ -3769,8 +3771,8 @@
 
     if (missing.length) {
       showToast(msg(
-        `【入力エラー】\n${missing.join('、')} が入力されていません。\nすべて入力してからPDFを書き出してください。`,
-        `[Input Error]\nThe following fields are missing: ${missing.join(', ')}.\nPlease complete all fields before exporting the PDF.`
+        `【入力エラー】\n${missing.join('、')} が入力・選択されていません。\nすべて完了してからPDFを書き出してください。`,
+        `[Input Error]\nMissing: ${missing.join(', ')}.\nPlease complete all fields before exporting the PDF.`
       ));
       return;
     }
@@ -3871,7 +3873,7 @@
         pdf.addImage(imgDataUrl, 'PNG', 0, 0, 297, 210);
       });
 
-      const modePrefix = document.querySelector('input[name="report-mode"]:checked')?.value === 'final' ? 'cad-final-' : 'cad-practice-';
+      const modePrefix = selectedMode === 'final' ? 'cad-final-' : 'cad-practice-';
       triggerDownload(URL.createObjectURL(pdf.output('blob')), `${modePrefix}${grade}${cl}${String(no).padStart(2, '0')}.pdf`, true);
     } catch (error) {
       console.error('PDF保存エラー:', error);
