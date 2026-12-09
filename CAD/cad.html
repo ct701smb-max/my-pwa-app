@@ -522,7 +522,7 @@
         <button id="toggle-dim-btn" data-ja="📏 寸法表示 (V)" data-en="📏 Dimensions (V)" data-ja-title="サイズを表記します (V)" data-en-title="Show board dimensions (V)">📏 寸法表示 (V)</button>
         <button id="reset-view-btn" data-ja="🏠 視点リセット (A)" data-en="🏠 Reset View (A)" data-ja-title="視点をリセットします (A)" data-en-title="Reset camera view (A)">🏠 視点リセット (A)</button>
         <button id="toggle-transparent-btn" data-ja="🔍 全体半透明 (T)" data-en="🔍 Transparent (T)" data-ja-title="全体半透明と通常表示を切り替えます (T)" data-en-title="Toggle semi-transparent and normal display (T)">🔍 全体半透明 (T)</button>
-        <button id="gather-boards-btn" data-ja="🧲 範囲外を集約" data-en="🧲 Gather Out-of-Bounds" data-ja-title="X/Y ±2000以上の板を±500に、Zマイナスの板を0に集約します" data-en-title="Gather boards beyond ±2000 on X/Y to ±500 or below 0 on Z to 0">🧲 範囲外を集約</button>
+        <button id="gather-boards-btn" data-ja="🧲 範囲外を集約 (G)" data-en="🧲 Gather Out-of-Bounds (G)" data-ja-title="X/Y ±2000以上の板を±500に、Zマイナスの板を0に集約します (G)" data-en-title="Gather boards beyond ±2000 on X/Y to ±500 or below 0 on Z to 0 (G)">🧲 範囲外を集約 (G)</button>
 
       </div>
 
@@ -687,9 +687,39 @@
   const ORIGINAL_WIDTH = 280;
   const ORIGINAL_HEIGHT = 100;
 
-  // 共通ヘルパー：DOM取得・ファイルダウンロード・メッセージ選択
+  // 共通ヘルパー：DOM取得・ファイルダウンロード・メッセージ選択・トースト通知
   const $ = (id) => document.getElementById(id);
   const msg = (ja, en) => (currentLang === 'en' ? en : ja);
+
+  function showToast(text, duration = 3000) {
+    let container = $('toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toast-container';
+      document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-message';
+    toast.textContent = text;
+    container.appendChild(toast);
+
+    // アニメーション開始
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        toast.classList.add('show');
+      });
+    });
+
+    // 自動フェードアウト後にDOM削除
+    setTimeout(() => {
+      toast.classList.remove('show');
+      toast.classList.add('fade-out');
+      toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+      // transitionendが発火しない環境向けのフォールバック
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 450);
+    }, duration);
+  }
 
   function triggerDownload(href, filename, revokeAfter = false) {
     const link = document.createElement('a');
@@ -1539,7 +1569,7 @@
     if (h > 2000) { h = 2000; $('height').value = '2000'; overMax = true; }
 
     if (overMax) {
-      alert(msg('⚠️ サイズの最大値は 2000mm です。自動的に2000mmに修正しました。', '⚠️ The maximum size is 2000mm. It has been automatically adjusted.'));
+      showToast(msg('⚠️ サイズの最大値は 2000mm です。自動的に2000mmに修正しました。', '⚠️ The maximum size is 2000mm. It has been automatically adjusted.'));
       return { w, d, h };
     }
 
@@ -1549,7 +1579,7 @@
     if (h < 1) { h = 1; $('height').value = '1'; underMin = true; }
 
     if (underMin) {
-      alert(msg('⚠️ サイズの最小値は 1mm です。自動的に1mmに修正しました。', '⚠️ The minimum size is 1mm. It has been automatically adjusted.'));
+      showToast(msg('⚠️ サイズの最小値は 1mm です。自動的に1mmに修正しました。', '⚠️ The minimum size is 1mm. It has been automatically adjusted.'));
     }
     return { w, d, h };
   }
@@ -1600,7 +1630,7 @@
     }
 
     if (newW <= 0 || newD <= 0 || newH <= 0) {
-      alert(msg('⚠️ 幅・奥・厚さは0より大きい数値を入力してください。', '⚠️ Width, Depth, and Thickness must be values greater than 0.'));
+      showToast(msg('⚠️ 幅・奥・厚さは0より大きい数値を入力してください。', '⚠️ Width, Depth, and Thickness must be values greater than 0.'));
       return;
     }
 
@@ -1638,7 +1668,7 @@
 
   $('commit-size-btn').onclick = () => {
     if (control.object) commitBoardSize();
-    else alert(msg('⚠️ サイズを変更する板を選択してください。\n（新しく追加する場合は「追加」ボタンを押してください）', "⚠️ Please select a board to modify.\n(Click 'Add' button to create a new board)"));
+    else showToast(msg('⚠️ サイズを変更する板を選択してください。\n（新しく追加する場合は「追加」ボタンを押してください）', "⚠️ Please select a board to modify.\n(Click 'Add' button to create a new board)"));
   };
 
   ['width', 'depth', 'height'].forEach(id => {
@@ -1651,7 +1681,7 @@
     if (isSaving) return;
     const act = control.object;
     if (!act) {
-      alert(msg('⚠️ コピーする板を選択してください。', '⚠️ Please select a board to copy.'));
+      showToast(msg('⚠️ コピーする板を選択してください。', '⚠️ Please select a board to copy.'));
       return;
     }
 
@@ -1744,7 +1774,7 @@
     if (isSaving) return;
     const b = control.object;
     if (!b) {
-      alert(msg('⚠️ 削除する板を選択してください。', '⚠️ Please select a board to delete.'));
+      showToast(msg('⚠️ 削除する板を選択してください。', '⚠️ Please select a board to delete.'));
       return;
     }
 
@@ -2046,7 +2076,7 @@
 
   $('snap-mode-btn').onclick = () => {
     if (!control.object) {
-      alert(msg('⚠️ くっつけたい板を選択してください。', '⚠️ Please select a board you want to snap.'));
+      showToast(msg('⚠️ くっつけたい板を選択してください。', '⚠️ Please select a board you want to snap.'));
       return;
     }
     isSnapMode = !isSnapMode;
@@ -2183,7 +2213,7 @@
   $('chamfer-btn').onclick = () => {
     if (isSaving) return;
     if (!control.object) {
-      alert(msg('⚠️ 面取りを行う板を選択してください。', '⚠️ Please select a board to chamfer.'));
+      showToast(msg('⚠️ 面取りを行う板を選択してください。', '⚠️ Please select a board to chamfer.'));
       return;
     }
     const cornerIndex = parseInt($('chamfer-corner').value, 10) || 0;
@@ -2198,7 +2228,7 @@
   $('chamfer-clear-btn').onclick = () => {
     if (isSaving) return;
     if (!control.object) {
-      alert(msg('⚠️ 面取りを削除する板を選択してください。', '⚠️ Please select a board to remove chamfers from.'));
+      showToast(msg('⚠️ 面取りを削除する板を選択してください。', '⚠️ Please select a board to remove chamfers from.'));
       return;
     }
     if (!confirm(msg('⚠️ この板のすべての面取りを削除してもよろしいですか？', '⚠️ Are you sure you want to delete all chamfers on this board?'))) return;
@@ -2219,7 +2249,7 @@
     if (isSaving) return;
     const mesh = control.object;
     if (!mesh) {
-      alert(msg('⚠️ 穴を開ける板を選択してください。', '⚠️ Please select a board to add a hole.'));
+      showToast(msg('⚠️ 穴を開ける板を選択してください。', '⚠️ Please select a board to add a hole.'));
       return;
     }
 
@@ -2385,7 +2415,7 @@
     const mesh = control.object;
     const selector = $('hole-selector');
     if (!mesh) {
-      alert(msg('⚠️ 穴を削除する板を選択してください。', '⚠️ Please select a board.'));
+      showToast(msg('⚠️ 穴を削除する板を選択してください。', '⚠️ Please select a board.'));
       return;
     }
     if (!selector || selector.value === '-1') return;
@@ -2401,7 +2431,7 @@
     if (isSaving) return;
     const mesh = control.object;
     if (!mesh) {
-      alert(msg('⚠️ 穴を削除する板を選択してください。', '⚠️ Please select a board.'));
+      showToast(msg('⚠️ 穴を削除する板を選択してください。', '⚠️ Please select a board.'));
       return;
     }
     if (!confirm(msg('すべての穴を削除しますか？', 'Delete all holes?'))) return;
@@ -2847,11 +2877,11 @@
     const act = control?.object;
 
     if (willOpen && !act) {
-      alert(msg('⚠️ 拡大編集する板を先にクリックして選択してください。', '⚠️ Please select a board first.'));
+      showToast(msg('⚠️ 拡大編集する板を先にクリックして選択してください。', '⚠️ Please select a board first.'));
       return;
     }
     if (willOpen && act?.userData.shapeType === 'cylinder') {
-      alert(msg('⚠️ 丸棒は2D編集の対象外です。', '⚠️ Cylinders cannot be edited in 2D mode.'));
+      showToast(msg('⚠️ 丸棒は2D編集の対象外です。', '⚠️ Cylinders cannot be edited in 2D mode.'));
       return;
     }
 
@@ -3157,12 +3187,12 @@
       }
       updateAllVisuals();
       saveHistory();
-      alert(msg(
+      showToast(msg(
         `🧲 ${movedCount} 個の板をエリア内（±500 / Z:0〜500）に集約しました。`,
         `🧲 Gathered ${movedCount} out-of-bounds board(s) back inside (±500 / Z:0–500).`
       ));
     } else {
-      alert(msg(
+      showToast(msg(
         '集約対象の板はありませんでした。',
         'No out-of-bounds boards needed gathering.'
       ));
@@ -3192,7 +3222,7 @@
         loadState(event.target.result);
         saveHistory();
       } catch {
-        alert(msg('⚠️ 形式が正しくありません', '⚠️ Invalid file format.'));
+        showToast(msg('⚠️ 形式が正しくありません', '⚠️ Invalid file format.'));
       }
     };
     reader.readAsText(file);
@@ -3694,7 +3724,7 @@
 
     const pageDataUrls = generateKidoriPageDataUrls({ grade, name });
     if (!pageDataUrls.length) {
-      alert(msg('材料がありません。追加してから実行してください。', 'No materials found. Please add parts first.'));
+      showToast(msg('材料がありません。追加してから実行してください。', 'No materials found. Please add parts first.'));
       return;
     }
 
@@ -3735,7 +3765,7 @@
     if (!name) missing.push(msg('名前', 'Full Name'));
 
     if (missing.length) {
-      alert(msg(
+      showToast(msg(
         `【入力エラー】\n${missing.join('、')} が入力されていません。\nすべて入力してからPDFを書き出してください。`,
         `[Input Error]\nThe following fields are missing: ${missing.join(', ')}.\nPlease complete all fields before exporting the PDF.`
       ));
@@ -3842,7 +3872,7 @@
       triggerDownload(URL.createObjectURL(pdf.output('blob')), `${modePrefix}${grade}${cl}${String(no).padStart(2, '0')}.pdf`, true);
     } catch (error) {
       console.error('PDF保存エラー:', error);
-      alert(msg('PDFの生成に失敗しました。', 'Failed to generate PDF.'));
+      showToast(msg('PDFの生成に失敗しました。', 'Failed to generate PDF.'));
     }
   };
 
@@ -3981,7 +4011,18 @@
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('delete-btn')?.click(); }
       else if (key === 'f') { e.preventDefault(); $('btn-zoom-2d')?.click(); }
       else {
-        const map = { s: 'snap-mode-btn', x: 'jump-x-btn', y: 'jump-y-btn', z: 'jump-z-btn', v: 'toggle-dim-btn', a: 'reset-view-btn', t: 'toggle-transparent-btn', p: 'save-png-btn', k: 'make-kidori-btn' };
+        const map = {
+          s: 'snap-mode-btn',
+          x: 'jump-x-btn',
+          y: 'jump-y-btn',
+          z: 'jump-z-btn',
+          v: 'toggle-dim-btn',
+          a: 'reset-view-btn',
+          t: 'toggle-transparent-btn',
+          g: 'gather-boards-btn',
+          p: 'save-png-btn',
+          k: 'make-kidori-btn'
+        };
         if (map[key]) $(map[key])?.click();
       }
     }
