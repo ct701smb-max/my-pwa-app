@@ -5,7 +5,7 @@
   <link href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" rel="stylesheet">
   <link rel="stylesheet" href="cad.css">
   <title>3D木工デザイナー</title>
-<!--更新日：2026年9月4日-->
+<!--更新日：2026年12月9日-->
 <!--==========３Ｄ木工デザイナーの機能==========
     ・板材、丸棒、角材の追加
     ・材料のサイズ変更・コピー・削除
@@ -31,9 +31,9 @@
     <!--====================================================
     以下のキーワードでスクリプト（JSコード内）を検索してください。
     （Ctrl + F）
-    ・【板材 (board)】の場合のUI設定
-    ・【丸棒 (cylinder)】の場合のUI設定
-    ・【角材 (square)】の場合のUI設定
+    ・【板材 (board)】の初期値
+    ・【丸棒 (cylinder)】の初期値
+    ・【角材 (square)】の初期値
     ====================================================-->
   <style>
     #toggle-transparent-btn.active {
@@ -158,7 +158,7 @@
       <span data-ja="角材" data-en="Square">角材</span>
     </label>
   </div>
-<!--【板材 (board)】の場合のUI設定１-->
+<!--【板材 (board)】の場合の初期値１-->
 <div class="size-section">
   <div class="size-field" id="row-width">
     <label for="width" id="lbl-width" data-ja="幅 (W)" data-en="Width (W)">幅 (W)</label>
@@ -1531,6 +1531,7 @@
       if (lblWidth) lblWidth.textContent = msg('長さ (L)', 'Length (L)');
       if (lblHeight) lblHeight.textContent = msg('直径 (Φ)', 'Diameter (Φ)');
       if (changeValues) {
+          // 【丸棒 (cylinder)】の初期値
         $('width').value = '160';
         $('height').value = '50';
         $('depth').value = '50';
@@ -1542,8 +1543,10 @@
       if (lblHeight) lblHeight.textContent = msg('厚さ (T)', 'Thickness (T)');
       if (changeValues) {
         if (selectedShape === 'board') {
+           // 【板材 (board)】の初期値２
           $('width').value = '300'; $('depth').value = '160'; $('height').value = '15';
         } else if (selectedShape === 'square') {
+            // 【角材 (square)】の初期値
           $('width').value = '330'; $('depth').value = '40'; $('height').value = '15';
         }
       }
@@ -3188,13 +3191,13 @@
       updateAllVisuals();
       saveHistory();
       showToast(msg(
-        `🧲 ${movedCount} 個の板をエリア内（±500 / Z:0〜500）に集約しました。`,
-        `🧲 Gathered ${movedCount} out-of-bounds board(s) back inside (±500 / Z:0–500).`
+        `☑ ${movedCount} 個の板をエリア内（±500 / Z:0〜500）に集約しました。`,
+        `☑ Gathered ${movedCount} out-of-bounds board(s) back inside (±500 / Z:0–500).`
       ));
     } else {
       showToast(msg(
-        '集約対象の板はありませんでした。',
-        'No out-of-bounds boards needed gathering.'
+        '⚠️ 集約対象の板はありませんでした。',
+        '⚠️ No out-of-bounds boards needed gathering.'
       ));
     }
   };
