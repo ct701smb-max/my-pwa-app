@@ -75,6 +75,22 @@ canvas {
   border-bottom: solid 2px #d8d8d8;
 }
 
+/*透明化ボタン*/
+#toggle-transparent-btn.active {
+      background-color: #ff9800;
+      color: #ffffff;
+      border-color: #f57c00;
+      font-weight: bold;
+    }
+    #gather-boards-btn {
+      background-color: #e3f2fd;
+      color: #0d47a1;
+      border-color: #90caf9;
+      font-weight: bold;
+    }
+    #gather-boards-btn:hover {
+      background-color: #bbdefb;
+    }
 /*=====================================================================
    01. ヘッダー・トップボタンエリア
 ====================================================================*/
@@ -432,7 +448,6 @@ button:active {
   background-color: #bbdefb;
   border-color: #90caf9;
 }
-
 
 /* ====================================================================
    06. 形状加工（面取り・穴あけ）
