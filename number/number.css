@@ -1,0 +1,1368 @@
+
+  :root {
+    --bg-color: #f4f6f8;
+    --card-bg: #ffffff;
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
+    --text-color: #1f2937;
+    --border-color: #e5e7eb;
+    --btn-bg: #f3f4f6;
+    --btn-hover: #e5e7eb;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+/* ===== ホームボタン ===== */
+.btn-real-dent {
+  /*周りの凹み*/
+  display: inline-block;
+  position: relative;
+  text-decoration: none;
+  color: rgba(3, 69, 244, 0.54);
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  text-align: center;
+  background: #f7f7f7;
+  box-shadow: inset 0 0 0px rgba(0, 0, 0, 0.08);
+}
+.btn-real-dent i {
+  /*ボタン自体*/
+  position: absolute;
+  content: '';
+  width: 25px;
+  height: 25px;
+  line-height: 25px;
+  left: 3px;
+  top: 0px;
+  border-radius: 50%;
+  font-size: 15px;
+  background-image: linear-gradient(#e8e8e8 0%, #d6d6d6 100%);
+  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.66);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #b5b5b5;
+}
+  
+.btn-real-dent .fa:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 2px rgba(0, 0, 0, 0.19);
+  border-bottom: solid 2px #d8d8d8;
+}
+ .calculator-container {
+  background: var(--card-bg);
+  width: 100%;
+  max-width: 480px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+/* タイトルとボタンの配置 */
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap; /* スマホ画面で崩れないよう折り返し指定 */
+}
+
+.header-container h2,
+.header-container h1 {
+  margin: 0;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 解説ボタンのグループ */
+.help-btn-group {
+  display: flex;
+  gap: 6px;
+  align-items: right;
+}
+
+/* 解説ボタンのデザイン */
+.help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: #f1f5f9;
+  color: #2563eb;
+  border: 1px solid #cbd5e1;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.help-btn:hover {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.help-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* ==========================================
+   モーダル全体のスタイル
+   ========================================== */
+
+/* hidden属性がついている時は最優先で非表示にする */
+.modal[hidden] {
+  display: none !important;
+}
+
+/* モーダル表示時（hiddenがついていない時だけ flex で画面中央に配置） */
+.modal:not([hidden]) {
+  display: flex;
+}
+
+/* モーダル背景（基本スタイル） */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(15, 23, 42, 0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* 他の要素より一番前に表示 */
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* モーダルコンテンツ */
+.modal-content {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalFadeIn 0.2s ease-out; /* 開くときのアニメーション */
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ヘッダー部分 */
+.modal-header {
+  padding: 16px 20px;
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2,
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #1e293b;
+}
+
+/* 閉じるボタン */
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: #0f172a;
+}
+
+/* モーダル本体（スクロール領域） */
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+/* モーダルヘッダー内のタイトル＆戻るボタン用グループ */
+.modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap; /* 画面幅が狭い時に自然に折返す調整 */
+  flex: 1;
+  padding-right: 12px;
+}
+
+/* 戻るボタンのスタイリング */
+.back-btn {
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.back-btn:hover {
+  background-color: #e2e8f0;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+/* ==========================================
+   解説メニュー一覧モーダル用（追加）
+   ========================================== */
+
+/* ボタン配置リスト */
+.modal-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* 各メニュー項目ボタン */
+.menu-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.menu-item-btn:hover {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  transform: translateY(-1px);
+}
+
+.menu-item-btn .help-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.menu-item-btn .menu-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.menu-item-btn .menu-text strong {
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.menu-item-btn .menu-text small {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.menu-item-btn .arrow {
+  font-size: 18px;
+  color: #94a3b8;
+  font-weight: bold;
+}
+
+/* 解説エリアの中身 */
+.help-section {
+  margin-bottom: 24px;
+}
+
+.help-section h3 {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  color: #2563eb;
+  border-bottom: 2px solid #eff6ff;
+  padding-bottom: 4px;
+}
+
+.card {
+  background-color: #f8fafc;
+  border-left: 4px solid #3b82f6;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.card h4 {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.card p {
+  margin: 0;
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.5;
+}
+.card hr {
+  border: none;
+  border-top: 1px dashed #ccc;
+  margin: 12px 0;
+}
+
+.card h5 {
+  margin: 8px 0;
+  font-size: 0.95rem;
+  color: #333;
+}
+
+.mnemonic-list {
+  padding-left: 20px;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.mnemonic-list li {
+  margin-bottom: 6px;
+}
+.formula-box {
+  background-color: #eff6ff;
+  color: #1e40af;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 13px;
+  margin: 6px 0;
+  display: inline-block;
+  line-height: 1.5;
+}
+
+.tip-text {
+  margin-top: 6px !important;
+  font-size: 12px !important;
+  color: #2563eb !important;
+}
+  /* タブのスタイル */
+  .tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); /* 5等分に並べる */
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-btn {
+  padding: 10px 2px; /* 5分割に合わせて左右パディングを少し削る */
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 11.5px; /* 5分割でも文字が収まりやすいよう少し小さめに調整 */
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+  border-right: 1px solid var(--border-color);
+  box-sizing: border-box;
+  white-space: nowrap; /* 文字の意図しない改行を防止 */
+}
+
+/* 5の倍数番目（右端）のボタンの右枠線を消す */
+.tab-btn:nth-child(5n) {
+  border-right: none;
+}
+
+/* 1〜5個目のボタン（上段）に下枠線をつける */
+.tab-btn:nth-child(-n+5) {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-btn:hover {
+  color: var(--primary-color);
+}
+
+.tab-btn.active {
+  color: var(--primary-color);
+  background: var(--card-bg);
+  border-bottom: 2px solid var(--primary-color); /* アクティブ時の下線を表示 */
+}
+
+  /* パネルの基本スタイル（共通） */
+  .panel {
+    display: none;
+    padding: 20px;
+  }
+
+  .panel.active {
+    display: block;
+  }
+
+  /* 時間パネルのみ active 時に flex レイアウトを適用 */
+  .panel#time.active {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 計算式の小表示 */
+  .formula-display {
+    width: 100%;
+    height: 24px;
+    font-size: 14px;
+    text-align: right;
+    padding: 0 15px;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  /* メイン入力ディスプレイ */
+  .display {
+    width: 100%;
+    height: 60px;
+    font-size: 28px;
+    text-align: right;
+    padding: 10px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 15px;
+    background: #f8fafc;
+    outline: none;
+  }
+
+  /* グリッドレイアウト */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .grid5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  /* ボタン共通スタイル */
+  .btn {
+    padding: 15px;
+    font-size: 18px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    background: var(--btn-bg);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  .btn:hover {
+    background: var(--btn-hover);
+  }
+
+  .btn.operator {
+    background: #dbeafe;
+    color: var(--primary-color);
+  }
+
+  .btn.action {
+    background: var(--primary-color);
+    color: white;
+  }
+
+  .btn.action:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn.clear {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  /* フォーム形式の計算機能 */
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #4b5563;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .result-box {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #166534;
+    text-align: center;
+    font-size: 18px;
+  }
+
+  .row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .row > * {
+    flex: 1;
+  }
+
+/* ==========================================
+   進数変換のスタイル
+   ========================================== */      
+/* 入力フォームと +/- ボタンのグループ化 */
+.input-step-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-step {
+  width: 40px;
+  height: 38px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.1s;
+}
+
+.btn-step:hover {
+  background-color: #e0e0e0;
+}
+
+.btn-step:active {
+  background-color: #d0d0d0;
+}
+
+/* ビジュアルコンテナ */
+.bit-visualizer-container,
+.binary-calc-container {
+  margin-top: 15px;
+  padding: 12px;
+  background: #f9f9fb;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+
+.bit-visualizer-container label,
+.binary-calc-container label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #333;
+}
+
+/* 電球コンテナ：画面幅に関わらず常に1段8個（1バイト）で右詰め配置 */
+.bit-bulbs {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr); /* 常に横8等分 */
+  gap: 6px; /* 隙間をコンパクトに設定 */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 電球カードのデザイン（スマホでも潰れない調整） */
+/* 電球カード内のレイアウト調整 */
+.bulb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 6px 2px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  min-width: 0;
+  transition: transform 0.1s, background-color 0.1s;
+  user-select: none;
+}
+
+.bulb-item:hover {
+  transform: translateY(-2px);
+  background-color: #f0f7ff;
+}
+
+/* 電球アイコン */
+.bulb-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* 2の累乗表記 (2⁰, 2¹, 2²...) */
+.bulb-power {
+  font-size: 10px;
+  color: #888;
+  margin-top: 2px;
+}
+
+/* ビット値 (0 または 1) */
+.bulb-bit-val {
+  font-size: 12px;
+  font-weight: bold;
+  color: #2b6cb0;
+  margin: 1px 0;
+}
+
+/* 電球枠下部の「2の累乗の値」(1, 2, 4, 8, 16...) */
+.bulb-place-val {
+  font-size: 11px;
+  font-weight: bold;
+  color: #333;
+  background: #edf2f7;
+  width: 100%;
+  text-align: center;
+  border-radius: 0 0 4px 4px;
+  padding: 2px 0;
+  margin-top: 2px;
+}
+
+/* 累乗計算テキスト */
+.calc-detail {
+  font-family: monospace, monospace;
+  font-size: 14px;
+  color: #2b6cb0;
+  line-height: 1.6;
+  word-break: break-all;
+}
+/* ==========================================
+   時間計算パネル専用スタイル
+   ========================================== */      
+  .time-input-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+
+  .time-input-card .card-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .time-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .input-unit {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .input-unit input[type="text"] {
+    width: 100%;
+    height: 38px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 500;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+  }
+
+  .input-unit input[type="text"]:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  }
+
+  .input-unit .unit {
+    font-size: 13px;
+    color: #475569;
+    white-space: nowrap;
+  }
+
+  .time-btn-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  .time-btn-group .btn {
+    flex: 1;
+    height: 42px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .time-btn-group .btn:active {
+    transform: scale(0.98);
+  }
+
+  .time-result-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    color: #166534;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .time-result-box small {
+    display: block;
+    font-size: 12px;
+    color: #15803d;
+    margin-top: 4px;
+  }
+
+ /* 小学生向け 時計パネル全体デザイン */
+.clock-card-kids {
+  background: #fff9e6;
+  border: 3px solid #ffe066;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.kids-card-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #d97706;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.clock-container-kids {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (min-width: 520px) {
+  .clock-container-kids {
+    flex-direction: row;
+    justify-content: space-evenly;
+  }
+}
+
+/* 時計盤の文字 */
+.clock-num {
+  font-size: 15px;
+  font-weight: bold;
+  fill: #2f3542;
+  font-family: sans-serif;
+}
+
+/* デジタル入力・ボタンエリア */
+.digital-clock-controls-kids {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.kids-inputs {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.input-unit-kids {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 6px 10px;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
+
+.unit-hour {
+  border: 2px solid #ff4757; /* 赤色の枠線 */
+}
+
+.unit-min {
+  border: 2px solid #1e90ff; /* 青色の枠線 */
+}
+
+.input-unit-kids input {
+  width: 50px;
+  height: 36px;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.unit-label-kids {
+  font-size: 16px;
+  font-weight: bold;
+  color: #4b5563;
+  margin-left: 4px;
+}
+
+/* 針の凡例 */
+.hand-legend {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: bold;
+}
+.legend-item.red { color: #ff4757; }
+.legend-item.blue { color: #1e90ff; }
+
+/* プラス・マイナスボタン */
+.step-btn-group-kids {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.btn-kids {
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+}
+
+.btn-kids:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* マイナスボタン（薄いオレンジ） */
+.btn-kids.sub {
+  background-color: #ffabe1;
+  color: #800040;
+}
+.btn-kids.sub:hover { background-color: #ff85d0; }
+
+/* プラスボタン（きみどり） */
+.btn-kids.add {
+  background-color: #7bed9f;
+  color: #005c20;
+}
+.btn-kids.add:hover { background-color: #2ed573; }  
+    /* 切り替えコンテナ */
+.toggle-container {
+  display: inline-flex;
+  justify-content: center;
+  background-color: #f1f3f5;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+  margin-bottom: 15px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+/* リセットボタン（黄色） */
+.btn-kids.reset {
+  width: 100%;
+  padding: 8px 12px;
+  background-color: #ffd166;
+  color: #7d4e00;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.btn-kids.reset:hover {
+  background-color: #ffca3a;
+}
+
+
+/* 各ボタンのデザイン */
+.toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px; /* 大きめのサイズ */
+  font-size: 15px;    /* 読みやすいフォントサイズ */
+  font-weight: 600;
+  color: #6c757d;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+/* ホバー時 */
+.toggle-btn:hover:not(.active) {
+  color: #343a40;
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+/* 選択中（アクティブ）の状態 */
+.toggle-btn.active {
+  color: #2b6cb0;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* アイコンのアニメーション */
+.toggle-btn svg {
+  transition: transform 0.2s ease;
+}
+.toggle-btn.active svg {
+  transform: scale(1.08);
+}
+.net-dim-box{
+    display: none;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #334155;
+    text-align: center;
+}      
+/* 表面積表示用の別枠エリア */
+.surface-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #3182ce; /* ワンポイントアクセント色 */
+  border-radius: 8px;
+  font-size: 14px;
+  color: #2d3748;
+  line-height: 1.6;
+}
+
+.surface-box .title {
+  font-weight: bold;
+  font-size: 15px;
+  color: #2b6cb0;
+  margin-bottom: 6px;
+}
+
+.surface-box .formula-step {
+  margin-left: 8px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  color: #4a5568;
+}
+
+.surface-box .final-result {
+  margin-top: 8px;
+  font-weight: bold;
+  font-size: 16px;
+  color: #2d3748;
+  background: #edf2f7;
+  padding: 6px 10px;
+  border-radius: 6px;
+  display: inline-block;
+}
+/* ==========================================
+   グラフ描画＆増減表パネル専用スタイル
+   ========================================== */
+.graph-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.preset-chip {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.preset-chip:hover {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+.graph-canvas-wrapper {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.graph-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.btn-mini {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  width: 26px;
+  height: 24px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #334155;
+}
+
+.btn-mini:hover {
+  background: #e2e8f0;
+}
+
+#graph-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#graph-canvas:active {
+  cursor: grabbing;
+}
+
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #475569;
+}
+
+.graph-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.graph-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  background: #2563eb;
+}
+
+/* ==========================================
+   関数の特徴（傾き・切片・頂点・漸近線など）表示カード
+   ========================================== */
+.graph-features-section {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.features-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.features-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.features-type-badge {
+  font-size: 11px;
+  font-weight: bold;
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.feature-item {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.feature-label {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.feature-val {
+  font-size: 13.5px;
+  font-weight: bold;
+  color: #0f172a;
+  word-break: break-all;
+}
+
+.variation-section {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.variation-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.var-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.var-badge {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.var-badge.extrema {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.var-badge.inflection {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.var-badge.asym {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.variation-scroll {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.variation-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.variation-table th,
+.variation-table td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 8px;
+}
+
+.variation-table th {
+  background: #f1f5f9;
+  font-weight: bold;
+  color: #334155;
+  position: sticky;
+  left: 0;
+}
+
+.variation-table .arrow-cell {
+  font-size: 11px;
+  color: #1e293b;
+}
+.preset-chip.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+/* ==========================================
+   ハンバーガーメニュー（スマホ表示用）
+   ========================================== */
+
+/* PC画面ではハンバーガーボタンを非表示 */
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 36px;
+  height: 32px;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 6px;
+  transition: all 0.2s;
+}
+
+.hamburger-btn:hover {
+  background-color: #e2e8f0;
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background-color: #334155;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+/* 開いた時の「×」アニメーション */
+.hamburger-btn.open span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.hamburger-btn.open span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger-btn.open span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* スマホ画面（600px以下）でのレイアウト切り替え */
+@media (max-width: 600px) {
+  body {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .header-container {
+    padding: 12px 14px;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .hamburger-btn {
+    display: inline-flex;
+  }
+
+  /* 通常時はメニューを隠す */
+  .tabs {
+    display: none;
+    grid-template-columns: repeat(2, 1fr); /* 開いた時は押しやすい2列表示 */
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-color);
+    animation: slideDown 0.2s ease-out;
+  }
+
+  /* ハンバーガーボタン押下時に表示 */
+  .tabs.open {
+    display: grid;
+  }
+
+  .tab-btn {
+    padding: 12px 8px;
+    font-size: 13px;
+    border-right: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  /* 2列表示に合わせて右端の線を調整 */
+  .tab-btn:nth-child(5n) {
+    border-right: 1px solid var(--border-color);
+  }
+  .tab-btn:nth-child(2n) {
+    border-right: none;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
