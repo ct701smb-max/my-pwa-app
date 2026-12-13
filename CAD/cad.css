@@ -198,7 +198,7 @@ a.help-btn:hover {
   left: 16px;
   right: auto;
   width: 340px;
-  max-height: calc(100vh - 88px);
+  max-height: calc(100dvh - 88px);
   display: flex;
   flex-direction: column;
   background: rgba(255, 255, 255, 0.95);
@@ -207,6 +207,7 @@ a.help-btn:hover {
   border-radius: 10px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
   z-index: 900;
+  overflow: hidden;
 }
 
 #panel-body {
@@ -214,7 +215,9 @@ a.help-btn:hover {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
 }
+
 
 #panel-body.hidden {
   display: none;
@@ -266,6 +269,7 @@ a.help-btn:hover {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding-right: 4px;
 }
 
@@ -1543,7 +1547,9 @@ button.reset-x:hover, button.reset-y:hover, button.reset-z:hover {
 .ui-footer {
   flex-shrink: 0;
   margin-top: 8px;
-  background: transparent;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(255, 255, 255, 0.95);
+  z-index: 2;
 }
 
 .ui-footer hr {
@@ -1651,12 +1657,12 @@ button.reset-x:hover, button.reset-y:hover, button.reset-z:hover {
     font-size: 11px;
   }
 
-  #ui-panel {
+#ui-panel {
     top: 60px;
     left: 10px;
     width: calc(100vw - 20px);
     max-width: 340px;
-    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
     padding: 10px;
   }
 
