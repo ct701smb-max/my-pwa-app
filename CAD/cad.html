@@ -2,39 +2,10 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <link href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" rel="stylesheet">
   <link rel="stylesheet" href="cad.css">
   <title>3D木工デザイナー</title>
-<!--更新日：2026年12月9日-->
-<!--==========３Ｄ木工デザイナーの機能==========
-    ・板材、丸棒、角材の追加
-    ・材料のサイズ変更・コピー・削除
-        ※板のサイズは1mm〜2000mmまで可能
-    ・材料の位置移動、回転
-    ・スナップ機能（カドを指定してくっつける）
-    ・面取り（直線・曲線）材料の四隅加工可・サイズ調整可・削除可(丸棒は面取り不可)
-    ・穴あけ（円・四角形）サイズ調整・位置移動可・選択および全削除可
-    ・２Ｄ編集による自由変形
-    ・表示形式の変更（寸法表示・視点リセット・半透明化）
-    ・保存（JSON形式でのデータ保存・読込）
-    ・PNG形式での画像出力（プレビューあり）
-    ・木取り図を画像出力（プレビューあり）
-    ・レポート作成（学年・組・番号・名前を入力）・提出
-  　・作品集の閲覧
-    ・PDF出力（上記の項目＋日付・制作物の図・使用した材料リスト・木取り図）
-    ・戻る、進むボタンの実装
-    ・日本語／英語表記の切り替え機能
-    ・使い方ガイドあり
-    ====================================================-->
-
-    <!--初期値の設定　使用教材により変更可-->
-    <!--====================================================
-    以下のキーワードでスクリプト（JSコード内）を検索してください。
-    （Ctrl + F）
-    ・【板材 (board)】の初期値
-    ・【丸棒 (cylinder)】の初期値
-    ・【角材 (square)】の初期値
-    ====================================================-->
   <script type="importmap">
     {
       "imports": {
@@ -48,50 +19,51 @@
 
 <!--ヘッダーメニュー-->
 <div class="top-buttons">
+  <!--3D木工デザイナー ロゴ-->
+  <div class="brand-logo-container" onclick="window.location.reload()" style="cursor: pointer;">
+    <h2><a href="../index.html" class="btn-real-dent" aria-label="ホーム"><i class="fa fa-home" aria-hidden="true"></i></a></h2>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 80" width="100%" height="100%">
+      <!-- （※SVGの中身は変更なしのため省略） -->
+      <defs>
+        <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#E6C280" />
+          <stop offset="100%" stop-color="#C69C5D" />
+        </linearGradient>
+        <linearGradient id="shadowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#A47C43" />
+          <stop offset="100%" stop-color="#785428" />
+        </linearGradient>
+        <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00D2FF" />
+          <stop offset="100%" stop-color="#0078FF" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(5, 2)">
+        <polygon points="35,10 60,22 35,35 18,26" fill="url(#woodGrad)" />
+        <polygon points="18,26 35,35 28,45 10,35" fill="#F3D19E" />
+        <polygon points="35,35 60,22 60,52 35,65" fill="url(#shadowGrad)" />
+        <polygon points="10,35 28,45 28,65 10,55" fill="#966F3B" />
+        <circle cx="35" cy="65" r="5" fill="#00D2FF" opacity="0.8" />
+        <line x1="30" y1="65" x2="40" y2="65" stroke="#FFFFFF" stroke-width="1.5" />
+        <line x1="35" y1="60" x2="35" y2="70" stroke="#FFFFFF" stroke-width="1.5" />
+      </g>
+      <text x="80" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif" font-size="38" font-weight="900" fill="url(#blueGrad)" letter-spacing="1">3D</text>
+      <text x="140" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="34" font-weight="800" fill="#5C3A21" letter-spacing="4">木工</text>
+      <text x="225" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="30" font-weight="600" fill="#4A5568" letter-spacing="3">デザイナー</text>
+      <text x="82" y="72" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#A0AEC0" letter-spacing="4.5">3D WOODWORK DESIGNER</text>
+    </svg>
+  </div>
+</div>
 
-<!--3D木工デザイナー　ロゴ-->
-    <div class="brand-logo-container" onclick="window.location.reload()" style="cursor: pointer;">
-        　<h2><a href="../index.html" class="btn-real-dent" aria-label="ホーム"><i class="fa fa-home" aria-hidden="true"></i></a></h2>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 80" width="100%" height="100%">
-  <defs>
-    <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E6C280" />
-      <stop offset="100%" stop-color="#C69C5D" />
-    </linearGradient>
-    <linearGradient id="shadowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#A47C43" />
-      <stop offset="100%" stop-color="#785428" />
-    </linearGradient>
-    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#00D2FF" />
-      <stop offset="100%" stop-color="#0078FF" />
-    </linearGradient>
-  </defs>
+<!-- パネルが隠れている時に再表示するためのフローティングボタン -->
+<button id="menu-open-floating-btn" class="floating-menu-btn" data-ja="⚙ メニュー" data-en="⚙ Menu" style="display: none;">⚙ メニュー</button>
 
-  <g transform="translate(5, 2)">
-    <polygon points="35,10 60,22 35,35 18,26" fill="url(#woodGrad)" />
-    <polygon points="18,26 35,35 28,45 10,35" fill="#F3D19E" />
-    
-    <polygon points="35,35 60,22 60,52 35,65" fill="url(#shadowGrad)" />
-    <polygon points="10,35 28,45 28,65 10,55" fill="#966F3B" />
-    
-    <circle cx="35" cy="65" r="5" fill="#00D2FF" opacity="0.8" />
-    <line x1="30" y1="65" x2="40" y2="65" stroke="#FFFFFF" stroke-width="1.5" />
-    <line x1="35" y1="60" x2="35" y2="70" stroke="#FFFFFF" stroke-width="1.5" />
-  </g>
+<div id="snap-guide"></div>
 
-  <text x="80" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif" font-size="38" font-weight="900" fill="url(#blueGrad)" letter-spacing="1">3D</text>
-  
-  <text x="140" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="34" font-weight="800" fill="#5C3A21" letter-spacing="4">木工</text>
-  
-  <text x="225" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="30" font-weight="600" fill="#4A5568" letter-spacing="3">デザイナー</text>
-          
-  <text x="82" y="72" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#A0AEC0" letter-spacing="4.5">3D WOODWORK DESIGNER</text>
-</svg>
+ <!-- UIパネル全体 -->
+  <div id="ui-panel">
 
-    </div>
-    
-<!--トップメニュー-->
+    <!-- ▼ 常に表示したままにする3つのボタン -->
     <div class="top-buttons-inner">
       <button id="menu-toggle-btn" data-ja="⚙ メニュー" data-en="⚙ Menu" data-ja-title="メニューの開閉" data-en-title="Toggle Menu">⚙ メニュー</button>
       <button id="lang-toggle-btn" data-ja-title="英語表示" data-en-title="Japanese" class="help-btn">🔤 English</button>
@@ -99,26 +71,22 @@
         📖 使い方
       </a>
     </div>
+
+  <!-- ▼ メニューボタンで開閉する本体エリア（タブ〜フッター） -->
+    <div id="panel-body">
+      <!-- タブ切り替えボタン -->
+      <div class="tab-menu-container">
+    <button id="board" class="tab-btn active" data-tab="tab-board" data-ja="📁 板の配置" data-en="📁 Board">📁 板の配置</button>
+    <button id="Modify" class="tab-btn" data-tab="tab-process" data-ja="⚙️ 形状加工" data-en="⚙️ Modify">⚙️ 形状加工</button>
+    <button id="View & Save" class="tab-btn" data-tab="tab-view" data-ja="🖥️ 表示・保存" data-en="🖥️ View & Save">🖥️ 表示・保存</button>
   </div>
 
-
-  <div id="snap-guide"></div>
-
-  <!-- UIパネル全体 -->
-  <div id="ui-panel">
-
-    <!-- タブ切り替えボタン -->
-    <div class="tab-menu-container">
-      <button id="board" class="tab-btn active" data-tab="tab-board" data-ja="📁 板の配置" data-en="📁 Board">📁 板の配置</button>
-      <button id="Modify" class="tab-btn" data-tab="tab-process" data-ja="⚙️ 形状加工" data-en="⚙️ Modify">⚙️ 形状加工</button>
-      <button id="View & Save" class="tab-btn" data-tab="tab-view" data-ja="🖥️ 表示・保存" data-en="🖥️ View & Save">🖥️ 表示・保存</button>
-    </div>
 
      <!-- ==========================================
          【タブ1】板の配置・スナップ
          ========================================== -->
     <div id="tab-board" class="tab-content active">
-  <h3 class="panel-main-title" id="main-title" data-ja="材料の追加・変更 (mm)　最小:1　最大:2000" data-en="Add / Modify Material (mm)　Min:1　Max:2000">材料の追加・変更 (mm)　最小:1　最大:2000</h3>
+  <h3 class="panel-main-title" id="main-title" data-ja="材料の追加・変更 (mm) 最小:1 最大:2000" data-en="Add / Modify Material (mm) Min:1 Max:2000">材料の追加・変更 (mm) 最小:1 最大:2000</h3>
 
   <div class="shape-selector-section" style="margin-bottom: 12px; display: flex; gap: 15px; align-items: center; font-size: 0.9em;">
     <span data-ja="形状:" data-en="Shape:">形状:</span>
@@ -141,7 +109,6 @@
       <span data-ja="角材" data-en="Square">角材</span>
     </label>
   </div>
-<!--【板材 (board)】の場合の初期値１-->
 <div class="size-section">
   <div class="size-field" id="row-width">
     <label for="width" id="lbl-width" data-ja="幅 (W)" data-en="Width (W)">幅 (W)</label>
@@ -163,7 +130,6 @@
   </div>
 
 
-     <!--デリートセクション-->
 <div class="delete-grid-container">
   <button id="delete-btn" class="delete-btn" data-ja="選択中の板を削除" data-en="Delete Selected Board" data-ja-title="選択中の板を削除します (Delete / Backspace)" data-en-title="Delete the selected board (Delete / Backspace)">選択中の板を削除</button>
   <button id="clear-all-btn" class="clear-all-btn" data-ja="🗑 すべての板を削除" data-en="🗑 Clear All Boards" data-ja-title="すべての板を削除します" data-en-title="Delete all boards and reset canvas">🗑 すべての板を削除</button>
@@ -171,7 +137,6 @@
 
 <div class="transform-container">
    
- <!-- 位置セクション -->
   <div>
     <h4 class="axis-heading-pos" id="title-pos" data-ja="位置 (mm)" data-en="Position (mm)">位置 (mm)</h4>
     
@@ -216,7 +181,6 @@
   </div>
 
 
-  <!-- 回転セクション -->
   <div>
     <h4 class="axis-heading-rot" id="title-rot" data-ja="回転 (度)" data-en="Rotation (deg)">回転 (度)</h4>
     
@@ -258,7 +222,6 @@
   </div>
 </div>
 
-<!--スナップセクション-->
       <div class="snap">
         <button id="snap-mode-btn" class="snap-btn" data-ja="🧲 カドをピッタリくっつける (S)" data-en="🧲 Snap Corners (S)" data-ja-title="板のカド同士をぴったり吸着させます (S)" data-en-title="Snap corners of boards together (S)">🧲 カドをピッタリくっつける (S)</button>
       </div>
@@ -268,7 +231,6 @@
      <!-- ==========================================
          【タブ2】形状加工（面取り・穴あけ・穴削除）
          ========================================== -->
-<!--面取りセクション-->
 <div id="tab-process" class="tab-content">
   <h4 class="purple-heading" id="title-chamfer" data-ja="形状加工（面取り：カドを削る）" data-en="Processing (Chamfer: Cut Corners)">形状加工（面取り：カドを削る）</h4>
     
@@ -283,32 +245,41 @@
       </select>
     </div>
 
-      <div class="control-row" style="margin-bottom: 8px; display: flex; gap: 24px; align-items: center; justify-content: center; padding: 8px;">
-  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: bold;">
-    <input type="radio" name="chamfer-mode" value="line" checked class="large-radio">
-    <span class="chamfer-mode-label" data-ja="直線 (C面)" data-en="Straight (C)">直線 (C面)</span>
-  </label>
+    <div class="control-row" style="margin-bottom: 8px; display: flex; gap: 24px; align-items: center; justify-content: center; padding: 8px;">
+      <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: bold;">
+        <input type="radio" name="chamfer-mode" value="line" checked class="large-radio">
+        <span class="chamfer-mode-label" data-ja="直線 (C面)" data-en="Straight (C)">直線 (C面)</span>
+      </label>
 
-  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: bold;">
-    <input type="radio" name="chamfer-mode" value="round" class="large-radio">
-    <span class="chamfer-mode-label" data-ja="曲線 (R面)" data-en="Round (R)">曲線 (R面)</span>
-  </label>
-</div>
+      <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: bold;">
+        <input type="radio" name="chamfer-mode" value="round" class="large-radio">
+        <span class="chamfer-mode-label" data-ja="曲線 (R面)" data-en="Round (R)">曲線 (R面)</span>
+      </label>
+    </div>
       
-    <div class="chamfer-inputs-row" style="flex-direction: column; gap: 8px; margin-bottom: 8px;">
-      <div class="control-row" style="width: 100%;">
-        <label class="chamfer-label" style="width: 80px;" data-ja="幅(W)削り:" data-en="Cut Width:">幅(W)削り:</label>
-        <button class="spin-btn dec" data-target="chamfer-w" data-step="10">－</button>
-        <input type="number" id="chamfer-w" class="num-input" value="20">
-        <button class="spin-btn inc" data-target="chamfer-w" data-step="10">＋</button>
+        <div class="chamfer-inputs-row">
+      <div class="chamfer-input-box">
+        <label class="chamfer-label" data-ja="幅(W):" data-en="W:">幅(W):</label>
+        <div class="chamfer-spin-row">
+          <button class="spin-btn dec" data-target="chamfer-w" data-step="10">－</button>
+          <button class="spin-btn dec small-step" data-target="chamfer-w" data-step="1">◀</button>
+          <input type="number" id="chamfer-w" class="num-input" value="20">
+          <button class="spin-btn inc small-step" data-target="chamfer-w" data-step="1">▶</button>
+          <button class="spin-btn inc" data-target="chamfer-w" data-step="10">＋</button>
+        </div>
       </div>
-      <div class="control-row" style="width: 100%;">
-        <label class="chamfer-label" style="width: 80px;" data-ja="奥行(D)削り:" data-en="Cut Depth:">奥行(D)削り:</label>
-        <button class="spin-btn dec" data-target="chamfer-d" data-step="10">－</button>
-        <input type="number" id="chamfer-d" class="num-input" value="20">
-        <button class="spin-btn inc" data-target="chamfer-d" data-step="10">＋</button>
+      <div class="chamfer-input-box">
+        <label class="chamfer-label" data-ja="奥行(D):" data-en="D:">奥行(D):</label>
+        <div class="chamfer-spin-row">
+          <button class="spin-btn dec" data-target="chamfer-d" data-step="10">－</button>
+          <button class="spin-btn dec small-step" data-target="chamfer-d" data-step="1">◀</button>
+          <input type="number" id="chamfer-d" class="num-input" value="20">
+          <button class="spin-btn inc small-step" data-target="chamfer-d" data-step="1">▶</button>
+          <button class="spin-btn inc" data-target="chamfer-d" data-step="10">＋</button>
+        </div>
       </div>
     </div>
+
 
     <button id="chamfer-btn" class="btn-block" data-ja="面取り実行" data-en="Execute Chamfer" data-ja-title="指定の面取りを実行します" data-en-title="Execute the specified chamfer">面取り実行</button>
     <button id="chamfer-clear-btn" class="btn-block" data-ja="すべての面取りを削除" data-en="Clear All Chamfers" data-ja-title="選択した板の面取りをすべて削除します" data-en-title="Delete all chamfers on the selected board">すべての面取りを削除</button>
@@ -316,82 +287,90 @@
 
   <hr style="margin: 15px 0;">
   
-<!--穴あけセクション-->
-      <div class="ui-group">
+                  <div class="ui-group">
         <h4 class="purple-heading" id="title-hole" data-ja="穴あけ加工" data-en="Hole Drilling">穴あけ加工</h4>
-        <div class="hole-flex-row m-bottom-12">
-          <div class="hole-inputs-column">
-            <div class="control-row hole-size-wrap">
-              <label for="hole-size" class="hole-size-label" id="lbl-hole-dia" data-ja="直径(Φ):" data-en="Dia (Φ):">直径(Φ):</label>
-              <!-- 円の直径調整用 -->
+
+                <!-- 1. 丸穴の追加（サイズフォームをメニュー幅に広げ、下に作成ボタン） -->
+        <div class="hole-circle-section m-bottom-12">
+          <div class="hole-circle-input-row">
+            <label for="hole-size" class="hole-size-label" id="lbl-hole-dia" data-ja="直径(Φ):" data-en="Dia (Φ):">直径(Φ):</label>
+            <div class="hole-wide-spin">
               <button class="spin-btn dec" data-target="hole-size" data-step="10">－</button>
+              <button class="spin-btn dec small-step" data-target="hole-size" data-step="1">◀</button>
               <input type="number" id="hole-size" class="num-input" value="40">
+              <button class="spin-btn inc small-step" data-target="hole-size" data-step="1">▶</button>
               <button class="spin-btn inc" data-target="hole-size" data-step="10">＋</button>
             </div>
           </div>
-          <button id="add-hole-circle-btn" class="btn-equal-height" data-ja="⭕️ の穴を追加" data-en="⭕️ Add Circle Hole" data-ja-title="円の穴をあけます" data-en-title="Drill a circular hole">⭕️ の穴を追加</button>
+          <button id="add-hole-circle-btn" class="btn-block btn-hole-circle-add" data-ja="⭕️ の穴を追加" data-en="⭕️ Add Circle Hole" data-ja-title="円の穴をあけます" data-en-title="Drill a circular hole">⭕️ の穴を追加</button>
         </div>
-<hr>
-        <div class="hole-flex-row">
-          <div class="hole-inputs-column">
-            <div class="control-row hole-size-wrap">
-              <label for="hole-w" class="hole-size-label" id="lbl-hole-w" data-ja="幅 (W):" data-en="Width(W):">幅 (W):</label>
-              <!-- 四角の幅調整用 -->
-              <button class="spin-btn dec" data-target="hole-w" data-step="10">－</button>
-              <input type="number" id="hole-w" class="num-input" value="40">
-              <button class="spin-btn inc" data-target="hole-w" data-step="10">＋</button>
+
+
+        <hr style="margin: 10px 0;">
+
+                <!-- 2. 四角穴の追加（幅・奥行に10mm/1mmスピンボタン付き＋下に作成ボタン） -->
+        <div class="hole-rect-section">
+          <div class="hole-rect-inputs-row">
+            <div class="hole-rect-box">
+              <label for="hole-w" class="hole-rect-label" id="lbl-hole-w" data-ja="幅(W):" data-en="W:">幅(W):</label>
+              <div class="hole-compact-spin">
+                <button class="spin-btn dec" data-target="hole-w" data-step="10">－</button>
+                <button class="spin-btn dec small-step" data-target="hole-w" data-step="1">◀</button>
+                <input type="number" id="hole-w" class="num-input" value="40">
+                <button class="spin-btn inc small-step" data-target="hole-w" data-step="1">▶</button>
+                <button class="spin-btn inc" data-target="hole-w" data-step="10">＋</button>
+              </div>
             </div>
-            <div class="control-row hole-size-wrap" style="margin-top: 6px;">
-              <label for="hole-h" class="hole-size-label" id="lbl-hole-l" data-ja="奥行(D):" data-en="Depth(D):">奥行(D):</label>
-              <!-- 四角の長さ調整用 -->
-              <button class="spin-btn dec" data-target="hole-h" data-step="10">－</button>
-              <input type="number" id="hole-h" class="num-input" value="40">
-              <button class="spin-btn inc" data-target="hole-h" data-step="10">＋</button>
+            <div class="hole-rect-box">
+              <label for="hole-h" class="hole-rect-label" id="lbl-hole-l" data-ja="奥行(D):" data-en="D:">奥行(D):</label>
+              <div class="hole-compact-spin">
+                <button class="spin-btn dec" data-target="hole-h" data-step="10">－</button>
+                <button class="spin-btn dec small-step" data-target="hole-h" data-step="1">◀</button>
+                <input type="number" id="hole-h" class="num-input" value="40">
+                <button class="spin-btn inc small-step" data-target="hole-h" data-step="1">▶</button>
+                <button class="spin-btn inc" data-target="hole-h" data-step="10">＋</button>
+              </div>
             </div>
           </div>
-          <button id="add-hole-rect-btn" class="btn-equal-height" data-ja="🔲 の穴を追加" data-en="🔲 Add Rect Hole" data-ja-title="四角形の穴をあけます" data-en-title="Drill a rectangular hole">🔲 の穴を追加</button>
+          <button id="add-hole-rect-btn" class="btn-block btn-hole-rect-add" data-ja="🔲 の穴を追加" data-en="🔲 Add Rect Hole" data-ja-title="四角形の穴をあけます" data-en-title="Drill a rectangular hole">🔲 の穴を追加</button>
         </div>
       </div>
 
       <hr>
     
-<!--穴の位置・サイズ調整セクション-->
       <div class="ui-group">
-  <h4 class="purple-heading" id="title-hole-pos" data-ja="穴の位置・サイズ調整" data-en="Adjust Hole Position & Size">穴の位置・サイズ調整</h4>
-  
-  <select id="hole-selector" style="width: 100%; margin-bottom: 12px;">
-    <option value="-1" data-ja="穴がありません" data-en="No holes available">穴がありません</option>
-  </select>
+        <h4 class="purple-heading" id="title-hole-pos" data-ja="穴の位置・サイズ調整" data-en="Adjust Hole Position & Size">穴の位置・サイズ調整</h4>
+        
+        <select id="hole-selector" style="width: 100%; margin-bottom: 10px;">
+          <option value="-1" data-ja="穴がありません" data-en="No holes available">穴がありません</option>
+        </select>
 
-  <div class="control-group">
-    <div class="hole-position-row" style="margin-bottom: 15px;">
-      
-      <div class="hole-axis-box">
-        <label for="hole-pos-x" class="hole-axis-label" id="lbl-hole-pos-x" data-ja="🔴幅(W)方向位置:" data-en="🔴Width(W) Pos:">🔴幅(W)方向位置:</label>
-        <div class="hole-spin-controls">
-          <button class="spin-btn dec hole-spin-btn" data-target="hole-pos-x" data-step="10">－</button>
-          <button class="spin-btn dec hole-spin-btn small-step" data-target="hole-pos-x" data-step="1">◀</button>
-          
-          <input type="number" id="hole-pos-x" class="num-input hole-input hole-input-field" value="0">
-          
-          <button class="spin-btn inc hole-spin-btn small-step" data-target="hole-pos-x" data-step="1">▶</button>
-          <button class="spin-btn inc hole-spin-btn" data-target="hole-pos-x" data-step="10">＋</button>
-        </div>
-      </div>
-      
-      <div class="hole-axis-box">
-        <label for="hole-pos-y" class="hole-axis-label" id="lbl-hole-pos-y" data-ja="🟢奥行(D)方向位置:" data-en="🟢Depth(D) Pos:">🟢奥行(D)方向位置:</label>
-        <div class="hole-spin-controls">
-          <button class="spin-btn dec hole-spin-btn" data-target="hole-pos-y" data-step="10">－</button>
-          <button class="spin-btn dec hole-spin-btn small-step" data-target="hole-pos-y" data-step="1">◀</button>
-          
-          <input type="number" id="hole-pos-y" class="num-input hole-input hole-input-field" value="0">
-          
-          <button class="spin-btn inc hole-spin-btn small-step" data-target="hole-pos-y" data-step="1">▶</button>
-          <button class="spin-btn inc hole-spin-btn" data-target="hole-pos-y" data-step="10">＋</button>
-        </div>
-      </div>
-    </div>
+        <div class="control-group">
+          <!-- 3. 穴の位置（幅と奥行を縮めて横並び） -->
+          <div class="hole-position-row" style="margin-bottom: 12px;">
+            <div class="hole-pos-col">
+              <label for="hole-pos-x" class="hole-axis-label" id="lbl-hole-pos-x" data-ja="🔴幅(W):" data-en="🔴Width(W):">🔴幅(W):</label>
+              <div class="hole-spin-controls compact">
+                <button class="spin-btn dec hole-spin-btn" data-target="hole-pos-x" data-step="10">－</button>
+                <button class="spin-btn dec hole-spin-btn small-step" data-target="hole-pos-x" data-step="1">◀</button>
+                <input type="number" id="hole-pos-x" class="num-input hole-input hole-input-field" value="0">
+                <button class="spin-btn inc hole-spin-btn small-step" data-target="hole-pos-x" data-step="1">▶</button>
+                <button class="spin-btn inc hole-spin-btn" data-target="hole-pos-x" data-step="10">＋</button>
+              </div>
+            </div>
+            
+            <div class="hole-pos-col">
+              <label for="hole-pos-y" class="hole-axis-label" id="lbl-hole-pos-y" data-ja="🟢奥行(D):" data-en="🟢Depth(D):">🟢奥行(D):</label>
+              <div class="hole-spin-controls compact">
+                <button class="spin-btn dec hole-spin-btn" data-target="hole-pos-y" data-step="10">－</button>
+                <button class="spin-btn dec hole-spin-btn small-step" data-target="hole-pos-y" data-step="1">◀</button>
+                <input type="number" id="hole-pos-y" class="num-input hole-input hole-input-field" value="0">
+                <button class="spin-btn inc hole-spin-btn small-step" data-target="hole-pos-y" data-step="1">▶</button>
+                <button class="spin-btn inc hole-spin-btn" data-target="hole-pos-y" data-step="10">＋</button>
+              </div>
+            </div>
+          </div>
+
 
     <div class="hole-size-row" style="border-top: 1px dashed #ccc; padding-top: 12px;">
       
@@ -438,7 +417,6 @@
   </div>
 </div>
         
-<!--穴の削除セクション-->
       <div class="ui-group" style="margin-top: 10px;">
         <h4 class="purple-heading" id="title-hole-del" data-ja="穴の削除" data-en="Delete Hole">穴の削除</h4>
         <div class="hole-action-row">
@@ -452,7 +430,6 @@
 </div>
 
 
-<!--自由設計セクション-->
     <h4 class="purple-heading" id="title-free" data-ja="自由設計" data-en="free design" style="margin-top: 15px;">自由設計</h4>
  
 <div id="free-2d-container" class="free-2d-container">
@@ -466,35 +443,128 @@
     <button id="open-workspace-btn" class="btn-block commit-btn" data-ja="🚀 特別な作業場を開く" data-en="🚀 Open a special workshop" style="margin-bottom: 0;">🚀 特別な作業場を開く</button>
 </div>
 
-</div> <div id="canvas-overlay" class="canvas-overlay" style="display: none;">
+</div> 
+<div id="canvas-overlay" class="canvas-overlay" style="display: none;">
     <div class="zoom-title-area">
-        <div style="width: 40px;"></div> 
-        <h3 class="zoom-mode2" data-ja="自由設計 - 拡大編集モード　(※ESCキーで閉じる)" data-en="Free design - Zoom editing mode (※To close:ESC key)">自由設計 - 拡大編集モード　(※ESCキーで閉じる)</h3>
+        <div style="width: 28px;"></div>
+        <h3 class="zoom-mode2" data-ja="自由設計 - 拡大編集モード (※ESCキーで閉じる)" data-en="Free design - Zoom editing mode (※To close:ESC key)">自由設計 - 拡大編集モード (※ESCキーで閉じる)</h3>
         <button id="btn-close-2d" class="btn-close-2d" data-ja-title="閉じる" data-en-title="Close">✕</button>
     </div>
-     
+
     <div class="zoom-main-content">
         <div class="zoom-mode1">
             <div id="overlay-canvas-container" class="overlay-canvas-container"></div>
         </div>
-         
-        <div class="accordion-panel side-menu is-open" data-menu-panel>
-            <div id="title-guide" class="accordion-title">
-                <span data-ja="📝 2D編集の操作方法" data-en="📝 Operation Guide">📝 2D編集の操作方法</span>
-                <span id="arrow-guide">▼</span>
+
+        <div class="zoom-side-column">
+            <div class="zoom-hole-panel" id="zoom-hole-panel">
+    <div class="zoom-panel-header" data-ja="🕳 穴の加工・サイズ調整" data-en="🕳 Hole Drilling & Size">🕳 穴の加工・サイズ調整</div>
+
+    <div class="zoom-hole-add-row">
+        <!-- 円形穴の追加 -->
+        <div class="zoom-hole-inline-row">
+            <span class="zoom-field-lbl" data-ja="径Φ:" data-en="Dia:">径Φ:</span>
+            <div class="zoom-spin-group">
+                <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-dia-in" data-step="5">－</button>
+                <input type="number" id="zoom-hole-dia-in" value="40" min="1">
+                <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-dia-in" data-step="5">＋</button>
             </div>
-             
-            <div id="menu-guide" class="accordion-content">
-                <ul class="guide-list">
-                    <li data-ja="🔴頂点移動: 赤い点をドラッグ" data-en="🔴Move Vertex: Drag the red point"><strong>🔴頂点移動:</strong> 赤い点をドラッグ</li>
-                    <li data-ja="🔵辺を曲げる: 辺の◯をドラッグ" data-en="🔵Bend Edge: Drag the edge"><strong>🔵辺を曲げる:</strong> 辺の◯をドラッグ</li>
-                    <li data-ja="✚点を増やす: 辺の上でダブルクリック" data-en="✚Add Point: Double-click on edge"><strong>✚点を増やす:</strong> 辺の上でダブルクリック</li>
-                    <li data-ja="閉じる: ❌️ボタンをクリック(esc)" data-en="To close: Click the ❌️ button(esc)."><strong>閉じる:</strong> ❌️ボタンをクリック(esc)</li>
-                </ul>
+            <button id="zoom-add-circle-btn" class="zoom-mini-btn add-circle" data-ja="⭕ 追加" data-en="⭕ Add">⭕ 追加</button>
+        </div>
+
+        <!-- 四角穴の追加（1箇所目：幅W・奥行Dを横並び） -->
+        <div class="zoom-hole-rect-add-box">
+            <div class="zoom-hole-2col-grid">
+                <div class="zoom-hole-col-item">
+                    <span class="zoom-field-lbl" data-ja="幅W:" data-en="W:">幅W:</span>
+                    <div class="zoom-spin-group">
+                        <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-w-in" data-step="5">－</button>
+                        <input type="number" id="zoom-hole-w-in" value="40" min="1">
+                        <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-w-in" data-step="5">＋</button>
+                    </div>
+                </div>
+                <div class="zoom-hole-col-item">
+                    <span class="zoom-field-lbl" data-ja="奥D:" data-en="D:">奥D:</span>
+                    <div class="zoom-spin-group">
+                        <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-h-in" data-step="5">－</button>
+                        <input type="number" id="zoom-hole-h-in" value="40" min="1">
+                        <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-h-in" data-step="5">＋</button>
+                    </div>
+                </div>
+            </div>
+            <button id="zoom-add-rect-btn" class="zoom-mini-btn add-rect full-btn" data-ja="🔲 四角穴を追加" data-en="🔲 Add Rect">🔲 四角穴を追加</button>
+        </div>
+    </div>
+
+    <!-- 選択中の穴の位置・サイズ調整（2箇所目：幅W・奥行Dも横並び） -->
+    <div id="zoom-hole-controls" class="zoom-hole-controls" style="display: none;">
+        <div class="zoom-selected-badge" id="zoom-selected-hole-title">選択中の穴の位置・サイズ調整</div>
+
+        <div class="zoom-hole-2col-grid">
+            <div class="zoom-hole-col-item">
+                <span class="zoom-field-lbl" data-ja="🔴X:" data-en="🔴X:">🔴X:</span>
+                <div class="zoom-spin-group">
+                    <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-pos-x" data-step="5">－</button>
+                    <input type="number" id="zoom-hole-pos-x" step="1">
+                    <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-pos-x" data-step="5">＋</button>
+                </div>
+            </div>
+            <div class="zoom-hole-col-item">
+                <span class="zoom-field-lbl" data-ja="🟢Y:" data-en="🟢Y:">🟢Y:</span>
+                <div class="zoom-spin-group">
+                    <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-pos-y" data-step="5">－</button>
+                    <input type="number" id="zoom-hole-pos-y" step="1">
+                    <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-pos-y" data-step="5">＋</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="zoom-hole-2col-grid" id="zoom-hole-size-grid">
+            <div class="zoom-hole-col-item" id="zoom-hole-size-lbl1">
+                <span class="zoom-field-lbl" data-ja="幅W:" data-en="W:">幅W:</span>
+                <div class="zoom-spin-group">
+                    <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-s1" data-step="5">－</button>
+                    <input type="number" id="zoom-hole-s1" min="1" step="1">
+                    <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-s1" data-step="5">＋</button>
+                </div>
+            </div>
+            <div class="zoom-hole-col-item" id="zoom-hole-size-lbl2">
+                <span class="zoom-field-lbl" data-ja="奥D:" data-en="D:">奥D:</span>
+                <div class="zoom-spin-group">
+                    <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-s2" data-step="5">－</button>
+                    <input type="number" id="zoom-hole-s2" min="1" step="1">
+                    <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-s2" data-step="5">＋</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="zoom-hole-del-row">
+            <button id="zoom-del-hole-btn" class="zoom-mini-btn danger" data-ja="選択した穴を削除 (Del/BS)" data-en="Delete Hole (Del/BS)">選択した穴を削除 (Del/BS)</button>
+        </div>
+    </div>
+</div>
+
+
+            <div class="accordion-panel side-menu is-open" data-menu-panel>
+                <div id="title-guide" class="accordion-title">
+                    <span data-ja="📝 2D編集の操作方法" data-en="📝 Operation Guide">📝 2D編集の操作方法</span>
+                    <span id="arrow-guide">▼</span>
+                </div>
+
+                <div id="menu-guide" class="accordion-content">
+                    <ul class="guide-list">
+                        <li data-ja="🔴頂点移動: 点（板:赤 / 穴:緑）をドラッグ" data-en="🔴Move Vertex: Drag point (Board:Red / Hole:Green)"><strong>🔴頂点移動:</strong> 点（板:赤 / 穴:緑）をドラッグ</li>
+                        <li data-ja="🔵辺を曲げる: 辺の◯をドラッグ" data-en="🔵Bend Edge: Drag the edge"><strong>🔵辺を曲げる:</strong> 辺の◯をドラッグ</li>
+                        <li data-ja="✚点を増やす: 板や穴の辺をダブルクリック" data-en="✚Add Point: Double-click board/hole edge"><strong>✚点を増やす:</strong> 板や穴の辺をダブルクリック</li>
+                        <li data-ja="🕳穴の選択/解除/削除: 穴をタップで選択・移動、板をタップで解除、Del/BSで削除" data-en="🕳Hole Select/Delete: Tap hole to select/move, tap board to deselect, Del/BS to delete"><strong>🕳穴の選択/解除/削除:</strong> 穴をタップで選択・移動、板をタップで解除、Del/BSで削除</li>
+                        <li data-ja="閉じる: ❌️ボタンか背景をクリック(esc)" data-en="Close: Click ❌️ or background (esc)"><strong>閉じる:</strong> ❌️ボタンか背景をクリック(esc)</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
             
     <!-- ==========================================
          【タブ3】表示形式・保存・レポート
@@ -505,11 +575,10 @@
         <button id="toggle-dim-btn" data-ja="📏 寸法表示 (V)" data-en="📏 Dimensions (V)" data-ja-title="サイズを表記します (V)" data-en-title="Show board dimensions (V)">📏 寸法表示 (V)</button>
         <button id="reset-view-btn" data-ja="🏠 視点リセット (A)" data-en="🏠 Reset View (A)" data-ja-title="視点をリセットします (A)" data-en-title="Reset camera view (A)">🏠 視点リセット (A)</button>
         <button id="toggle-transparent-btn" data-ja="🔍 全体半透明 (T)" data-en="🔍 Transparent (T)" data-ja-title="全体半透明と通常表示を切り替えます (T)" data-en-title="Toggle semi-transparent and normal display (T)">🔍 全体半透明 (T)</button>
-        <button id="gather-boards-btn" data-ja="🧲 範囲外を集約 (G)" data-en="🧲 Gather Out-of-Bounds (G)" data-ja-title="X/Y ±2000以上の板を±500に、Zマイナスの板を0に集約します (G)" data-en-title="Gather boards beyond ±2000 on X/Y to ±500 or below 0 on Z to 0 (G)">🧲 範囲外を集約 (G)</button>
+        <button id="gather-boards-btn" data-ja="🧲 範囲外を集約 (G)" data-en="🧲 Gather Out-of-Bounds (G)" data-ja-title="X/Y ±1000以上の板を±500に、Z 1000以上・0未満の板を0に集約します (G)" data-en-title="Gather boards beyond ±1000 on X/Y to ±500 or Z >= 1000 / < 0 to 0 (G)">🧲 範囲外を集約 (G)</button>
 
       </div>
 
-<!--保存セクション-->
       <h4 class="orange-heading" id="title-data" data-ja="データ保存" data-en="Save Data">データ保存</h4>
       <div class="save-grid-container">
         <button id="save-file-btn" data-ja="ファイル保存" data-en="Save File" data-ja-title="現在の状態をファイルに保存します (Ctrl + S)" data-en-title="Save current project to file (Ctrl + S)">ファイル保存</button>
@@ -525,7 +594,6 @@
   </button>
 </div>
 
-<!--レポート作成-->
       <div class="report-panel">
   <div class="panel-title" id="title-report" data-ja="レポート情報入力" data-en="Report Information">レポート情報入力</div>
   
@@ -590,7 +658,6 @@
 
 
 <a href="レポート提出用URL" rel="noopener noreferrer" class="submit-link-btn" id="submit-report-btn" data-ja="📤 レポートを提出する" data-en="📤 Submit Report">📤 レポートを提出する</a>
-<!-- 作品集 -->
 <div class="gallery-notice-box">
   <span class="notice-mini-icon">⏳</span>
   <p class="notice-mini-text" data-ja="提出したデータが作品集に反映されるまで、少し時間がかかる場合があります。" data-en="It may take a little while for submitted data to appear in the gallery.">提出したデータが作品集に反映されるまで、少し時間がかかる場合があります。</p>
@@ -612,18 +679,13 @@
       </div>
     </div>
     
-    <input type="file" id="file-input" style="display:none" accept=".json">
+     <input type="file" id="file-input" style="display:none" accept=".json">
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-
-
-<!-- ========================
-         javascript
-============================= -->
 <script type="module">
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -635,13 +697,12 @@
   const SAVE_KEY = 'cad_data_full_v2_chamfer';
   const SNAP_COLORS = [0xff3b30, 0x4cd964, 0xffcc00, 0x5856d6, 0xff9500, 0x5ac8fa, 0xff2d55];
 
-  let boards = [];       // 配置された材料オブジェクト配列
-  let undoStack = [];    // 元に戻す履歴
-  let redoStack = [];    // やり直す履歴
+  let boards = [];
+  let undoStack = [];
+  let redoStack = [];
   let currentLang = 'ja';
   let isSaving = false;
 
-  // 表示・スナップ状態フラグ
   let isTransparentMode = false;
   let showDimensions = false;
   let isSnapMode = false;
@@ -651,12 +712,20 @@
   let hoveredBoard = null;
   const originalBoardColor = new THREE.Color();
 
-  // 2D自由編集用状態
-  let current2DMode = 'move';
   let active2DPointIndex = null;
   let active2DEdgeIndex = null;
   let hoveredPointIndex = -1;
   let hoveredEdgeIndex = -1;
+
+  let selected2DHoleIndex = -1;
+  let active2DHolePointIndex = -1;
+  let active2DHoleEdgeIndex = -1;
+  let hoveredHolePointIndex = -1;
+  let hoveredHoleEdgeIndex = -1;
+  let isDragging2DHole = false;
+  let holeDragStartPos = { x: 0, y: 0 };
+  let holeDragOrigState = null;
+
   let cv2D = null;
   let ctx2D = null;
   let scale2D = 0.6;
@@ -670,7 +739,6 @@
   const ORIGINAL_WIDTH = 280;
   const ORIGINAL_HEIGHT = 100;
 
-  // 共通ヘルパー：DOM取得・ファイルダウンロード・メッセージ選択・トースト通知
   const $ = (id) => document.getElementById(id);
   const msg = (ja, en) => (currentLang === 'en' ? en : ja);
 
@@ -687,19 +755,16 @@
     toast.textContent = text;
     container.appendChild(toast);
 
-    // アニメーション開始
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         toast.classList.add('show');
       });
     });
 
-    // 自動フェードアウト後にDOM削除
     setTimeout(() => {
       toast.classList.remove('show');
       toast.classList.add('fade-out');
       toast.addEventListener('transitionend', () => toast.remove(), { once: true });
-      // transitionendが発火しない環境向けのフォールバック
       setTimeout(() => { if (toast.parentNode) toast.remove(); }, 450);
     }, duration);
   }
@@ -716,6 +781,17 @@
 
   function normalizeAngle(val) {
     return ((val % 360) + 360) % 360;
+  }
+
+  function clearHoleSelectionState() {
+    selected2DHoleIndex = -1;
+    active2DHolePointIndex = -1;
+    active2DHoleEdgeIndex = -1;
+    hoveredHolePointIndex = -1;
+    hoveredHoleEdgeIndex = -1;
+    isDragging2DHole = false;
+    holeDragOrigState = null;
+    syncZoomHoleUI();
   }
 
   // ==========================================================================
@@ -740,7 +816,6 @@
   };
   setView();
 
-  // ライト・グリッド・軸
   scene.add(new THREE.AmbientLight(0xaaaaaa));
   scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 0.6));
   const sun = new THREE.DirectionalLight(0xffffff, 0.8);
@@ -755,7 +830,6 @@
   const dimGroup = new THREE.Group();
   scene.add(snapPointsGroup, dimGroup);
 
-  // テキストスプライト（X/Y/Z軸・寸法表記）
   function createTextSprite(text, color) {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
@@ -808,7 +882,6 @@
   }
   addAxisLabels(1020);
 
-  // 操作用矢印ギズモ (TransformControls)
   const control = new TransformControls(camera, renderer.domElement);
   control.addEventListener('dragging-changed', e => {
     orbit.enabled = !e.value;
@@ -825,7 +898,6 @@
   control.addEventListener('mouseUp', saveHistory);
   scene.add(control);
 
-  // カメラ操作中の +Z 表示制御
   orbit.addEventListener('start', () => {
     const zLabel = scene.children.find(c => c.name === 'axisLabelZ');
     if (zLabel) zLabel.visible = true;
@@ -837,9 +909,35 @@
     renderer.render(scene, camera);
   });
 
-    // 重なり（衝突）判定・見た目更新・寸法表示
+  function getHoleBounds(hole) {
+    if (Array.isArray(hole.points) && hole.points.length > 0) {
+      const xs = hole.points.map(p => p.x);
+      const ys = hole.points.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      return {
+        minX, maxX,
+        minY3D: -maxY, maxY3D: -minY,
+        w: Math.max(1, maxX - minX),
+        h: Math.max(1, maxY - minY),
+        cx: (minX + maxX) / 2,
+        cy3D: -(minY + maxY) / 2
+      };
+    }
+    const hw = (hole.type === 'circle' ? hole.size : (hole.holeW ?? hole.size ?? 40)) / 2;
+    const hh = (hole.type === 'circle' ? hole.size : (hole.holeH ?? hole.size ?? 40)) / 2;
+    const x = hole.x || 0;
+    const y = hole.y || 0;
+    return {
+      minX: x - hw, maxX: x + hw,
+      minY3D: y - hh, maxY3D: y + hh,
+      w: hw * 2,
+      h: hh * 2,
+      cx: x,
+      cy3D: y
+    };
+  }
 
-  // 共通関数：pieceObj が boardObj の穴を貫通して干渉していないか判定
   function isPiecePassingThroughHoles(boardObj, pieceObj) {
     if (!boardObj?.userData?.holes?.length) return false;
 
@@ -869,13 +967,26 @@
     const halfPH = pH / 2;
 
     for (const hole of boardObj.userData.holes) {
-      const dx = pieceLocalPos.x - hole.x;
-      let dy = pieceLocalPos.y - hole.y;
-      if (boardObj.userData.shapeType === 'cylinder' && Math.abs(dy) > Math.abs(pieceLocalPos.z - hole.y)) {
-        dy = pieceLocalPos.z - hole.y;
+      const hb = getHoleBounds(hole);
+      const dx = pieceLocalPos.x - hb.cx;
+      let dy = pieceLocalPos.y - hb.cy3D;
+      if (boardObj.userData.shapeType === 'cylinder' && Math.abs(dy) > Math.abs(pieceLocalPos.z - hb.cy3D)) {
+        dy = pieceLocalPos.z - hb.cy3D;
       }
 
-      if (hole.type === 'circle') {
+      if (Array.isArray(hole.points) && hole.points.length >= 3) {
+        const pt2DX = pieceLocalPos.x;
+        const pt2DY = -pieceLocalPos.y;
+        let inside = false;
+        for (let i = 0, j = hole.points.length - 1; i < hole.points.length; j = i++) {
+          const xi = hole.points[i].x, yi = hole.points[i].y;
+          const xj = hole.points[j].x, yj = hole.points[j].y;
+          if (((yi > pt2DY) !== (yj > pt2DY)) && (pt2DX < ((xj - xi) * (pt2DY - yi)) / ((yj - yi) || 1e-9) + xi)) {
+            inside = !inside;
+          }
+        }
+        if (inside && halfPW <= hb.w / 2 + 0.5 && halfPH <= hb.h / 2 + 0.5) return true;
+      } else if (hole.type === 'circle') {
         const holeRadius = hole.size / 2;
         if (pieceObj.userData.shapeType === 'cylinder') {
           if (Math.hypot(dx, dy) + halfPW <= holeRadius + 0.5) return true;
@@ -906,9 +1017,7 @@
     return false;
   }
 
-  // 2D自由変形などの実形状に基づいた重なり判定（外接Box3だけでなく実メッシュの交差を確認）
   function hasActualMeshOverlap(meshA, meshB, intersectionBox) {
-    // どちらかが2D自由変形（free）または面取り・穴ありの場合、実頂点・辺サンプリングで判定
     const isAfree = meshA.userData?.shapeType === 'free';
     const isBfree = meshB.userData?.shapeType === 'free';
     if (!isAfree && !isBfree) return true;
@@ -922,7 +1031,6 @@
       const vWorld = new THREE.Vector3();
       const vTargetLocal = new THREE.Vector3();
 
-      // 頂点および隣接頂点の中点をサンプリング
       const step = Math.max(1, Math.floor(posAttr.count / 120));
       for (let i = 0; i < posAttr.count; i += step) {
         vWorld.fromBufferAttribute(posAttr, i).applyMatrix4(sourceMesh.matrixWorld);
@@ -943,7 +1051,6 @@
         const extrudeDepth = Math.max(0.1, parseFloat(h) || 10);
         if (Math.abs(ptLocal.z) > extrudeDepth / 2 - 0.2) return false;
 
-        // 2D多角形（レイキャスティング法）: updateBoardGeometry では y を反転して shape に渡している
         let inside = false;
         const x = ptLocal.x;
         const y = -ptLocal.y;
@@ -957,7 +1064,6 @@
         return inside;
       }
 
-      // 通常板・角材・丸棒のローカル判定（微小マージン 0.2mm）
       if (shapeType === 'cylinder') {
         const halfLen = (parseFloat(w) || 10) / 2 - 0.2;
         const radius = (parseFloat(h) || 10) / 2 - 0.2;
@@ -970,7 +1076,6 @@
       return Math.abs(ptLocal.x) <= hw && Math.abs(ptLocal.y) <= hd && Math.abs(ptLocal.z) <= hh;
     };
 
-    // 交差領域の中心点も確認（片方の板がもう一方の凹み/枠を跨いでいるケース対策）
     const interCenter = new THREE.Vector3();
     intersectionBox.getCenter(interCenter);
     const centerInA = isPointInsideBoardLocal(interCenter.clone().applyMatrix4(new THREE.Matrix4().copy(meshA.matrixWorld).invert()), meshA);
@@ -996,13 +1101,11 @@
           const size = new THREE.Vector3();
           intersectionBox.getSize(size);
 
-          // 面同士の接触（1.0mm以下）
           if (size.x <= 1.0 || size.y <= 1.0 || size.z <= 1.0) {
             if (status < 2) status = 1;
             continue;
           }
 
-          // 穴貫通の特別チェック（共通関数を利用）
           const holePass =
             isPiecePassingThroughHoles(target, b) ||
             isPiecePassingThroughHoles(b, target);
@@ -1012,13 +1115,12 @@
             continue;
           }
 
-          // 2D自由変形などで外接Box3だけ重なり、実形状は重なっていない場合は接触扱い
           if (!hasActualMeshOverlap(target, b, intersectionBox)) {
             if (status < 2) status = 1;
             continue;
           }
 
-          return 2; // 衝突確定
+          return 2;
         } else if (status < 2) {
           status = 1;
         }
@@ -1167,8 +1269,6 @@
     }
   }
 
-
-  // 材料メッシュの作成とジオメトリ再構築
   function createBoardMesh(w, d, h, color, shapeType = null) {
     if (!shapeType) {
       const shapeRadio = document.querySelector('input[name="material-shape"]:checked');
@@ -1219,7 +1319,6 @@
     const shape = new THREE.Shape();
     let extrudeDepth = Math.max(0.1, parseFloat(h) || 10);
 
-    // A. 外周パス定義
     if (shapeType === 'free' && freePoints?.length > 0) {
       shape.moveTo(freePoints[0].x, -freePoints[0].y);
       for (let i = 1; i <= freePoints.length; i++) {
@@ -1241,7 +1340,6 @@
       }));
 
       shape.moveTo(-hw + c[3].w, -hd);
-      // 右下 c[1]
       shape.lineTo(hw - c[1].w, -hd);
       if (c[1].w > 0 || c[1].d > 0) {
         c[1].mode === 'round'
@@ -1249,7 +1347,6 @@
           : shape.lineTo(hw, -hd + c[1].d);
       } else shape.lineTo(hw, -hd);
 
-      // 右上 c[0]
       shape.lineTo(hw, hd - c[0].d);
       if (c[0].w > 0 || c[0].d > 0) {
         c[0].mode === 'round'
@@ -1257,7 +1354,6 @@
           : shape.lineTo(hw - c[0].w, hd);
       } else shape.lineTo(hw, hd);
 
-      // 左上 c[2]
       shape.lineTo(-hw + c[2].w, hd);
       if (c[2].w > 0 || c[2].d > 0) {
         c[2].mode === 'round'
@@ -1265,7 +1361,6 @@
           : shape.lineTo(-hw, hd - c[2].d);
       } else shape.lineTo(-hw, hd);
 
-      // 左下 c[3]
       shape.lineTo(-hw, -hd + c[3].d);
       if (c[3].w > 0 || c[3].d > 0) {
         c[3].mode === 'round'
@@ -1276,7 +1371,6 @@
       shape.closePath();
     }
 
-    // B. 穴パス定義
     shape.holes = [];
     let bMinX = -w / 2, bMaxX = w / 2, bMinY = -d / 2, bMaxY = d / 2;
     if (shapeType === 'free' && freePoints) {
@@ -1289,6 +1383,26 @@
 
     if (holes?.length > 0) {
       holes.forEach(hole => {
+        if (Array.isArray(hole.points) && hole.points.length >= 3) {
+          const clamped = hole.points.map(p => ({
+            x: Math.max(bMinX + 0.1, Math.min(bMaxX - 0.1, p.x)),
+            y: Math.max(bMinY + 0.1, Math.min(bMaxY - 0.1, -p.y)),
+            isCurve: !!p.isCurve,
+            cx: Math.max(bMinX + 0.1, Math.min(bMaxX - 0.1, p.cx ?? p.x)),
+            cy: Math.max(bMinY + 0.1, Math.min(bMaxY - 0.1, -(p.cy ?? p.y)))
+          }));
+          const holePath = new THREE.Path();
+          holePath.moveTo(clamped[0].x, clamped[0].y);
+          for (let i = 1; i <= clamped.length; i++) {
+            const pt = clamped[i % clamped.length];
+            if (pt.isCurve) holePath.quadraticCurveTo(pt.cx, pt.cy, pt.x, pt.y);
+            else holePath.lineTo(pt.x, pt.y);
+          }
+          holePath.closePath();
+          shape.holes.push(holePath);
+          return;
+        }
+
         const hy = hole.y;
         const hwHole = (hole.type === 'circle' ? hole.size : (hole.holeW ?? hole.size)) / 2;
         const hhHole = (hole.type === 'circle' ? hole.size : (hole.holeH ?? hole.size)) / 2;
@@ -1332,8 +1446,7 @@
       });
     }
 
-    // C. 3D押し出し
-    const newGeo = new THREE.ExtrudeGeometry(shape, { depth: extrudeDepth, bevelEnabled: false });
+    const newGeo = new THREE.ExtrudeGeometry(shape, { depth: extrudeDepth, bevelEnabled: false, curveSegments: 64 });
     newGeo.translate(0, 0, -extrudeDepth / 2);
     if (shapeType === 'cylinder') newGeo.rotateX(Math.PI / 2);
     newGeo.computeVertexNormals();
@@ -1352,7 +1465,6 @@
     }
   }
 
-  // UI入力欄と選択中オブジェクトの同期
   function updateUIFromObj(b) {
     if (!b) {
       updateHoleSelector(null);
@@ -1390,7 +1502,9 @@
   // ==========================================================================
   // 2. ヘッダーメニュー & タブ切り替え
   // ==========================================================================
-  $('menu-toggle-btn').onclick = () => $('ui-panel').classList.toggle('hidden');
+  $('menu-toggle-btn').onclick = () => {
+    $('panel-body')?.classList.toggle('hidden');
+  };
 
   const placeholderTranslations = {
     'pdf-grade': { ja: '学年', en: 'Grade' },
@@ -1417,9 +1531,9 @@
         } else {
           let text = opt.text;
           if (currentLang === 'en') {
-            text = text.replace(/穴/g, 'Hole').replace(/径/g, 'Dia').replace(/幅/g, 'W').replace(/長さ/g, 'L');
+            text = text.replace(/穴/g, 'Hole').replace(/径/g, 'Dia').replace(/幅/g, 'W').replace(/長さ/g, 'L').replace(/自由変形/g, 'Freeform');
           } else {
-            text = text.replace(/Hole/g, '穴').replace(/Dia/g, '径').replace(/W/g, '幅').replace(/L/g, '長さ');
+            text = text.replace(/Hole/g, '穴').replace(/Dia/g, '径').replace(/W/g, '幅').replace(/L/g, '長さ').replace(/Freeform/g, '自由変形');
           }
           opt.text = text;
         }
@@ -1457,6 +1571,7 @@
     translateSelectOptions();
     updateShapeInputUI(false);
     updateTransparentButtonUI();
+    syncZoomHoleUI();
   }
 
   const langToggleBtn = $('lang-toggle-btn');
@@ -1468,7 +1583,6 @@
     });
   }
 
-  // タブ切り替え & Tabキーのループ制限
   const tabButtons = document.querySelectorAll('.tab-btn');
   tabButtons.forEach((button, index) => {
     button.addEventListener('click', () => {
@@ -1497,8 +1611,6 @@
   // ==========================================================================
   // 3. 【タブ1】板の配置・移動・回転・スナップ
   // ==========================================================================
-
-  // 3-1. 形状ラジオボタン切り替え＆サイズ入力バリデーション
   function updateShapeInputUI(changeValues = true) {
     const shapeRadio = document.querySelector('input[name="material-shape"]:checked');
     if (!shapeRadio) return;
@@ -1514,7 +1626,6 @@
       if (lblWidth) lblWidth.textContent = msg('長さ (L)', 'Length (L)');
       if (lblHeight) lblHeight.textContent = msg('直径 (Φ)', 'Diameter (Φ)');
       if (changeValues) {
-          // 【丸棒 (cylinder)】の初期値
         $('width').value = '160';
         $('height').value = '50';
         $('depth').value = '50';
@@ -1526,10 +1637,8 @@
       if (lblHeight) lblHeight.textContent = msg('厚さ (T)', 'Thickness (T)');
       if (changeValues) {
         if (selectedShape === 'board') {
-           // 【板材 (board)】の初期値２
           $('width').value = '300'; $('depth').value = '160'; $('height').value = '15';
         } else if (selectedShape === 'square') {
-            // 【角材 (square)】の初期値
           $('width').value = '330'; $('depth').value = '40'; $('height').value = '15';
         }
       }
@@ -1570,7 +1679,6 @@
     return { w, d, h };
   }
 
-  // 3-2. 追加・変更・コピー・削除・全削除ボタン
   $('add-btn').onclick = () => {
     const { w, d, h } = validateInputs();
     const shapeRadio = document.querySelector('input[name="material-shape"]:checked');
@@ -1594,6 +1702,7 @@
     b.position.set(0, 0, topZ + size.z / 2);
 
     boards.push(b);
+    clearHoleSelectionState();
     control.attach(b);
     saveHistory();
     updateAllVisuals();
@@ -1620,9 +1729,10 @@
       return;
     }
 
+    const scaleX = newW / (target.userData.w || newW);
+    const scaleY = newD / (target.userData.d || newD);
+
     if (shapeType === 'free' && target.userData.freePoints?.length > 0) {
-      const scaleX = newW / (target.userData.w || newW);
-      const scaleY = newD / (target.userData.d || newD);
       target.userData.freePoints.forEach(pt => {
         pt.x *= scaleX;
         pt.y *= scaleY;
@@ -1636,13 +1746,22 @@
 
     if (target.userData.holes?.length > 0) {
       target.userData.holes.forEach(hole => {
-        const holeSize = parseFloat(hole.size) || 0;
-        const hw = (hole.type === 'circle' ? holeSize : (hole.holeW || holeSize)) / 2;
-        const hh = (hole.type === 'circle' ? holeSize : (hole.holeH || holeSize)) / 2;
-        const limitX = newW / 2 - hw;
-        const limitY = newD / 2 - hh;
-        hole.x = Math.max(-limitX, Math.min(limitX, hole.x));
-        hole.y = Math.max(-limitY, Math.min(limitY, hole.y));
+        if (Array.isArray(hole.points)) {
+          hole.points.forEach(pt => {
+            pt.x *= scaleX;
+            pt.y *= scaleY;
+            if (pt.isCurve) { pt.cx *= scaleX; pt.cy *= scaleY; }
+          });
+          syncHoleBoundsFromPoints(hole);
+        } else {
+          const holeSize = parseFloat(hole.size) || 0;
+          const hw = (hole.type === 'circle' ? holeSize : (hole.holeW || holeSize)) / 2;
+          const hh = (hole.type === 'circle' ? holeSize : (hole.holeH || holeSize)) / 2;
+          const limitX = newW / 2 - hw;
+          const limitY = newD / 2 - hh;
+          hole.x = Math.max(-limitX, Math.min(limitX, hole.x));
+          hole.y = Math.max(-limitY, Math.min(limitY, hole.y));
+        }
       });
     }
 
@@ -1750,6 +1869,7 @@
     updateBoardGeometry(b);
     scene.add(b);
     boards.push(b);
+    clearHoleSelectionState();
     control.attach(b);
     saveHistory();
     updateAllVisuals();
@@ -1765,6 +1885,7 @@
     }
 
     control.detach();
+    clearHoleSelectionState();
     if (b.geometry) b.geometry.dispose();
     if (b.material) b.material.dispose();
     b.children.forEach(c => { if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
@@ -1784,13 +1905,13 @@
       scene.remove(b);
     });
     boards = [];
+    clearHoleSelectionState();
     control.detach();
     updateAllVisuals();
     saveHistory();
     location.reload();
   };
 
-  // 3-3. 位置・回転調整（ジャンプ・接着・接地・スピン・90度回転）
   function finalizeObjectUpdate(target, axis) {
     target.updateMatrix();
     target.updateMatrixWorld(true);
@@ -1810,7 +1931,6 @@
     }
   }
 
-  // 共通化：X / Y 軸方向への接着（reset-x-btn, reset-y-btn）
   function snapAxisToObstacle(axis) {
     const target = control.object;
     if (!target) return;
@@ -1889,7 +2009,6 @@
     finalizeObjectUpdate(target, 'z');
   };
 
-  // 共通化：X / Y 軸ジャンプ (500 ↔ 0 ↔ -500)
   function jumpAlongAxis(axis) {
     const b = control.object;
     if (!b) return;
@@ -1929,7 +2048,6 @@
     saveHistory();
   };
 
-  // 位置・回転数値入力
   document.querySelectorAll('.board-transform-input').forEach(input => {
     input.addEventListener('input', (e) => {
       if (!control.object) return;
@@ -1959,7 +2077,6 @@
     input.addEventListener('change', saveHistory);
   });
 
-  // 汎用スピンボタン（穴調整用 .hole-spin-btn を除く）
   document.querySelectorAll('.spin-btn:not(.hole-spin-btn)').forEach(btn => {
     btn.onclick = (e) => {
       const targetId = e.currentTarget.getAttribute('data-target');
@@ -1977,7 +2094,6 @@
     };
   });
 
-  // 90度回転ボタン
   document.querySelectorAll('.rot-90-btn').forEach(btn => {
     btn.onclick = (e) => {
       if (!control.object) return;
@@ -1994,7 +2110,6 @@
     };
   });
 
-  // 3-4. カド吸着（スナップ）モード＆3D空間ポインター操作
   function createMarkers(obj, color) {
     const pos = obj.geometry.attributes.position;
     const seen = [];
@@ -2084,7 +2199,8 @@
   }
 
   window.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('#ui-panel, #menu-toggle-btn, .help-btn, .spin-btn')) return;
+    if (is2DZoomed) return;
+    if (e.target.closest('#ui-panel, #menu-toggle-btn, .help-btn, .spin-btn, #canvas-overlay, #cad-preview-modal')) return;
     const ray = getMouseRay(e);
 
     if (isSnapMode) {
@@ -2119,11 +2235,16 @@
 
     const hits = ray.intersectObjects(boards);
     if (hits.length > 0) {
-      control.attach(hits[0].object);
-      updateUIFromObj(hits[0].object);
+      const selectedBoard = hits[0].object;
+      clearHoleSelectionState();
+      control.attach(selectedBoard);
+      updateUIFromObj(selectedBoard);
+      draw2DEditor();
     } else {
+      clearHoleSelectionState();
       control.detach();
       updateAllVisuals();
+      draw2DEditor();
     }
   });
 
@@ -2166,10 +2287,9 @@
   });
 
   // ==========================================================================
-  // 4. 【タブ2】形状加工・穴あけ・2D自由設計
+  // 4. 【タブ2】形状加工・穴あけ・2D自由設計（円穴・角穴の自由変形含む）
   // ==========================================================================
 
-  // 4-1. 面取り加工
   function chamferBoard(mesh, cornerIndex, sizeW, sizeD) {
     if (mesh.userData.shapeType === 'cylinder') return;
     if (!Array.isArray(mesh.userData.chamfers)) {
@@ -2230,8 +2350,60 @@
     updateAllVisuals();
   };
 
-  // 4-2. 穴あけ加工・穴の位置サイズ調整・削除
-  function addHole(type) {
+  function isFreeformHole(hole) {
+    return Array.isArray(hole.points) && hole.points.length >= 3 && !!hole._isFreeformed;
+  }
+
+  function isSimpleCircleHole(hole) {
+    return !isFreeformHole(hole) && (hole.type === 'circle' || hole.shape === 'circle');
+  }
+
+  function buildHolePointsSnapshot(hole) {
+    if (Array.isArray(hole.points) && hole.points.length >= 3) {
+      return hole.points;
+    }
+    const hx = hole.x || 0;
+    const hy2D = -(hole.y || 0);
+    if (hole.type === 'circle' || hole.shape === 'circle') {
+      const r = (hole.size || hole.dia || 40) / 2;
+      const segs = 36;
+      return Array.from({ length: segs }, (_, i) => {
+        const ang = (i / segs) * Math.PI * 2;
+        return { x: hx + Math.cos(ang) * r, y: hy2D + Math.sin(ang) * r, isCurve: false };
+      });
+    }
+    const hw = (hole.holeW ?? hole.w ?? hole.size ?? 40) / 2;
+    const hh = (hole.holeH ?? hole.h ?? hole.d ?? hole.size ?? 40) / 2;
+    return [
+      { x: hx - hw, y: hy2D - hh, isCurve: false },
+      { x: hx + hw, y: hy2D - hh, isCurve: false },
+      { x: hx + hw, y: hy2D + hh, isCurve: false },
+      { x: hx - hw, y: hy2D + hh, isCurve: false }
+    ];
+  }
+
+  function commitHoleFreeform(hole) {
+    if (!Array.isArray(hole.points) || hole.points.length < 3) {
+      hole.points = buildHolePointsSnapshot(hole);
+    }
+    hole._isFreeformed = true;
+    return hole.points;
+  }
+
+  function syncHoleBoundsFromPoints(hole) {
+    if (!Array.isArray(hole.points) || !hole.points.length) return;
+    const xs = hole.points.map(p => p.x);
+    const ys = hole.points.map(p => p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    hole.x = Math.round(((minX + maxX) / 2) * 10) / 10;
+    hole.y = Math.round((-(minY + maxY) / 2) * 10) / 10;
+    hole.holeW = Math.max(1, Math.round(maxX - minX));
+    hole.holeH = Math.max(1, Math.round(maxY - minY));
+    hole.size = hole.holeW;
+  }
+
+  function addHole(type, customParams = null) {
     if (isSaving) return;
     const mesh = control.object;
     if (!mesh) {
@@ -2241,13 +2413,15 @@
 
     const newHole = { type, x: 0, y: 0 };
     if (type === 'circle') {
-      let size = parseFloat($('hole-size').value) || 30;
+      let size = customParams?.size ?? (parseFloat($('hole-size').value) || 30);
       const maxSize = Math.min(mesh.userData.w, mesh.userData.d) - 2;
       if (size > maxSize) size = Math.max(2, maxSize);
       newHole.size = size;
+      newHole.holeW = size;
+      newHole.holeH = size;
     } else {
-      let holeW = parseFloat($('hole-w')?.value) || 40;
-      let holeH = parseFloat($('hole-h')?.value) || 20;
+      let holeW = customParams?.holeW ?? (parseFloat($('hole-w')?.value) || 40);
+      let holeH = customParams?.holeH ?? (parseFloat($('hole-h')?.value) || 20);
       holeW = Math.min(holeW, Math.max(2, mesh.userData.w - 2));
       holeH = Math.min(holeH, Math.max(2, mesh.userData.d - 2));
       newHole.holeW = holeW;
@@ -2257,42 +2431,122 @@
 
     if (!mesh.userData.holes) mesh.userData.holes = [];
     mesh.userData.holes.push(newHole);
+    selected2DHoleIndex = mesh.userData.holes.length - 1;
 
     updateHoleSelector(mesh);
     const selector = $('hole-selector');
     if (selector) {
-      selector.value = mesh.userData.holes.length - 1;
+      selector.value = selected2DHoleIndex;
       selector.dispatchEvent(new Event('change'));
     }
 
     updateBoardGeometry(mesh);
     saveHistory();
     updateAllVisuals();
+    draw2DEditor();
   }
 
   $('add-hole-circle-btn').onclick = () => addHole('circle');
   $('add-hole-rect-btn').onclick = () => addHole('rect');
 
+  function formatHoleLabel(h, i) {
+    if (isFreeformHole(h)) {
+      return msg(`穴 ${i + 1}: ★ 自由変形 (${h.holeW ?? h.size}×${h.holeH ?? h.size})`, `Hole ${i + 1}: ★ Freeform (${h.holeW ?? h.size}×${h.holeH ?? h.size})`);
+    }
+    return isSimpleCircleHole(h)
+      ? msg(`穴 ${i + 1}: ○ (径:${h.size})`, `Hole ${i + 1}: ○ (Dia:${h.size})`)
+      : msg(`穴 ${i + 1}: □ (${h.holeW ?? h.size}x${h.holeH ?? h.size})`, `Hole ${i + 1}: □ (${h.holeW ?? h.size}x${h.holeH ?? h.size})`);
+  }
+
   function updateHoleSelector(mesh) {
     const selector = $('hole-selector');
     if (!selector) return;
+    const prevVal = parseInt(selector.value, 10);
     selector.innerHTML = '';
 
     if (!mesh || !mesh.userData.holes?.length) {
+      selected2DHoleIndex = -1;
       selector.innerHTML = `<option value="-1" data-ja="穴がありません" data-en="No holes available">${msg('穴がありません', 'No holes available')}</option>`;
       selector.dispatchEvent(new Event('change'));
+      syncZoomHoleUI();
       return;
     }
 
     mesh.userData.holes.forEach((h, i) => {
       const opt = document.createElement('option');
       opt.value = i;
-      opt.textContent = h.type === 'circle'
-        ? `穴 ${i + 1}: ○ (径:${h.size})`
-        : `穴 ${i + 1}: □ (${h.holeW ?? h.size}x${h.holeH ?? h.size})`;
+      opt.textContent = formatHoleLabel(h, i);
       selector.appendChild(opt);
     });
+
+    if (selected2DHoleIndex >= 0 && selected2DHoleIndex < mesh.userData.holes.length) {
+      selector.value = selected2DHoleIndex;
+    } else if (!is2DZoomed && !isNaN(prevVal) && prevVal >= 0 && prevVal < mesh.userData.holes.length) {
+      selector.value = prevVal;
+      selected2DHoleIndex = prevVal;
+    } else if (!is2DZoomed) {
+      selector.value = 0;
+      selected2DHoleIndex = 0;
+    } else {
+      selector.value = -1;
+    }
     selector.dispatchEvent(new Event('change'));
+    syncZoomHoleUI();
+  }
+
+  function applyHolePositionAndSize(hole, mesh, newX, newY, newW, newH) {
+    const oldX = hole.x || 0;
+    const oldY = hole.y || 0;
+    const freeform = isFreeformHole(hole);
+    const isCircle = !freeform && (hole.type === 'circle' || hole.shape === 'circle');
+
+    const oldW = isCircle ? (hole.size || 40) : (hole.holeW ?? hole.size ?? 40);
+    const oldH = isCircle ? (hole.size || 40) : (hole.holeH ?? hole.size ?? 40);
+
+    const targetW = Math.max(1, newW);
+    const targetH = isCircle ? targetW : Math.max(1, newH);
+
+    const hw = targetW / 2;
+    const hh = targetH / 2;
+    const limitX = (mesh.userData.w || 100) / 2 + hw;
+    const limitY = (mesh.userData.d || 100) / 2 + hh;
+
+    const clampedX = Math.max(-limitX, Math.min(limitX, newX));
+    const clampedY = Math.max(-limitY, Math.min(limitY, newY));
+
+    if (freeform) {
+      const scaleX = oldW > 0.1 ? targetW / oldW : 1;
+      const scaleY = oldH > 0.1 ? targetH / oldH : 1;
+      const oldY2D = -oldY;
+      const newY2D = -clampedY;
+      hole.points.forEach(pt => {
+        pt.x = clampedX + (pt.x - oldX) * scaleX;
+        pt.y = newY2D + (pt.y - oldY2D) * scaleY;
+        if (pt.isCurve) {
+          pt.cx = clampedX + (pt.cx - oldX) * scaleX;
+          pt.cy = newY2D + (pt.cy - oldY2D) * scaleY;
+        }
+      });
+      hole.x = clampedX;
+      hole.y = clampedY;
+      hole.holeW = targetW;
+      hole.holeH = targetH;
+      hole.size = targetW;
+    } else {
+      delete hole.points;
+      delete hole._isFreeformed;
+      hole.x = clampedX;
+      hole.y = clampedY;
+      if (isCircle) {
+        hole.size = targetW;
+        hole.holeW = targetW;
+        hole.holeH = targetW;
+      } else {
+        hole.holeW = targetW;
+        hole.holeH = targetH;
+        hole.size = targetW;
+      }
+    }
   }
 
   const handleHoleInput = () => {
@@ -2311,35 +2565,38 @@
       return;
     }
 
+    selected2DHoleIndex = idx;
     const hole = mesh.userData.holes[idx];
-    if (hole.type === 'circle') {
-      hole.size = Math.max(1, parseFloat($('hole-dia')?.value) || 10);
+    const isCircleSimple = isSimpleCircleHole(hole);
+
+    let newW = hole.holeW ?? hole.size ?? 10;
+    let newH = hole.holeH ?? hole.size ?? 10;
+    if (isCircleSimple) {
+      newW = newH = Math.max(1, parseFloat($('hole-dia')?.value) || 10);
     } else {
-      hole.holeW = Math.max(1, parseFloat($('hole-kw')?.value) || 10);
-      hole.holeH = Math.max(1, parseFloat($('hole-l')?.value) || 10);
-      hole.size = hole.holeW;
+      newW = Math.max(1, parseFloat($('hole-kw')?.value) || 10);
+      newH = Math.max(1, parseFloat($('hole-l')?.value) || 10);
     }
 
-    const hw = ((hole.type === 'circle' ? hole.size : (hole.holeW ?? hole.size)) || 0) / 2;
-    const hh = ((hole.type === 'circle' ? hole.size : (hole.holeH ?? hole.size)) || 0) / 2;
-    const limitX = (mesh.userData.w || 100) / 2 + hw;
-    const limitY = (mesh.userData.d || 100) / 2 + hh;
-
-    hole.x = Math.max(-limitX, Math.min(limitX, parseFloat($('hole-pos-x').value) || 0));
-    hole.y = Math.max(-limitY, Math.min(limitY, parseFloat($('hole-pos-y').value) || 0));
+    const rawX = parseFloat($('hole-pos-x').value) || 0;
+    const rawY = parseFloat($('hole-pos-y').value) || 0;
+    applyHolePositionAndSize(hole, mesh, rawX, rawY, newW, newH);
 
     $('hole-pos-x').value = hole.x;
     $('hole-pos-y').value = hole.y;
-    if (hole.type === 'circle') {
+    if (isCircleSimple) {
       if ($('hole-dia')) $('hole-dia').value = hole.size;
     } else {
       if ($('hole-kw')) $('hole-kw').value = hole.holeW;
       if ($('hole-l')) $('hole-l').value = hole.holeH;
     }
 
+    if (selector.options[idx]) selector.options[idx].textContent = formatHoleLabel(hole, idx);
+
     updateBoardGeometry(mesh);
     updateAllVisuals();
-    translateSelectOptions();
+    syncZoomHoleUI();
+    draw2DEditor();
   };
 
   ['hole-pos-x', 'hole-pos-y', 'hole-dia', 'hole-kw', 'hole-l'].forEach(id => {
@@ -2356,26 +2613,32 @@
     const controlGroup = document.querySelector('.control-group');
 
     if (!mesh?.userData?.isBoard || idx === -1 || isNaN(idx) || !mesh.userData.holes?.[idx]) {
+      selected2DHoleIndex = -1;
       document.querySelector('.style-circle-only').style.display = 'none';
       document.querySelector('.style-rect-only').style.display = 'none';
       if (controlGroup) controlGroup.style.display = 'none';
+      syncZoomHoleUI();
+      draw2DEditor();
       return;
     }
 
+    selected2DHoleIndex = idx;
     const hole = mesh.userData.holes[idx];
     if (controlGroup) controlGroup.style.display = 'block';
     $('hole-pos-x').value = hole.x ?? 0;
     $('hole-pos-y').value = hole.y ?? 0;
 
-    const isCircle = hole.type === 'circle';
-    if (isCircle) {
+    const isCircleSimple = isSimpleCircleHole(hole);
+    if (isCircleSimple) {
       if ($('hole-dia')) $('hole-dia').value = hole.size ?? 10;
     } else {
       if ($('hole-kw')) $('hole-kw').value = hole.holeW ?? hole.size ?? 10;
       if ($('hole-l')) $('hole-l').value = hole.holeH ?? hole.size ?? 10;
     }
-    document.querySelector('.style-circle-only').style.display = isCircle ? 'block' : 'none';
-    document.querySelector('.style-rect-only').style.display = isCircle ? 'none' : 'block';
+    document.querySelector('.style-circle-only').style.display = isCircleSimple ? 'block' : 'none';
+    document.querySelector('.style-rect-only').style.display = isCircleSimple ? 'none' : 'block';
+    syncZoomHoleUI();
+    draw2DEditor();
   };
 
   document.querySelectorAll('.hole-spin-btn').forEach(btn => {
@@ -2396,21 +2659,33 @@
     };
   });
 
-  $('delete-selected-hole-btn').onclick = () => {
+  function deleteHoleByIndex(idx) {
     if (isSaving) return;
+    const mesh = control.object;
+    if (!mesh || !Array.isArray(mesh.userData.holes) || idx < 0 || idx >= mesh.userData.holes.length) return;
+
+    mesh.userData.holes.splice(idx, 1);
+    selected2DHoleIndex = -1;
+    active2DHolePointIndex = -1;
+    active2DHoleEdgeIndex = -1;
+    isDragging2DHole = false;
+    updateHoleSelector(mesh);
+    updateBoardGeometry(mesh);
+    saveHistory();
+    updateAllVisuals();
+    draw2DEditor();
+  }
+
+  $('delete-selected-hole-btn').onclick = () => {
     const mesh = control.object;
     const selector = $('hole-selector');
     if (!mesh) {
       showToast(msg('⚠️ 穴を削除する板を選択してください。', '⚠️ Please select a board.'));
       return;
     }
-    if (!selector || selector.value === '-1') return;
-
-    mesh.userData.holes.splice(parseInt(selector.value, 10), 1);
-    updateHoleSelector(mesh);
-    updateBoardGeometry(mesh);
-    saveHistory();
-    updateAllVisuals();
+    const targetIdx = selected2DHoleIndex >= 0 ? selected2DHoleIndex : (selector ? parseInt(selector.value, 10) : -1);
+    if (targetIdx < 0 || isNaN(targetIdx)) return;
+    deleteHoleByIndex(targetIdx);
   };
 
   $('clear-holes-btn').onclick = () => {
@@ -2423,16 +2698,158 @@
     if (!confirm(msg('すべての穴を削除しますか？', 'Delete all holes?'))) return;
 
     mesh.userData.holes = [];
+    clearHoleSelectionState();
     updateHoleSelector(mesh);
     updateBoardGeometry(mesh);
     saveHistory();
     updateAllVisuals();
+    draw2DEditor();
   };
 
-  // 4-3. 2D自由編集 ＆ 拡大編集モーダル ＆ 特別な作業場
+    function syncZoomHoleUI() {
+    const mesh = control?.object;
+    const zControls = $('zoom-hole-controls');
+    if (!zControls) return;
+
+    if (
+      !mesh ||
+      !Array.isArray(mesh.userData.holes) ||
+      selected2DHoleIndex < 0 ||
+      selected2DHoleIndex >= mesh.userData.holes.length
+    ) {
+      zControls.style.display = 'none';
+      return;
+    }
+
+    const hole = mesh.userData.holes[selected2DHoleIndex];
+    if (!hole) {
+      zControls.style.display = 'none';
+      return;
+    }
+
+    zControls.style.display = 'block';
+    const titleEl = $('zoom-selected-hole-title');
+    if (titleEl) {
+      titleEl.textContent = msg(
+        `選択中の穴 (${selected2DHoleIndex + 1}) の位置・サイズ調整`,
+        `Edit Hole (${selected2DHoleIndex + 1}) Pos & Size`
+      );
+    }
+
+    if ($('zoom-hole-pos-x')) $('zoom-hole-pos-x').value = Math.round((hole.x ?? 0) * 10) / 10;
+    if ($('zoom-hole-pos-y')) $('zoom-hole-pos-y').value = Math.round((hole.y ?? 0) * 10) / 10;
+
+    const isCircleSimple = isSimpleCircleHole(hole);
+    const sizeGrid = $('zoom-hole-size-grid');
+    const lbl1 = $('zoom-hole-size-lbl1')?.querySelector('span');
+    const lbl2Wrap = $('zoom-hole-size-lbl2');
+
+    if (isCircleSimple) {
+      if (sizeGrid) sizeGrid.classList.add('single-col');
+      if (lbl1) lbl1.textContent = msg('径Φ:', 'Dia:');
+      if ($('zoom-hole-s1')) $('zoom-hole-s1').value = Math.round(hole.size ?? 40);
+      if (lbl2Wrap) lbl2Wrap.style.display = 'none';
+    } else {
+      if (sizeGrid) sizeGrid.classList.remove('single-col');
+      if (lbl1) lbl1.textContent = msg('幅W:', 'W:');
+      if ($('zoom-hole-s1')) $('zoom-hole-s1').value = Math.round(hole.holeW ?? hole.size ?? 40);
+      if (lbl2Wrap) {
+        lbl2Wrap.style.display = 'flex';
+        const s2Span = lbl2Wrap.querySelector('span');
+        if (s2Span) s2Span.textContent = msg('奥D:', 'D:');
+      }
+      if ($('zoom-hole-s2')) $('zoom-hole-s2').value = Math.round(hole.holeH ?? hole.size ?? 40);
+    }
+  }
+
+
+  function applyZoomHoleSizeChange(save = false) {
+    const mesh = control?.object;
+    if (!mesh || selected2DHoleIndex < 0 || !mesh.userData.holes?.[selected2DHoleIndex]) return;
+    const hole = mesh.userData.holes[selected2DHoleIndex];
+    const isCircleSimple = isSimpleCircleHole(hole);
+
+    const nx = $('zoom-hole-pos-x') ? (parseFloat($('zoom-hole-pos-x').value) || 0) : (hole.x ?? 0);
+    const ny = $('zoom-hole-pos-y') ? (parseFloat($('zoom-hole-pos-y').value) || 0) : (hole.y ?? 0);
+    const ns1 = Math.max(1, parseFloat($('zoom-hole-s1')?.value) || 10);
+    const ns2 = isCircleSimple ? ns1 : Math.max(1, parseFloat($('zoom-hole-s2')?.value) || 10);
+
+    applyHolePositionAndSize(hole, mesh, nx, ny, ns1, ns2);
+
+    if ($('hole-pos-x')) $('hole-pos-x').value = hole.x;
+    if ($('hole-pos-y')) $('hole-pos-y').value = hole.y;
+    if (isCircleSimple) {
+      if ($('hole-dia')) $('hole-dia').value = hole.size;
+    } else {
+      if ($('hole-kw')) $('hole-kw').value = hole.holeW;
+      if ($('hole-l')) $('hole-l').value = hole.holeH;
+    }
+
+    const mainSel = $('hole-selector');
+    if (mainSel?.options[selected2DHoleIndex]) {
+      mainSel.options[selected2DHoleIndex].textContent = formatHoleLabel(hole, selected2DHoleIndex);
+    }
+
+    updateBoardGeometry(mesh);
+    updateAllVisuals();
+    draw2DEditor();
+    if (save) saveHistory();
+  }
+
+  function initZoomHolePanelEvents() {
+    document.querySelectorAll('#zoom-hole-panel .zoom-spin-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetId = btn.getAttribute('data-target');
+        const input = $(targetId);
+        if (!input) return;
+
+        const step = parseFloat(btn.getAttribute('data-step')) || 5;
+        let val = (parseFloat(input.value) || 0) + (btn.classList.contains('inc') ? step : -step);
+        if (['zoom-hole-dia-in', 'zoom-hole-w-in', 'zoom-hole-h-in', 'zoom-hole-s1', 'zoom-hole-s2'].includes(targetId) && val < 1) {
+          val = 1;
+        }
+        input.value = Math.round(val * 10) / 10;
+
+        if (['zoom-hole-pos-x', 'zoom-hole-pos-y', 'zoom-hole-s1', 'zoom-hole-s2'].includes(targetId)) {
+          applyZoomHoleSizeChange(true);
+        }
+      });
+    });
+
+    $('zoom-add-circle-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dia = Math.max(1, parseFloat($('zoom-hole-dia-in')?.value) || 40);
+      addHole('circle', { size: dia });
+    });
+
+    $('zoom-add-rect-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const w = Math.max(1, parseFloat($('zoom-hole-w-in')?.value) || 40);
+      const h = Math.max(1, parseFloat($('zoom-hole-h-in')?.value) || 40);
+      addHole('rect', { holeW: w, holeH: h });
+    });
+
+    ['zoom-hole-pos-x', 'zoom-hole-pos-y', 'zoom-hole-s1', 'zoom-hole-s2'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('input', () => applyZoomHoleSizeChange(false));
+        el.addEventListener('change', () => applyZoomHoleSizeChange(true));
+      }
+    });
+
+    $('zoom-del-hole-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (selected2DHoleIndex < 0) return;
+      deleteHoleByIndex(selected2DHoleIndex);
+    });
+  }
+
+
   function rebuildFreePoints(target) {
     if (target.userData.shapeType === 'cylinder') {
-      const segments = 32;
+      const segments = 64;
       const radiusW = (target.userData.w || 100) / 2;
       const radiusD = (target.userData.d || 100) / 2;
       target.userData.freePoints = Array.from({ length: segments }, (_, i) => {
@@ -2519,6 +2936,52 @@
     return { x: localX, y: localY };
   }
 
+  function traceHole2DPath(ctx, hole) {
+    ctx.beginPath();
+    if (Array.isArray(hole.points) && hole.points.length >= 3) {
+      const hPts = hole.points;
+      ctx.moveTo(hPts[0].x, hPts[0].y);
+      for (let i = 0; i < hPts.length; i++) {
+        const nextPt = hPts[(i + 1) % hPts.length];
+        if (nextPt.isCurve) ctx.quadraticCurveTo(nextPt.cx, nextPt.cy, nextPt.x, nextPt.y);
+        else ctx.lineTo(nextPt.x, nextPt.y);
+      }
+      ctx.closePath();
+    } else {
+      const hx = hole.x || 0, hy = -(hole.y || 0);
+      if (hole.type === 'circle' || hole.shape === 'circle') {
+        ctx.arc(hx, hy, (hole.size || hole.dia || 40) / 2, 0, Math.PI * 2);
+      } else {
+        const cw = hole.holeW ?? hole.w ?? hole.size ?? 40;
+        const ch = hole.holeH ?? hole.h ?? hole.d ?? hole.size ?? 40;
+        ctx.rect(hx - cw / 2, hy - ch / 2, cw, ch);
+      }
+    }
+  }
+
+  function isPointInHole2D(hole, pt) {
+    if (Array.isArray(hole.points) && hole.points.length >= 3) {
+      const hPts = hole.points;
+      let inside = false;
+      for (let i = 0, j = hPts.length - 1; i < hPts.length; j = i++) {
+        const xi = hPts[i].x, yi = hPts[i].y;
+        const xj = hPts[j].x, yj = hPts[j].y;
+        if (((yi > pt.y) !== (yj > pt.y)) && (pt.x < ((xj - xi) * (pt.y - yi)) / ((yj - yi) || 1e-9) + xi)) {
+          inside = !inside;
+        }
+      }
+      if (inside) return true;
+    }
+    const hx = hole.x || 0, hy = -(hole.y || 0);
+    if (hole.type === 'circle' || hole.shape === 'circle') {
+      const r = (hole.size || hole.dia || 40) / 2;
+      return Math.hypot(pt.x - hx, pt.y - hy) <= r;
+    }
+    const cw = hole.holeW ?? hole.w ?? hole.size ?? 40;
+    const ch = hole.holeH ?? hole.h ?? hole.d ?? hole.size ?? 40;
+    return Math.abs(pt.x - hx) <= cw / 2 && Math.abs(pt.y - hy) <= ch / 2;
+  }
+
   function draw2DEditor() {
     if (!cv2D) return;
     const ctx = cv2D.getContext('2d');
@@ -2601,7 +3064,6 @@
       ctx.translate(-boardCenterX, -boardCenterY);
     }
 
-    // 板輪郭
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 0; i < pts.length; i++) {
@@ -2616,27 +3078,47 @@
     ctx.fill();
     ctx.stroke();
 
-    // 穴描画
     if (Array.isArray(target.userData.holes)) {
-      target.userData.holes.forEach(hole => {
-        ctx.beginPath();
-        const hx = hole.x || 0, hy = -(hole.y || 0);
-        if (hole.type === 'circle' || hole.shape === 'circle') {
-          ctx.arc(hx, hy, (hole.size || hole.dia || 40) / 2, 0, Math.PI * 2);
-        } else {
-          const cw = hole.holeW ?? hole.w ?? hole.size ?? 40;
-          const ch = hole.holeH ?? hole.h ?? hole.d ?? hole.size ?? 40;
-          ctx.rect(hx - cw / 2, hy - ch / 2, cw, ch);
-        }
-        ctx.fillStyle = '#2a2a2a';
+      target.userData.holes.forEach((hole, hIdx) => {
+        const isSelectedHole = is2DZoomed && hIdx === selected2DHoleIndex;
+        traceHole2DPath(ctx, hole);
+        ctx.fillStyle = isSelectedHole ? '#1f2937' : '#2a2a2a';
         ctx.fill();
-        ctx.strokeStyle = '#555';
-        ctx.lineWidth = 1.5 / scale2D;
+        ctx.strokeStyle = isSelectedHole ? '#00e5ff' : '#555';
+        ctx.lineWidth = (isSelectedHole ? 2.5 : 1.5) / scale2D;
         ctx.stroke();
+
+        if (isSelectedHole) {
+          const hPts = buildHolePointsSnapshot(hole);
+          const step = hPts.length > 24 ? Math.ceil(hPts.length / 12) : 1;
+          const hPointRadius = Math.max(6, Math.min(11, 13 / (scale2D * 0.4))) / scale2D;
+          const hEdgeRadius = Math.max(5, Math.min(8, 10 / (scale2D * 0.4))) / scale2D;
+
+          for (let idx = 0; idx < hPts.length; idx += step) {
+            const pt = hPts[idx];
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, hPointRadius, 0, Math.PI * 2);
+            ctx.fillStyle = idx === active2DHolePointIndex ? '#ff9500' : (idx === hoveredHolePointIndex ? '#ffff00' : '#10b981');
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1.8 / scale2D;
+            ctx.stroke();
+
+            const nextIdx = (idx + step) % hPts.length;
+            const nextPt = hPts[nextIdx];
+            const edgeId = nextIdx === 0 ? hPts.length - 1 : nextIdx;
+            ctx.beginPath();
+            ctx.arc((pt.x + nextPt.x) / 2, (pt.y + nextPt.y) / 2, hEdgeRadius, 0, Math.PI * 2);
+            ctx.fillStyle = edgeId === active2DHoleEdgeIndex ? '#00ffff' : (edgeId === hoveredHoleEdgeIndex ? '#7dd3fc' : (nextPt.isCurve ? '#3b82f6' : 'rgba(56, 189, 248, 0.8)'));
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1.5 / scale2D;
+            ctx.stroke();
+          }
+        }
       });
     }
 
-    // 拡大時ハンドル描画
     if (is2DZoomed) {
       const pointRadius = Math.max(8, Math.min(14, 16 / (scale2D * 0.4))) / scale2D;
       const edgeRadius = Math.max(6, Math.min(10, 12 / (scale2D * 0.4))) / scale2D;
@@ -2662,7 +3144,6 @@
       });
     }
 
-    // 寸法・角度描画
     const isDragging = active2DPointIndex !== null && active2DPointIndex !== -1;
     let centerX = 0, centerY = 0;
     pts.forEach(p => { centerX += p.x; centerY += p.y; });
@@ -2674,7 +3155,6 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // 共通ヘルパー：2点間の辺の長さラベルを描画（背景四角形なし・暗背景でも見やすい青）
     const drawEdgeLengthLabel = (pA, pB, highlight = false) => {
       const dist = Math.hypot(pB.x - pA.x, pB.y - pA.y);
       if (dist < 0.5) return;
@@ -2706,7 +3186,6 @@
       ctx.fillText(labelText, 0, 0);
       ctx.restore();
     };
-
 
     if (scale2D > 1.5) {
       const outerOffset = 100 / scale2D;
@@ -2740,7 +3219,6 @@
       const idx = active2DPointIndex;
       const pCurr = pts[idx];
 
-      // ゼロ長頂点を飛ばして有効な前後頂点を取得
       const getNeighborPoint = (step) => {
         for (let offset = 1; offset < pts.length; offset++) {
           const candidate = pts[(idx + step * offset + pts.length * 4) % pts.length];
@@ -2754,7 +3232,6 @@
       const pPrev = getNeighborPoint(-1);
       const pNext = getNeighborPoint(1);
 
-      // ドラッグ中の点に接する2辺の補助線
       ctx.save();
       ctx.beginPath();
       ctx.strokeStyle = 'rgba(255, 69, 0, 0.75)';
@@ -2766,7 +3243,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 接する2辺の長さを両方表示
       ctx.font = `bold ${Math.max(15, fontSize)}px sans-serif`;
       drawEdgeLengthLabel(pPrev, pCurr, true);
       drawEdgeLengthLabel(pCurr, pNext, true);
@@ -2801,7 +3277,6 @@
       }
       ctx.stroke();
 
-      // 角度ラベルを二等分線方向（または重心方向）に配置
       ctx.save();
       let bisX = v1x + v2x;
       let bisY = v1y + v2y;
@@ -2829,7 +3304,6 @@
     ctx.restore();
   }
 
-
   function resetAccordionState() {
     const panel = document.querySelector('.accordion-panel');
     const menuGuide = $('menu-guide');
@@ -2852,7 +3326,9 @@
   }
 
   function handleOverlayClick(e) {
-    if (e.target === $('canvas-overlay')) {
+    if (!is2DZoomed) return;
+    if (e.target.closest('.zoom-side-column, .zoom-mode1, .btn-close-2d')) return;
+    if (e.target === $('canvas-overlay') || e.target.classList.contains('zoom-main-content') || e.target.classList.contains('zoom-title-area')) {
       resetAccordionState();
       toggle2DZoom();
     }
@@ -2879,7 +3355,13 @@
     is2DZoomed = !is2DZoomed;
 
     if (is2DZoomed) {
-      if (overlay) overlay.style.display = 'flex';
+      selected2DHoleIndex = -1;
+
+      if (overlay) {
+        overlay.style.display = 'flex';
+        overlay.removeEventListener('click', handleOverlayClick);
+        overlay.addEventListener('click', handleOverlayClick);
+      }
       if (overlayContainer && cv2D) overlayContainer.appendChild(cv2D);
 
       cv2D.width = 1200;
@@ -2902,8 +3384,8 @@
         boardCenterX = 0; boardCenterY = 0; scale2D = 1.0;
       }
 
+      syncZoomHoleUI();
       if (zoomBtn) zoomBtn.style.display = 'none';
-      setTimeout(() => overlay?.addEventListener('click', handleOverlayClick), 100);
     } else {
       if (overlay && container && cv2D) {
         overlay.style.display = 'none';
@@ -2923,6 +3405,9 @@
 
     active2DPointIndex = null;
     active2DEdgeIndex = null;
+    active2DHolePointIndex = -1;
+    active2DHoleEdgeIndex = -1;
+    isDragging2DHole = false;
     draw2DEditor();
   }
 
@@ -2943,6 +3428,29 @@
     return idx;
   }
 
+  function selectHoleIn2D(target, idx) {
+    selected2DHoleIndex = idx;
+    const mainSel = $('hole-selector');
+    if (mainSel) {
+      mainSel.value = idx;
+      mainSel.dispatchEvent(new Event('change'));
+    }
+    syncZoomHoleUI();
+  }
+
+  function deselectHoleIn2D() {
+    if (selected2DHoleIndex === -1 && active2DHolePointIndex === -1 && active2DHoleEdgeIndex === -1 && !isDragging2DHole) return;
+    selected2DHoleIndex = -1;
+    active2DHolePointIndex = -1;
+    active2DHoleEdgeIndex = -1;
+    isDragging2DHole = false;
+    syncZoomHoleUI();
+  }
+
+  function getHoleHandleStep(hPts) {
+    return hPts.length > 24 ? Math.ceil(hPts.length / 12) : 1;
+  }
+
   function init2DEditorEvents() {
     cv2D = $('free-2d-canvas');
     if (!cv2D) return;
@@ -2951,14 +3459,60 @@
     cv2D.addEventListener('mousedown', (e) => {
       if (!is2DZoomed) return;
       const target = control?.object;
-      if (!target?.userData.freePoints) return;
+      if (!target) return;
+      if (!Array.isArray(target.userData.freePoints) || target.userData.freePoints.length === 0) {
+        rebuildFreePoints(target);
+        target.userData.shapeType = 'free';
+      }
       if (control) control.enabled = false;
 
       const mousePos = getCanvasMousePos(e);
+      const holes = target.userData.holes || [];
       const points = target.userData.freePoints;
-      active2DPointIndex = points.findIndex(pt => Math.hypot(pt.x - mousePos.x, pt.y - mousePos.y) < 24 / scale2D);
-      if (active2DPointIndex !== -1) {
+
+      if (selected2DHoleIndex >= 0 && holes[selected2DHoleIndex]) {
+        const hole = holes[selected2DHoleIndex];
+        const hPts = buildHolePointsSnapshot(hole);
+        const step = getHoleHandleStep(hPts);
+
+        for (let idx = 0; idx < hPts.length; idx += step) {
+          const pt = hPts[idx];
+          if (Math.hypot(pt.x - mousePos.x, pt.y - mousePos.y) < 18 / scale2D) {
+            const committedPts = commitHoleFreeform(hole);
+            active2DHolePointIndex = idx;
+            active2DHoleEdgeIndex = -1;
+            active2DPointIndex = -1;
+            active2DEdgeIndex = -1;
+            syncHoleBoundsFromPoints({ ...hole, points: committedPts });
+            draw2DEditor();
+            return;
+          }
+          const nextIdx = (idx + step) % hPts.length;
+          const nextPt = hPts[nextIdx];
+          const midX = (pt.x + nextPt.x) / 2, midY = (pt.y + nextPt.y) / 2;
+          if (Math.hypot(midX - mousePos.x, midY - mousePos.y) < 16 / scale2D) {
+            const committedPts = commitHoleFreeform(hole);
+            const targetEdgeIdx = nextIdx === 0 ? committedPts.length - 1 : nextIdx;
+            active2DHoleEdgeIndex = targetEdgeIdx;
+            active2DHolePointIndex = -1;
+            active2DPointIndex = -1;
+            active2DEdgeIndex = -1;
+            if (!committedPts[targetEdgeIdx].isCurve) {
+              committedPts[targetEdgeIdx].isCurve = true;
+              committedPts[targetEdgeIdx].cx = midX;
+              committedPts[targetEdgeIdx].cy = midY;
+            }
+            draw2DEditor();
+            return;
+          }
+        }
+      }
+
+      const bPtIdx = points.findIndex(pt => Math.hypot(pt.x - mousePos.x, pt.y - mousePos.y) < 24 / scale2D);
+      if (bPtIdx !== -1) {
+        active2DPointIndex = bPtIdx;
         active2DEdgeIndex = -1;
+        deselectHoleIn2D();
         draw2DEditor();
         return;
       }
@@ -2969,6 +3523,7 @@
         if (Math.hypot(midX - mousePos.x, midY - mousePos.y) < 20 / scale2D) {
           active2DEdgeIndex = (i + 1) % points.length;
           active2DPointIndex = -1;
+          deselectHoleIn2D();
           if (!points[active2DEdgeIndex].isCurve) {
             points[active2DEdgeIndex].isCurve = true;
             points[active2DEdgeIndex].cx = midX;
@@ -2978,6 +3533,20 @@
           return;
         }
       }
+
+      for (let i = holes.length - 1; i >= 0; i--) {
+        if (isPointInHole2D(holes[i], mousePos)) {
+          selectHoleIn2D(target, i);
+          isDragging2DHole = true;
+          holeDragStartPos = { x: mousePos.x, y: mousePos.y };
+          holeDragOrigState = JSON.parse(JSON.stringify(holes[i]));
+          draw2DEditor();
+          return;
+        }
+      }
+
+      deselectHoleIn2D();
+      draw2DEditor();
     });
 
     cv2D.addEventListener('mousemove', (e) => {
@@ -2985,9 +3554,40 @@
       if (!target?.userData?.freePoints) return;
       const mousePos = getCanvasMousePos(e);
       const points = target.userData.freePoints;
+      const holes = target.userData.holes || [];
 
-      if (active2DPointIndex === -1 && active2DEdgeIndex === -1) {
+      const isAnyDragging =
+        (active2DPointIndex !== null && active2DPointIndex !== -1) ||
+        (active2DEdgeIndex !== null && active2DEdgeIndex !== -1) ||
+        active2DHolePointIndex !== -1 ||
+        active2DHoleEdgeIndex !== -1 ||
+        isDragging2DHole;
+
+      if (!isAnyDragging && is2DZoomed) {
         const prevPt = hoveredPointIndex, prevEdge = hoveredEdgeIndex;
+        const prevHPt = hoveredHolePointIndex, prevHEdge = hoveredHoleEdgeIndex;
+
+        hoveredHolePointIndex = -1;
+        hoveredHoleEdgeIndex = -1;
+        if (selected2DHoleIndex >= 0 && holes[selected2DHoleIndex]) {
+          const hole = holes[selected2DHoleIndex];
+          const hPts = buildHolePointsSnapshot(hole);
+          const step = getHoleHandleStep(hPts);
+          for (let idx = 0; idx < hPts.length; idx += step) {
+            const pt = hPts[idx];
+            if (Math.hypot(pt.x - mousePos.x, pt.y - mousePos.y) < 18 / scale2D) {
+              hoveredHolePointIndex = idx;
+              break;
+            }
+            const nextIdx = (idx + step) % hPts.length;
+            const nextPt = hPts[nextIdx];
+            if (Math.hypot((pt.x + nextPt.x) / 2 - mousePos.x, (pt.y + nextPt.y) / 2 - mousePos.y) < 16 / scale2D) {
+              hoveredHoleEdgeIndex = nextIdx === 0 ? hPts.length - 1 : nextIdx;
+              break;
+            }
+          }
+        }
+
         hoveredPointIndex = points.findIndex(pt => Math.hypot(pt.x - mousePos.x, pt.y - mousePos.y) < 24 / scale2D);
         hoveredEdgeIndex = -1;
         if (hoveredPointIndex === -1) {
@@ -2999,7 +3599,70 @@
             }
           }
         }
-        if (hoveredPointIndex !== prevPt || hoveredEdgeIndex !== prevEdge) draw2DEditor();
+        if (hoveredPointIndex !== prevPt || hoveredEdgeIndex !== prevEdge || hoveredHolePointIndex !== prevHPt || hoveredHoleEdgeIndex !== prevHEdge) {
+          draw2DEditor();
+        }
+      }
+
+      if (active2DHolePointIndex !== -1 && selected2DHoleIndex >= 0 && holes[selected2DHoleIndex]) {
+        const hole = holes[selected2DHoleIndex];
+        const hPts = commitHoleFreeform(hole);
+        const movedPt = hPts[active2DHolePointIndex];
+        const oldX = movedPt.x, oldY = movedPt.y;
+        movedPt.x = mousePos.x;
+        movedPt.y = mousePos.y;
+        hPts.forEach((pt, i) => {
+          if (i !== active2DHolePointIndex && Math.abs(pt.x - oldX) < 1.0 && Math.abs(pt.y - oldY) < 1.0) {
+            pt.x = mousePos.x;
+            pt.y = mousePos.y;
+          }
+        });
+        syncHoleBoundsFromPoints(hole);
+        syncZoomHoleUI();
+        updateBoardGeometry(target);
+        updateAllVisuals();
+        draw2DEditor();
+        return;
+      }
+
+      if (active2DHoleEdgeIndex !== -1 && selected2DHoleIndex >= 0 && holes[selected2DHoleIndex]) {
+        const hole = holes[selected2DHoleIndex];
+        const hPts = commitHoleFreeform(hole);
+        if (hPts[active2DHoleEdgeIndex]) {
+          hPts[active2DHoleEdgeIndex].cx = mousePos.x;
+          hPts[active2DHoleEdgeIndex].cy = mousePos.y;
+          hPts[active2DHoleEdgeIndex].isCurve = true;
+          syncHoleBoundsFromPoints(hole);
+          syncZoomHoleUI();
+          updateBoardGeometry(target);
+          updateAllVisuals();
+          draw2DEditor();
+        }
+        return;
+      }
+
+      if (isDragging2DHole && selected2DHoleIndex >= 0 && holes[selected2DHoleIndex] && holeDragOrigState) {
+        const hole = holes[selected2DHoleIndex];
+        const dx = mousePos.x - holeDragStartPos.x;
+        const dy = mousePos.y - holeDragStartPos.y;
+        hole.x = Math.round(((holeDragOrigState.x || 0) + dx) * 10) / 10;
+        hole.y = Math.round(((holeDragOrigState.y || 0) - dy) * 10) / 10;
+        if (Array.isArray(holeDragOrigState.points)) {
+          hole.points = holeDragOrigState.points.map(p => ({
+            ...p,
+            x: p.x + dx,
+            y: p.y + dy,
+            cx: p.isCurve ? p.cx + dx : p.cx,
+            cy: p.isCurve ? p.cy + dy : p.cy
+          }));
+        }
+        if ($('hole-pos-x')) $('hole-pos-x').value = hole.x;
+        if ($('hole-pos-y')) $('hole-pos-y').value = hole.y;
+        syncZoomHoleUI();
+        updateBoardGeometry(target);
+        updateAllVisuals();
+        draw2DEditor();
+        return;
       }
 
       if (active2DPointIndex !== null && active2DPointIndex !== -1) {
@@ -3023,13 +3686,34 @@
     });
 
     cv2D.addEventListener('dblclick', (e) => {
+      if (!is2DZoomed) return;
       const target = control?.object;
       if (!target?.userData.freePoints) return;
       const mousePos = getCanvasMousePos(e);
+      const holes = target.userData.holes || [];
+
+      if (selected2DHoleIndex >= 0 && holes[selected2DHoleIndex]) {
+        const hole = holes[selected2DHoleIndex];
+        const snapPts = buildHolePointsSnapshot(hole);
+        const hEdgeIdx = findNearestEdgeIndex(snapPts, mousePos);
+        if (hEdgeIdx !== -1) {
+          const hPts = commitHoleFreeform(hole);
+          hPts.splice(hEdgeIdx, 0, { x: mousePos.x, y: mousePos.y, isCurve: false, isAdded: true });
+          syncHoleBoundsFromPoints(hole);
+          syncZoomHoleUI();
+          updateBoardGeometry(target);
+          updateAllVisuals();
+          saveHistory();
+          draw2DEditor();
+          return;
+        }
+      }
+
       const edgeIdx = findNearestEdgeIndex(target.userData.freePoints, mousePos);
       if (edgeIdx !== -1) {
         target.userData.freePoints.splice(edgeIdx, 0, { x: mousePos.x, y: mousePos.y, isCurve: false, isAdded: true });
         sync2DTo3D(target);
+        saveHistory();
         draw2DEditor();
       }
     });
@@ -3038,6 +3722,9 @@
       if (is2DZoomed && e.touches.length === 2) {
         active2DPointIndex = -1;
         active2DEdgeIndex = -1;
+        active2DHolePointIndex = -1;
+        active2DHoleEdgeIndex = -1;
+        isDragging2DHole = false;
         isPinching2D = true;
         startTouchX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
         startTouchY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
@@ -3087,7 +3774,7 @@
         return;
       }
 
-      if (is2DZoomed && e.touches.length === 1 && !isPinching2D && (active2DPointIndex !== -1 || active2DEdgeIndex !== -1)) {
+      if (is2DZoomed && e.touches.length === 1 && !isPinching2D && (active2DPointIndex !== -1 || active2DEdgeIndex !== -1 || active2DHolePointIndex !== -1 || active2DHoleEdgeIndex !== -1 || isDragging2DHole)) {
         cv2D.dispatchEvent(new MouseEvent('mousemove', { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }));
         e.preventDefault();
       }
@@ -3095,11 +3782,25 @@
 
     const end2DDrag = () => {
       if (isPinching2D) { isPinching2D = false; return; }
-      if (active2DPointIndex !== null && active2DPointIndex !== -1) saveHistory();
+      const hadChange =
+        (active2DPointIndex !== null && active2DPointIndex !== -1) ||
+        (active2DEdgeIndex !== null && active2DEdgeIndex !== -1) ||
+        active2DHolePointIndex !== -1 ||
+        active2DHoleEdgeIndex !== -1 ||
+        isDragging2DHole;
+
+      if (hadChange) saveHistory();
+
       active2DPointIndex = -1;
       active2DEdgeIndex = -1;
+      active2DHolePointIndex = -1;
+      active2DHoleEdgeIndex = -1;
+      isDragging2DHole = false;
+      holeDragOrigState = null;
       hoveredPointIndex = -1;
       hoveredEdgeIndex = -1;
+      hoveredHolePointIndex = -1;
+      hoveredHoleEdgeIndex = -1;
       if (control) control.enabled = true;
       draw2DEditor();
     };
@@ -3112,6 +3813,8 @@
     $('btn-close-2d')?.addEventListener('click', toggle2DZoom);
     $('title-guide')?.addEventListener('click', handleTitleGuideClick);
     $('open-workspace-btn')?.addEventListener('click', () => window.open('work.html', '_blank', 'noopener,noreferrer'));
+
+    initZoomHolePanelEvents();
 
     window.addEventListener('click', (e) => {
       if (!is2DZoomed) return;
@@ -3127,8 +3830,6 @@
   // ==========================================================================
   // 5. 【タブ3】表示形式・データ保存・木取り図・PDFレポート
   // ==========================================================================
-
-  // 5-1. 表示形式ボタン
   $('toggle-dim-btn').onclick = () => { showDimensions = !showDimensions; updateAllVisuals(); };
   $('reset-view-btn').onclick = setView;
   $('toggle-transparent-btn').onclick = () => {
@@ -3137,7 +3838,7 @@
     updateAllVisuals();
   };
 
-        $('gather-boards-btn').onclick = () => {
+  $('gather-boards-btn').onclick = () => {
     if (isSaving) return;
     let movedCount = 0;
 
@@ -3185,9 +3886,6 @@
     }
   };
 
-
-
-  // 5-2. JSON保存・読込
   $('save-file-btn').onclick = () => {
     try {
       const blob = new Blob([getState()], { type: 'application/json' });
@@ -3215,7 +3913,6 @@
     e.target.value = '';
   };
 
-  // 5-3. 共通プレビューモーダル（PNG保存・木取り図出力で共用）
   function showPreviewModal({ titleText, pages, infoBannerText = '', downloadLabel, onDownload }) {
     const existingModal = $('cad-preview-modal');
     if (existingModal) existingModal.remove();
@@ -3323,7 +4020,6 @@
     document.body.appendChild(modal);
   }
 
-  // 5-4. 3Dモデルスナップショット撮影（PNG保存 & PDF1ページ目で共用）
   function captureModelSnapshot(captureW, captureH, { shiftTarget = false } = {}) {
     const oldCamPos = camera.position.clone();
     const oldTarget = orbit.target.clone();
@@ -3411,7 +4107,6 @@
     }
   };
 
-  // 5-5. 木取り図ページ生成（単体出力 & PDF2ページ目以降で共用）
   function generateKidoriPageDataUrls({ grade = '', name = '', formattedDate = '' } = {}) {
     const parts = scene.children.filter(child => child.isMesh && child.userData?.shapeType);
     if (!parts.length) return [];
@@ -3476,7 +4171,7 @@
 
         let hasFreePoints = Array.isArray(uData.freePoints) && uData.freePoints.length > 0;
         let isActuallyModified = false;
-        let pts = [], minX = 0, maxX = 0, minY = 0, maxY = 0;
+        let pts = [], minX = -origW / 2, maxX = origW / 2, minY = -origD / 2, maxY = origD / 2;
 
         if (hasFreePoints) {
           pts = uData.freePoints.map(p => ({ x: p.x, y: p.y, isCurve: !!p.isCurve, cx: p.cx, cy: p.cy }));
@@ -3506,19 +4201,20 @@
 
         if (uData.holes?.length) {
           uData.holes.forEach((h, hIdx) => {
-            const isCircle = h.type === 'circle' || h.shape === 'circle';
+            const isFreeHole = isFreeformHole(h);
+            const isCircle = isSimpleCircleHole(h);
             const hW = h.holeW ?? h.w ?? h.size ?? 40;
             const hH = h.holeH ?? h.h ?? h.d ?? h.size ?? 40;
-            const sizeInfo = (h.points?.length) ? 'Custom Shape' : (isCircle ? `ø${h.size || 40}mm` : `${hW}×${hH}mm`);
+            const sizeInfo = isFreeHole ? msg(`自由変形 (${hW}×${hH}mm)`, `Custom (${hW}×${hH}mm)`) : (isCircle ? `ø${h.size || 40}mm` : `${hW}×${hH}mm`);
 
             if (isCylinder) {
               infoLines.push({
                 text: msg(`・${isCircle ? '丸穴' : '角穴'}(${hIdx + 1}): ${sizeInfo}`, `• ${isCircle ? 'Round' : 'Square'} Hole(${hIdx + 1}): ${sizeInfo}`),
                 color: '#0056b3'
               });
-            } else if (hasFreePoints) {
-              const rawX = h.points?.length ? h.points.reduce((s, p) => s + p.x, 0) / h.points.length : (h.x || 0);
-              const rawY = h.points?.length ? h.points.reduce((s, p) => s + p.y, 0) / h.points.length : -(h.y || 0);
+            } else if (hasFreePoints || isFreeHole) {
+              const rawX = isFreeHole ? h.points.reduce((s, p) => s + p.x, 0) / h.points.length : (h.x || 0);
+              const rawY = isFreeHole ? h.points.reduce((s, p) => s + p.y, 0) / h.points.length : -(h.y || 0);
               let posX = Math.round(rawX - minX), posY = Math.round(rawY - minY);
               if (isRotated) [posX, posY] = [Math.round((maxX - minX) - posY), Math.round(posX)];
               infoLines.push({
@@ -3638,10 +4334,28 @@
           kCtx.stroke();
         }
 
-        // 穴描画
         uData.holes?.forEach((hole, hIdx) => {
           kCtx.strokeStyle = '#007aff';
           kCtx.lineWidth = 1.5;
+
+          if (Array.isArray(hole.points) && hole.points.length >= 3) {
+            const hPts = hole.points;
+            const mapHX = (x) => hasFreePoints ? calcX(x) : (pX + (origW / 2 + x) * scale);
+            const mapHY = (y) => hasFreePoints ? calcY(y) : (pY + (origD / 2 + y) * scale);
+            kCtx.beginPath();
+            kCtx.moveTo(mapHX(hPts[0].x), mapHY(hPts[0].y));
+            for (let i = 0; i < hPts.length; i++) {
+              const nextPt = hPts[(i + 1) % hPts.length];
+              if (nextPt.isCurve) kCtx.quadraticCurveTo(mapHX(nextPt.cx), mapHY(nextPt.cy), mapHX(nextPt.x), mapHY(nextPt.y));
+              else kCtx.lineTo(mapHX(nextPt.x), mapHY(nextPt.y));
+            }
+            kCtx.closePath();
+            kCtx.stroke();
+            const cx = mapHX(hole.x || 0), cy = mapHY(-(hole.y || 0));
+            kCtx.fillStyle = '#007aff'; kCtx.font = 'bold 11px sans-serif'; kCtx.fillText(`(${hIdx + 1})`, cx, cy);
+            return;
+          }
+
           let rotHoleW = hole.holeW ?? hole.w ?? hole.size ?? 40;
           let rotHoleH = hole.holeH ?? hole.h ?? hole.d ?? hole.size ?? 40;
           let hX = 0, hY = 0;
@@ -3657,7 +4371,7 @@
             hY = pY + (curDVal / 2 - rotY) * scale;
           }
 
-          const isCircle = hole.type === 'circle' || hole.shape === 'circle';
+          const isCircle = isSimpleCircleHole(hole);
           if (isCircle) {
             const r = ((hole.size || 40) / 2) * scale;
             kCtx.beginPath(); kCtx.arc(hX, hY, r, 0, Math.PI * 2); kCtx.stroke();
@@ -3675,7 +4389,6 @@
         });
         kCtx.restore();
 
-        // 寸法線
         kCtx.strokeStyle = '#000'; kCtx.fillStyle = '#000'; kCtx.lineWidth = 1.2; kCtx.font = 'bold 12px sans-serif';
         kCtx.beginPath(); kCtx.moveTo(pX, pY + pH + 8); kCtx.lineTo(pX + pW, pY + pH + 8); kCtx.stroke();
         kCtx.fillText(isCylinder ? `${txtW} mm (L)` : `${txtW} mm`, pX + pW / 2 - 15, pY + pH + 22);
@@ -3737,7 +4450,6 @@
     });
   };
 
-  // 5-6. レポート作成（PDF出力 & 入力欄のEnter/Tab移動）
   $('save-pdf-btn').onclick = async () => {
     const selectedMode = document.querySelector('input[name="report-mode"]:checked')?.value;
     const grade = $('pdf-grade').value.trim();
@@ -3770,7 +4482,6 @@
 
       const modelImgData = captureModelSnapshot(1200, 1200 * (maxHeight / maxWidth), { shiftTarget: true });
 
-      // 氏名・所属ヘッダー画像
       const textCanvas = document.createElement('canvas');
       textCanvas.width = 2000; textCanvas.height = 150;
       const ctx = textCanvas.getContext('2d');
@@ -3791,7 +4502,6 @@
       const rightX = leftX + maxWidth + 10;
       const rightWidth = pw - rightX - 10;
 
-      // 日付ボックス
       const now = new Date();
       const formattedDate = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
       const dateBoxW = currentLang === 'en' ? 45 : 48, dateBoxH = 6;
@@ -3804,253 +4514,380 @@
       dCtx.fillText(`${msg('作成日', 'Date')} : ${formattedDate}`, dateCanvas.width / 2, dateCanvas.height / 2 + 2);
       pdf.addImage(dateCanvas.toDataURL('image/png'), 'PNG', rightX + rightWidth - dateBoxW, leftTop, dateBoxW, dateBoxH);
 
-      // 材料リスト表
+            // 木取り図と完全に一致する寸法（No, 幅(W), 奥(D), 厚(T)）を取得
       const tableData = boards.map((b, i) => {
         const uData = b.userData;
-        const processLines = [];
-        uData.chamfers?.forEach(c => {
-          const cw = c.w ?? c.size ?? 0, cd = c.d ?? c.size ?? 0;
-          if (cw > 0 || cd > 0) processLines.push(`${c.mode === 'round' ? 'R' : 'C'}:${cw}x${cd}`);
-        });
-        uData.holes?.forEach(hole => {
-          processLines.push(hole.type === 'circle' ? `DIA:ø${hole.size || 0}` : `SQ:${hole.holeW || 0}x${hole.holeH || 0}`);
-        });
+        const sTypeLower = (uData.shapeType || '').toLowerCase();
+        const isCylinder = sTypeLower.includes('cylinder');
+        const t = Math.round(uData.h || 15);
+        let isSquareBar = sTypeLower.includes('square') || sTypeLower.includes('bar') || sTypeLower.includes('cube') || (uData.isBoard === false && !isCylinder);
 
-        const currentShape = uData.shapeType || 'board';
-        let widthVal = Math.round(uData.w || 0);
-        let depthVal = currentShape === 'cylinder' ? '-' : Math.round(uData.d || 0);
-        if (currentShape !== 'cylinder' && currentShape !== 'board') [widthVal, depthVal] = [depthVal, widthVal];
+        let origW = Number(uData.w) || 300;
+        let origD = Number(uData.d) || 160;
+        if (isSquareBar && origD > origW) [origW, origD] = [origD, origW];
 
-        return [i + 1, widthVal, depthVal, Math.round(uData.h || 0), processLines.length ? processLines.join('\n.....................\n') : '-'];
+        if (Array.isArray(uData.freePoints) && uData.freePoints.length > 0) {
+          const xs = uData.freePoints.map(p => p.x);
+          const ys = uData.freePoints.map(p => p.y);
+          const calcW = Math.round(Math.max(...xs) - Math.min(...xs));
+          const calcD = Math.round(Math.max(...ys) - Math.min(...ys));
+          if (uData.freePoints.length > 4 || uData.isModified || Math.abs(calcW - origW) > 2 || Math.abs(calcD - origD) > 2) {
+            origW = calcW || 1;
+            origD = calcD || 1;
+          }
+        }
+
+        const isRotated = origD > origW;
+        const txtW = Math.round(isRotated ? origD : origW);
+        const txtD = Math.round(isRotated ? origW : origD);
+
+        if (isCylinder) {
+          return [`${i + 1}`, `${txtW}`, `ø${txtD}`, `-`];
+        }
+        return [`${i + 1}`, `${txtW}`, `${txtD}`, `${t}`];
       });
 
-      const hCanvas = document.createElement('canvas');
-      hCanvas.width = rightWidth * 10; hCanvas.height = 80;
-      const hCtx = hCanvas.getContext('2d');
-      hCtx.fillStyle = 'rgb(88, 86, 214)'; hCtx.fillRect(0, 0, hCanvas.width, 80);
-      hCtx.fillStyle = '#fff'; hCtx.font = 'bold 32px sans-serif'; hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle';
-      const colWidths = [8, 17, 17, 17, 20];
+      // 日本語モードでも文字化けせず各行が1行で収まるよう高解像度Canvasでパーツリストを描画
+      const tableStartY = leftTop + dateBoxH + 2;
+      const headers = [
+        'No',
+        msg('幅(W)', 'Width(W)'),
+        msg('奥(D)', 'Depth(D)'),
+        msg('厚(T)', 'Thick(T)')
+      ];
+
+      const colRatios = [0.16, 0.28, 0.28, 0.28]; // 合計 1.00
+      const rowHeightMm = 6.2; // 1行がすっきり収まる高さ
+      const headerHeightMm = 7.0;
+      const totalTableHeightMm = headerHeightMm + tableData.length * rowHeightMm;
+
+      const scaleFactor = 12; // 高解像度化係数
+      const tCanvas = document.createElement('canvas');
+      tCanvas.width = Math.round(rightWidth * scaleFactor);
+      tCanvas.height = Math.round(totalTableHeightMm * scaleFactor);
+      const tCtx = tCanvas.getContext('2d');
+
+      // 背景塗りつぶし
+      tCtx.fillStyle = '#ffffff';
+      tCtx.fillRect(0, 0, tCanvas.width, tCanvas.height);
+
+      // ヘッダー背景
+      const headerPxH = headerHeightMm * scaleFactor;
+      tCtx.fillStyle = '#f0f0f0';
+      tCtx.fillRect(0, 0, tCanvas.width, headerPxH);
+
+      tCtx.strokeStyle = '#969696';
+      tCtx.lineWidth = 1.5;
+      tCtx.textAlign = 'center';
+      tCtx.textBaseline = 'middle';
+
+      // ヘッダー文字＆枠線描画
+      tCtx.fillStyle = '#000000';
+      tCtx.font = `bold ${Math.round(3.1 * scaleFactor)}px sans-serif`;
       let curX = 0;
-      msg(['No', '幅(W)', '奥(D)', '厚(T)', '加工'], ['No', 'W (mm)', 'D (mm)', 'T (mm)', 'Process']).forEach((text, idx) => {
-        hCtx.fillText(text, (curX + colWidths[idx] / 2) * 10, 40);
-        curX += colWidths[idx];
-      });
-      const headerImgData = hCanvas.toDataURL('image/png');
-
-      pdf.autoTable({
-        startY: leftTop + dateBoxH + 4,
-        margin: { left: rightX, right: 10, top: leftTop + 10, bottom: 15 },
-        head: [[' ', ' ', ' ', ' ', ' ']],
-        body: tableData,
-        theme: 'grid',
-        headStyles: { fillColor: [88, 86, 214], minCellHeight: 8 },
-        styles: { fontSize: 8, halign: 'center', valign: 'middle', cellPadding: 1.5, overflow: 'linebreak' },
-        tableWidth: rightWidth,
-        columnStyles: Object.fromEntries(colWidths.map((w, i) => [i, { cellWidth: w }])),
-        didDrawPage: (data) => pdf.addImage(headerImgData, 'PNG', rightX, data.settings.startY, rightWidth, 8)
+      headers.forEach((hText, cIdx) => {
+        const colPxW = tCanvas.width * colRatios[cIdx];
+        tCtx.strokeRect(curX, 0, colPxW, headerPxH);
+        tCtx.fillText(hText, curX + colPxW / 2, headerPxH / 2 + 1, colPxW - 6);
+        curX += colPxW;
       });
 
-      // 2ページ目以降：木取り図
-      generateKidoriPageDataUrls({ grade, name, formattedDate }).forEach(imgDataUrl => {
+      // データ行描画（各セル必ず1行）
+      const rowPxH = rowHeightMm * scaleFactor;
+      tCtx.font = `normal ${Math.round(2.9 * scaleFactor)}px sans-serif`;
+      tableData.forEach((row, rIdx) => {
+        const yTop = headerPxH + rIdx * rowPxH;
+        if (rIdx % 2 === 1) {
+          tCtx.fillStyle = '#fafafa';
+          tCtx.fillRect(0, yTop, tCanvas.width, rowPxH);
+        }
+        let cellX = 0;
+        row.forEach((cellVal, cIdx) => {
+          const colPxW = tCanvas.width * colRatios[cIdx];
+          tCtx.strokeRect(cellX, yTop, colPxW, rowPxH);
+          tCtx.fillStyle = '#000000';
+          tCtx.fillText(cellVal, cellX + colPxW / 2, yTop + rowPxH / 2 + 1, colPxW - 6);
+          cellX += colPxW;
+        });
+      });
+
+      pdf.addImage(tCanvas.toDataURL('image/png'), 'PNG', rightX, tableStartY, rightWidth, totalTableHeightMm);
+
+      const kidoriUrls = generateKidoriPageDataUrls({ grade, name, formattedDate });
+      kidoriUrls.forEach(url => {
         pdf.addPage('l', 'mm', 'a4');
-        pdf.addImage(imgDataUrl, 'PNG', 0, 0, 297, 210);
+        pdf.addImage(url, 'PNG', 0, 0, pw, ph);
       });
 
-      const modePrefix = selectedMode === 'final' ? 'cad-final-' : 'cad-practice-';
-      triggerDownload(URL.createObjectURL(pdf.output('blob')), `${modePrefix}${grade}${cl}${String(no).padStart(2, '0')}.pdf`, true);
+      const pdfDataUri = pdf.output('datauristring');
+      const totalPdfPages = pdf.internal.getNumberOfPages();
+      const previewPages = [];
+      for (let p = 1; p <= totalPdfPages; p++) {
+        if (p === 1) {
+          const p1Canvas = document.createElement('canvas');
+          p1Canvas.width = 1414; p1Canvas.height = 1000;
+          const c = p1Canvas.getContext('2d');
+          c.fillStyle = '#ffffff'; c.fillRect(0, 0, 1414, 1000);
+          c.strokeStyle = '#1d1d1f'; c.lineWidth = 3; c.strokeRect(30, 30, 1354, 940);
+          c.fillStyle = '#1d1d1f'; c.font = 'bold 28px sans-serif';
+          c.fillText(msg(`制作物レポート (${grade}年${cl}組${no}番 ${name})`, `Production Report (${grade}-${cl}-${no} ${name})`), 50, 75);
+          c.font = '14px sans-serif'; c.fillText(`${msg('作成日', 'Date')}: ${formattedDate}`, 1214, 75);
+          c.beginPath(); c.moveTo(30, 95); c.lineTo(1384, 95); c.stroke();
+          const mImg = new Image();
+          mImg.src = modelImgData;
+          await new Promise(res => { mImg.onload = res; });
+          c.drawImage(mImg, 50, 115, 780, 820);
+          c.fillStyle = '#f8f9fa'; c.fillRect(850, 115, 510, 820);
+          c.strokeStyle = '#d1d5db'; c.lineWidth = 1.5; c.strokeRect(850, 115, 510, 820);
+          c.fillStyle = '#111827'; c.font = 'bold 18px sans-serif';
+          c.fillText(msg('パーツリスト (No / 幅W / 奥D / 厚T)', 'Parts List (No / W / D / T)'), 870, 145);
+          c.font = '15px sans-serif';
+          let ty = 180;
+          tableData.forEach(row => {
+            if (ty > 910) return;
+            c.fillStyle = '#1f2937';
+            c.fillText(
+              `No.${row[0]}   ${msg('幅(W)', 'W')}: ${row[1]}   ${msg('奥(D)', 'D')}: ${row[2]}   ${msg('厚(T)', 'T')}: ${row[3]}`,
+              870,
+              ty
+            );
+            ty += 24;
+          });
+          previewPages.push(p1Canvas.toDataURL('image/png'));
+        } else {
+          previewPages.push(kidoriUrls[p - 2]);
+        }
+      }
+
+      const modeText = selectedMode === 'practice' ? 'practice' : 'final';
+      const paddedNo = no.padStart(2, '0'); // 出席番号を2桁（例: 5 → 05）に整形
+      const fileName = `cad-${modeText}-${grade}${cl}${paddedNo}.pdf`;
+
+      showPreviewModal({
+        titleText: msg('レポートPDF 出力プレビュー', 'Report PDF Preview'),
+        pages: previewPages,
+        infoBannerText: msg(
+          `📢 全 ${totalPdfPages} ページのレポートPDFが作成されます（保存名: ${fileName}）`,
+          `📢 Total ${totalPdfPages} page(s) will be saved as: ${fileName}`
+        ),
+        downloadLabel: msg('このままPDFを保存する', 'Download PDF'),
+        onDownload: () => triggerDownload(pdfDataUri, fileName)
+      });
     } catch (error) {
-      console.error('PDF保存エラー:', error);
-      showToast(msg('PDFの生成に失敗しました。', 'Failed to generate PDF.'));
+      console.error('PDF出力エラー:', error);
     }
   };
 
   // ==========================================================================
-  // 6. 【共通フッター】戻る・進む（履歴管理）＆ キーボードショートカット
+  // 6. 状態保存・復元 (Undo / Redo / LocalStorage) & キーボードショートカット
   // ==========================================================================
   function getState() {
+    const activeObj = control.object;
     return JSON.stringify(boards.map(b => ({
-      w: b.userData.w,
-      d: b.userData.d,
-      h: b.userData.h,
+      w: b.userData.w, d: b.userData.d, h: b.userData.h,
       shapeType: b.userData.shapeType || 'board',
-      freePoints: b.userData.freePoints || null,
+      freePoints: b.userData.freePoints ? JSON.parse(JSON.stringify(b.userData.freePoints)) : null,
+      pos: b.position.toArray(),
+      rot: b.rotation.toArray(),
+      color: b.material.userData.originalColor,
       chamfers: b.userData.chamfers || Array.from({ length: 4 }, () => ({ w: 0, d: 0, mode: 'line' })),
       holes: b.userData.holes || [],
-      px: b.position.x, py: b.position.y, pz: b.position.z,
-      rx: b.rotation.x, ry: b.rotation.y, rz: b.rotation.z,
-      color: b.material.userData.originalColor
+      isSelected: b === activeObj
     })));
   }
 
-  function loadState(stateStr) {
-    if (!stateStr) return;
-    const data = JSON.parse(stateStr);
+  function loadState(json) {
+    if (!json || typeof json !== 'string' || !json.trim()) return;
+    let data;
+    try { data = JSON.parse(json); } catch { return; }
+    if (!Array.isArray(data)) return;
+
+    isSaving = true;
+    control.detach();
+    clearHoleSelectionState();
 
     boards.forEach(b => {
-      if (b.geometry) b.geometry.dispose();
-      if (b.material) b.material.dispose();
+      b.geometry.dispose();
+      b.material.dispose();
       b.children.forEach(c => { if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
       scene.remove(b);
     });
     boards = [];
 
+    let selectedBoardToAttach = null;
+
     data.forEach(d => {
-      const b = createBoardMesh(d.w, d.d, d.h, d.color, d.shapeType || 'board');
-      b.userData.freePoints = d.freePoints?.length ? d.freePoints : null;
-      b.userData.holes = d.holes || [];
-      b.userData.chamfers = d.chamfers || Array.from({ length: 4 }, () => ({ w: 0, d: 0, mode: 'line' }));
+      if (!d || typeof d !== 'object') return;
+      const b = createBoardMesh(d.w, d.d, d.h, d.color ?? 0xdeb887, d.shapeType || 'board');
+      b.position.fromArray(d.pos || [0, 0, 0]);
+      b.rotation.fromArray(d.rot || [0, 0, 0]);
+      b.userData.shapeType = d.shapeType || 'board';
+      b.userData.freePoints = d.freePoints ? JSON.parse(JSON.stringify(d.freePoints)) : null;
+
+      if (Array.isArray(d.chamfers)) {
+        b.userData.chamfers = d.chamfers.map(c => {
+          if (typeof c === 'object' && c !== null) return { w: parseFloat(c.w) || 0, d: parseFloat(c.d) || 0, mode: c.mode || 'line' };
+          return { w: parseFloat(c) || 0, d: parseFloat(c) || 0, mode: 'line' };
+        });
+      }
+      b.userData.holes = Array.isArray(d.holes) ? JSON.parse(JSON.stringify(d.holes)) : [];
       updateBoardGeometry(b);
-      b.position.set(d.px, d.py, d.pz);
-      b.rotation.set(d.rx, d.ry, d.rz);
       scene.add(b);
       boards.push(b);
+      if (d.isSelected) selectedBoardToAttach = b;
     });
 
-    updateShapeInputUI();
-    setTimeout(() => {
-      if (boards.length > 0) {
-        control.attach(boards[0]);
-        updateUIFromObj(boards[0]);
-      }
-      draw2DEditor();
-      updateAllVisuals();
-    }, 150);
+    if (selectedBoardToAttach) {
+      control.attach(selectedBoardToAttach);
+      updateUIFromObj(selectedBoardToAttach);
+    } else {
+      updateUIFromObj(null);
+    }
+
+    updateAllVisuals();
+    try { localStorage.setItem(SAVE_KEY, json); } catch {}
+    isSaving = false;
   }
 
-  function saveHistory() {
-    const state = getState();
-    if (!undoStack.length || undoStack[undoStack.length - 1] !== state) {
-      undoStack.push(state);
-      redoStack = [];
-    }
-    localStorage.setItem(SAVE_KEY, state);
+// 【6. 状態保存・復元】の履歴ボタン状態更新
+function updateUndoRedoButtons() {
+  const undoBtn = $('undo-btn');
+  const redoBtn = $('redo-btn');
+  if (undoBtn) undoBtn.disabled = undoStack.length <= 1;
+  if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+}
+
+function saveHistory() {
+  if (isSaving) return;
+  const s = getState();
+  if (undoStack[undoStack.length - 1] !== s) {
+    undoStack.push(s);
+    redoStack = [];
   }
+  try { localStorage.setItem(SAVE_KEY, s); } catch {}
+  updateUndoRedoButtons();
+}
 
-  $('undo-btn').onclick = () => {
-    if (!isSaving && undoStack.length > 1) {
-      redoStack.push(undoStack.pop());
-      loadState(undoStack[undoStack.length - 1]);
-    }
-  };
+$('undo-btn').onclick = () => {
+  if (undoStack.length > 1) {
+    redoStack.push(undoStack.pop());
+    const prev = undoStack[undoStack.length - 1];
+    loadState(prev);
+    try { localStorage.setItem(SAVE_KEY, prev); } catch {}
+    updateUndoRedoButtons();
+  }
+};
 
-  $('redo-btn').onclick = () => {
-    if (!isSaving && redoStack.length > 0) {
-      const s = redoStack.pop();
-      undoStack.push(s);
-      loadState(s);
-    }
-  };
+$('redo-btn').onclick = () => {
+  if (redoStack.length > 0) {
+    const next = redoStack.pop();
+    undoStack.push(next);
+    loadState(next);
+    try { localStorage.setItem(SAVE_KEY, next); } catch {}
+    updateUndoRedoButtons();
+  }
+};
 
-  // グローバルキーボードショートカット
+
   window.addEventListener('keydown', (e) => {
-    const activeEl = document.activeElement;
-    const pdfInputIds = ['pdf-grade', 'pdf-class', 'pdf-no', 'pdf-name'];
-
-    // 1. レポート入力欄内の Enter / Tab ナビゲーション
-    if (activeEl && pdfInputIds.includes(activeEl.id) && (e.key === 'Enter' || e.key === 'Tab')) {
-      if (e.shiftKey) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const prevIdx = pdfInputIds.indexOf(activeEl.id) - 1;
-          if (prevIdx >= 0) $(pdfInputIds[prevIdx])?.focus();
-        }
-        return;
-      }
+    if (e.key === 'Escape' && is2DZoomed) {
       e.preventDefault();
-      if (activeEl.id === 'pdf-name') {
-        e.key === 'Enter' ? $('save-pdf-btn')?.click() : activeEl.blur();
-      } else {
-        $(pdfInputIds[pdfInputIds.indexOf(activeEl.id) + 1])?.focus();
-      }
-      return;
-    }
-
-    // 2. 拡大編集中の Esc キー
-    if ((e.key === 'Escape' || e.key === 'Esc') && is2DZoomed) {
-      if ((active2DPointIndex !== null && active2DPointIndex !== -1) || (active2DEdgeIndex !== null && active2DEdgeIndex !== -1)) return;
       resetAccordionState();
       toggle2DZoom();
-      e.preventDefault();
       return;
     }
 
-    // 3. 入力欄以外での Tab キーは上部タブへフォーカス
-    if (e.key === 'Tab' && !activeEl?.classList.contains('tab-btn')) {
-      e.preventDefault();
-      (document.querySelector('.tab-btn.active') || tabButtons[0])?.focus();
-      return;
-    }
-
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
-
-    const isCtrl = e.ctrlKey || e.metaKey;
-    const key = e.key.toLowerCase();
-
-    if (isCtrl && !e.shiftKey && !e.altKey) {
-      const map = { z: 'undo-btn', y: 'redo-btn', s: 'save-file-btn', o: 'load-file-btn', c: 'copy-btn' };
-      if (map[key]) { e.preventDefault(); $(map[key])?.click(); }
-    } else if (e.shiftKey && !isCtrl && !e.altKey) {
-      const map = { x: 'reset-x-btn', y: 'reset-y-btn', z: 'ground-btn' };
-      if (map[key]) { e.preventDefault(); $(map[key])?.click(); }
-    } else if (e.altKey && !isCtrl && !e.shiftKey) {
-      const map = { x: 'rot-90-x-btn', y: 'rot-90-y-btn', z: 'rot-90-z-btn' };
-      if (map[key]) { e.preventDefault(); $(map[key])?.click(); }
-    } else if (!isCtrl && !e.shiftKey && !e.altKey) {
-      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('delete-btn')?.click(); }
-      else if (key === 'f') { e.preventDefault(); $('btn-zoom-2d')?.click(); }
-      else {
-        const map = {
-          s: 'snap-mode-btn',
-          x: 'jump-x-btn',
-          y: 'jump-y-btn',
-          z: 'jump-z-btn',
-          v: 'toggle-dim-btn',
-          a: 'reset-view-btn',
-          t: 'toggle-transparent-btn',
-          g: 'gather-boards-btn',
-          p: 'save-png-btn',
-          k: 'make-kidori-btn'
-        };
-        if (map[key]) $(map[key])?.click();
+    if ((e.key === 'Delete' || e.key === 'Backspace') && is2DZoomed) {
+      const activeTag = document.activeElement?.tagName?.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+      if (selected2DHoleIndex >= 0) {
+        e.preventDefault();
+        deleteHoleByIndex(selected2DHoleIndex);
+        return;
       }
     }
+
+    const isCtrl = e.ctrlKey || e.metaKey;
+    const isShift = e.shiftKey;
+    const isAlt = e.altKey;
+    const key = e.key.toLowerCase();
+
+    if (isCtrl && key === 'z' && !isShift && !isAlt) { e.preventDefault(); $('undo-btn')?.click(); return; }
+    if ((isCtrl && key === 'y') || (isCtrl && isShift && key === 'z')) { e.preventDefault(); $('redo-btn')?.click(); return; }
+    if (isCtrl && key === 'c' && !isShift && !isAlt) { e.preventDefault(); $('copy-btn')?.click(); return; }
+    if (isCtrl && key === 's' && !isShift && !isAlt) { e.preventDefault(); $('save-file-btn')?.click(); return; }
+    if (isCtrl && key === 'o' && !isShift && !isAlt) { e.preventDefault(); $('load-file-btn')?.click(); return; }
+
+    const activeTag = document.activeElement?.tagName?.toLowerCase();
+    if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+    if (isCtrl) return;
+
+    if (isAlt && !isShift) {
+      if (key === 'x') { e.preventDefault(); $('rot-90-x-btn')?.click(); return; }
+      if (key === 'y') { e.preventDefault(); $('rot-90-y-btn')?.click(); return; }
+      if (key === 'z') { e.preventDefault(); $('rot-90-z-btn')?.click(); return; }
+    }
+
+    if (isShift && !isAlt) {
+      if (key === 'x') { e.preventDefault(); $('reset-x-btn')?.click(); return; }
+      if (key === 'y') { e.preventDefault(); $('reset-y-btn')?.click(); return; }
+      if (key === 'z') { e.preventDefault(); $('ground-btn')?.click(); return; }
+    }
+
+    if (!isShift && !isAlt) {
+      if (key === 'x') { e.preventDefault(); $('jump-x-btn')?.click(); return; }
+      if (key === 'y') { e.preventDefault(); $('jump-y-btn')?.click(); return; }
+      if (key === 'z') { e.preventDefault(); $('jump-z-btn')?.click(); return; }
+      if (key === 's') { e.preventDefault(); $('snap-mode-btn')?.click(); return; }
+      if (key === 'f') { e.preventDefault(); $('btn-zoom-2d')?.click(); return; }
+      if (key === 'v') { e.preventDefault(); $('toggle-dim-btn')?.click(); return; }
+      if (key === 'a') { e.preventDefault(); $('reset-view-btn')?.click(); return; }
+      if (key === 't') { e.preventDefault(); $('toggle-transparent-btn')?.click(); return; }
+      if (key === 'g') { e.preventDefault(); $('gather-boards-btn')?.click(); return; }
+      if (key === 'p') { e.preventDefault(); $('save-png-btn')?.click(); return; }
+      if (key === 'k') { e.preventDefault(); $('make-kidori-btn')?.click(); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('delete-btn')?.click(); }
+    }
   });
 
   // ==========================================================================
-  // 7. 初期化起動・メインループ
+  // 7. 初期化 & メインアニメーションループ
   // ==========================================================================
-  document.addEventListener('DOMContentLoaded', () => {
+  function initApp() {
+    let saved = null;
+    try { saved = localStorage.getItem(SAVE_KEY); } catch {}
+
+    if (saved) {
+      loadState(saved);
+      undoStack = [saved];
+    } else {
+      const initialState = getState();
+      undoStack = [initialState];
+      try { localStorage.setItem(SAVE_KEY, initialState); } catch {}
+    }
+
+    updateAllVisuals();
     init2DEditorEvents();
     applyTranslation();
-  });
-
-  const savedState = localStorage.getItem(SAVE_KEY);
-  if (savedState) {
-    try {
-      undoStack = [JSON.stringify([])];
-      loadState(savedState);
-      undoStack.push(savedState);
-      redoStack = [];
-    } catch (err) {
-      console.error('自動復元に失敗しました:', err);
-      undoStack = [JSON.stringify([])];
-      saveHistory();
-    }
-  } else {
-    undoStack = [JSON.stringify([])];
-    const boardRadio = document.querySelector('input[name="material-shape"][value="board"]');
-    if (boardRadio) boardRadio.checked = true;
-    updateShapeInputUI(false);
+    if (control.object) updateUIFromObj(control.object);
+    updateUndoRedoButtons(); // ← ここ（または initApp(); の直後）がベスト
   }
+  initApp();
+
+  window.addEventListener('resize', () => {
+    if (isSaving) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 
   function animate() {
     requestAnimationFrame(animate);
-    if (renderer && scene && camera) renderer.render(scene, camera);
+    orbit.update();
+    renderer.render(scene, camera);
   }
   animate();
+
 </script>
-
-
-
 </body>
 </html>
