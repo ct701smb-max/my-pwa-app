@@ -2,10 +2,13 @@
 let CELL_SIZE = 42;
 const GAP_SIZE = 3;
 let STEP = CELL_SIZE + GAP_SIZE;
-let BOARD_ROWS = 9;
+let BOARD_ROWS = 6;
 const BOARD_COLS = 5;
-let REQUIRED_PIECES = 8;
+let REQUIRED_PIECES = 5;
 let TRAY_SCALE = 0.6;
+
+let currentMode = 'Hard';
+let hardStageStep = 1;
 
 const targetUrl = String.fromCharCode(104,116,116,112,115,58,47,47,100,111,99,115,46,103,111,111,103,108,101,46,99,111,109,47,102,111,114,109,115,47,100,47,101,47,49,70,65,73,112,81,76,83,99,107,114,117,121,106,104,68,122,110,120,112,73,85,122,84,50,83,85,65,68,116,115,120,77,57,79,84,99,109,82,54,56,84,108,95,73,113,111,50,65,72,110,69,66,78,56,119,47,118,105,101,119,102,111,114,109);
 
@@ -271,6 +274,24 @@ function hasValidEmptyRegions(simBoard) {
   return true;
 }
 
+// 同じ行または同じ列に黒マスが4つ以上並ばないか判定
+function hasValidBlockedLineLimit(simBoard) {
+  const colCounts = new Uint8Array(BOARD_COLS);
+  for (let r = 0; r < BOARD_ROWS; r++) {
+    let rowCount = 0;
+    for (let c = 0; c < BOARD_COLS; c++) {
+      if (simBoard[r][c] === 'BLOCKED') {
+        rowCount++;
+        colCounts[c]++;
+        if (rowCount >= 4 || colCounts[c] >= 4) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
 function generateSolvableBoard() {
   const canSimPlace = (simBoard, shape, r, c) => {
     if (r + shape.length > BOARD_ROWS || c + shape[0].length > BOARD_COLS) return false;
@@ -294,7 +315,7 @@ function generateSolvableBoard() {
   const blockedCount = totalCells - REQUIRED_PIECES * 5;
 
   // 欠けマス（黒マス）を先にランダム配置し、残りを左上優先探索＋5の倍数枝刈りで高速充填
-  for (let maskAttempt = 0; maskAttempt < 40; maskAttempt++) {
+  for (let maskAttempt = 0; maskAttempt < 80; maskAttempt++) {
     const simBoard = Array(BOARD_ROWS).fill(null).map(() => Array(BOARD_COLS).fill(null));
     const blockedSet = new Set();
 
@@ -312,6 +333,8 @@ function generateSolvableBoard() {
       }
     }
 
+    // 同じ行・列に黒マスが4つ以上並ばないこと、かつ空き領域がすべて5の倍数であることを確認
+    if (!hasValidBlockedLineLimit(simBoard)) continue;
     if (!hasValidEmptyRegions(simBoard)) continue;
 
     const chosenPieces = shuffleArray(piecesData).slice(0, REQUIRED_PIECES);
@@ -375,14 +398,17 @@ function generateSolvableBoard() {
     }
   }
 
-  // フォールバック用の確定解盤面（一番下の行を黒マスにする）
+  // フォールバック用の確定解盤面（同一行・列に4つ以上並ばないよう下段2行に分散配置）
   const fallback = new Set();
-  for (let c = 0; c < BOARD_COLS; c++) {
-    fallback.add(`${BOARD_ROWS - 1},${c}`);
+  for (let i = 0; i < blockedCount; i++) {
+    const r = BOARD_ROWS - 1 - Math.floor(i / 3);
+    const c = i % BOARD_COLS;
+    fallback.add(`${r},${c}`);
   }
   currentSolution = [];
   return fallback;
 }
+
 
 // 現在の空きマスから残りの解を探索（プレイヤーの途中配置を活かせる場合用）
 function findRemainingSolution() {
@@ -480,7 +506,10 @@ function autoSolvePuzzle() {
   selectPiece(null);
   btnRotate.disabled = true;
   btnFlip.disabled = true;
-  if (btnAutoSolve) btnAutoSolve.disabled = true;
+  if (btnAutoSolve) {
+    btnAutoSolve.disabled = true;
+    btnAutoSolve.style.pointerEvents = 'none';
+  }
 
   let plan = findRemainingSolution();
 
@@ -496,7 +525,10 @@ function autoSolvePuzzle() {
 
   if (!plan || plan.length === 0) {
     isAutoSolving = false;
-    if (btnAutoSolve) btnAutoSolve.disabled = false;
+    if (btnAutoSolve) {
+      btnAutoSolve.disabled = false;
+      btnAutoSolve.style.pointerEvents = 'auto';
+    }
     checkClear();
     return;
   }
@@ -524,25 +556,40 @@ function autoSolvePuzzle() {
   });
 }
 
-function initPuzzle(mode = 'Hard') {
-  if (mode === 'Easy') {
-    BOARD_ROWS = 13;
-    REQUIRED_PIECES = 12;
-    document.getElementById('stage-title').innerText = "パズル認証";
-    document.getElementById('stage-desc').innerText = "12種類のピースすべてを使い、白い60マスをすべて埋めてください。";
+function setupPuzzleStage() {
+  if (currentMode === 'Easy') {
+    BOARD_ROWS = 11;
+    REQUIRED_PIECES = 10;
+    document.getElementById('stage-title').innerText = "パズル認証(HARD)";
+    document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを選び、白い50マスをすべて埋めてください。";
   } else {
-    BOARD_ROWS = 7;
-    REQUIRED_PIECES = 6;
-    document.getElementById('stage-title').innerText = "パズル認証";
-    document.getElementById('stage-desc').innerText = "12種類のピースから正しい6ピースを選び、白い30マスをすべて埋めてください。";
+    if (hardStageStep === 1) {
+      BOARD_ROWS = 6;
+      REQUIRED_PIECES = 5;
+      document.getElementById('stage-title').innerText = "パズル認証(EASY)";
+      document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを選び、白い25マスをすべて埋めてください。";
+    } else {
+      BOARD_ROWS = 13;
+      REQUIRED_PIECES = 12;
+      document.getElementById('stage-title').innerText = "パズル認証 (HELL)";
+      document.getElementById('stage-desc').innerText = "最終ステージ：12種類のピースすべてを使い、白い60マスをすべて埋めてください。";
+    }
   }
 
   isCleared = false;
   isAutoSolving = false;
-  if (btnAutoSolve) btnAutoSolve.disabled = false;
+  if (btnAutoSolve) {
+    btnAutoSolve.disabled = false;
+    btnAutoSolve.style.pointerEvents = 'auto';
+  }
   selectPiece(null);
   document.querySelectorAll('.piece').forEach(el => el.remove());
   pieceInstances = [];
+
+  document.getElementById('tray-header').innerText = "パーツトレイ (12 ピース)";
+  document.getElementById('control-buttons').style.visibility = "visible";
+  document.getElementById('tray-instructions').style.visibility = "visible";
+  document.getElementById('clear-result').style.display = "none";
 
   updateLayoutMetrics();
 
@@ -574,6 +621,12 @@ function initPuzzle(mode = 'Hard') {
     const p = new Piece(data);
     pieceInstances.push(p);
   });
+}
+
+function initPuzzle(mode = 'Hard') {
+  currentMode = mode;
+  hardStageStep = 1;
+  setupPuzzleStage();
 }
 
 function tryTapPlace(piece, tapR, tapC) {
@@ -849,6 +902,27 @@ function checkClear() {
 
   selectPiece(null);
   isCleared = true;
+
+  // Hardモードの1ステージ目（5×6）クリア時は2ステージ目（5×13）へ遷移
+  if (currentMode === 'Hard' && hardStageStep === 1) {
+    const overlay = document.getElementById('clear-overlay');
+    const subtext = document.getElementById('clear-subtext');
+    const originalSubtext = subtext ? subtext.innerText : '';
+    if (subtext) subtext.innerText = "第1段階突破！ 最終パズルへ進みます...";
+
+    overlay.classList.add('show');
+
+    setTimeout(() => {
+      overlay.classList.add('fade-out');
+      setTimeout(() => {
+        overlay.classList.remove('show', 'fade-out');
+        if (subtext) subtext.innerText = originalSubtext;
+        hardStageStep = 2;
+        setupPuzzleStage();
+      }, 600);
+    }, 1200);
+    return;
+  }
 
   document.getElementById('tray-header').innerText = "AUTHENTICATION COMPLETE";
   document.getElementById('control-buttons').style.visibility = "hidden";
