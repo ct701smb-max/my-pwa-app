@@ -1659,12 +1659,10 @@ button.reset-x:hover, button.reset-y:hover, button.reset-z:hover {
 
 #ui-panel {
     top: calc(60px + env(safe-area-inset-top, 0px));
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: 10px;
     width: calc(100vw - 20px);
     max-width: 340px;
-    height: auto;
-    max-height: none;
+    max-height: calc(100dvh - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     padding: 10px;
   }
 
