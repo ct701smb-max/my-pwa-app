@@ -57,7 +57,7 @@ function clearEntryBasic() {
   if (display.value === 'エラー' || display.value.length <= 1) {
     display.value = '0';
   } else {
-    display.value = display.value.replace(/([0-9.]+|d\/dx\(|∫\(|[+\-*\/^,()xπ])$/, '');
+    display.value = display.value.replace(/([0-9.]+|d\/dx\(|∫\(|√\(|[+\-*\/^,()xπ])$/, '');
     if (display.value === '') display.value = '0';
   }
   updateFormula(display.value);
@@ -621,6 +621,184 @@ function factorPolynomial(expr) {
   return `${outerStr}${formatFactor(foundP, foundQ)}${formatFactor(foundR, foundS)}`;
 }
 
+// ==========================================
+// --- 平方根（ルート）の簡約・有理化・同類項整理 ---
+// ==========================================
+function simplifyRadicalExpression(rawExpr) {
+  // x, π, 微積分を含む式は対象外
+  if (!rawExpr.includes('√') || /[xπ]|d\/dx|∫/.test(rawExpr)) return null;
+
+  let s = rawExpr.replace(/\s+/g, '');
+
+  // 1. √(12) や √12 をすべて安全な内部形式 √[12] に統一する（2桁以上の分割を防止）
+  let parseError = false;
+  s = s.replace(/√\(([^()]+)\)/g, (_, inner) => {
+    if (/^[0-9+\-*/.\s]+$/.test(inner)) {
+      try {
+        const val = Function(`"use strict"; return (${inner});`)();
+        if (typeof val === 'number' && isFinite(val) && val >= 0) {
+          return `√[${val}]`;
+        }
+      } catch (e) {}
+    }
+    parseError = true;
+    return _;
+  });
+  if (parseError || s.includes('(') || s.includes(')')) return null;
+
+  // カッコなしの √12 や √2 も √[12], √[2] に統一
+  s = s.replace(/√([0-9]+(?:\.[0-9]+)?)/g, '√[$1]');
+
+  // 負の数のルート（虚数）や小数のルートは通常小数計算へ回す
+  if (/√-/.test(s) || /√\[\d*\.\d+\]/.test(s)) return null;
+
+  // 2. 累乗表記 (√[2]^2 -> √[2]*√[2], 2^3 -> 8) の展開
+  s = s.replace(/(√\[\d+\])\^(\d+)/g, (_, rad, expStr) => {
+    const exp = parseInt(expStr, 10);
+    if (exp === 0) return '1';
+    if (exp > 10) { parseError = true; return ''; }
+    return Array(exp).fill(rad).join('*');
+  });
+  s = s.replace(/(\d+)\^(\d+)/g, (_, base, expStr) => {
+    return String(Math.pow(parseInt(base, 10), parseInt(expStr, 10)));
+  });
+  if (parseError) return null;
+
+  // 3. 省略された掛け算の補完 (2√[3] -> 2*√[3], √[2]√[3] -> √[2]*√[3])
+  s = s.replace(/(\d)(?=√\[)/g, '$1*');
+  s = s.replace(/(\])(?=√\[|\d)/g, '$1*');
+
+  // 4. ±で項に分割
+  if (!s.startsWith('+') && !s.startsWith('-')) s = '+' + s;
+  const termMatches = s.match(/[+-][^+-]+/g);
+  if (!termMatches || termMatches.join('') !== s) return null;
+
+  // 平方因子をルートの外に出す: √12 -> { coeff: 2, rad: 3 }
+  function reduceSqrt(n) {
+    if (n === 0) return { coeff: 0, rad: 1 };
+    let out = 1;
+    let inside = n;
+    for (let d = 2; d * d <= inside; d++) {
+      while (inside % (d * d) === 0) {
+        out *= d;
+        inside /= (d * d);
+      }
+    }
+    return { coeff: out, rad: inside };
+  }
+
+  // 分数演算ヘルパー
+  const makeFrac = (num, den = 1) => {
+    if (den === 0) return null;
+    if (num === 0) return { n: 0, d: 1 };
+    if (den < 0) { num = -num; den = -den; }
+    const g = gcd(Math.abs(num), den);
+    return { n: num / g, d: den / g };
+  };
+  const addFrac = (a, b) => makeFrac(a.n * b.d + b.n * a.d, a.d * b.d);
+  const mulFrac = (a, b) => makeFrac(a.n * b.n, a.d * b.d);
+  const divFrac = (a, b) => makeFrac(a.n * b.d, a.d * b.n);
+
+  const parseNumToFrac = (str) => {
+    if (!str.includes('.')) return makeFrac(parseInt(str, 10), 1);
+    const parts = str.split('.');
+    const scale = Math.pow(10, parts[1].length);
+    return makeFrac(Math.round(parseFloat(str) * scale), scale);
+  };
+
+  const mulRad = (t1, t2) => {
+    const c = mulFrac(t1.c, t2.c);
+    if (!c) return null;
+    const red = reduceSqrt(t1.r * t2.r);
+    return { c: mulFrac(c, makeFrac(red.coeff, 1)), r: red.rad };
+  };
+  const divRad = (t1, t2) => {
+    if (t2.c.n === 0 || t2.r === 0) return null;
+    const baseC = divFrac(t1.c, mulFrac(t2.c, makeFrac(t2.r, 1)));
+    if (!baseC) return null;
+    const red = reduceSqrt(t1.r * t2.r);
+    return { c: mulFrac(baseC, makeFrac(red.coeff, 1)), r: red.rad };
+  };
+
+  // 5. 同類項マップ（キー: ルートの中身 rad, 値: 分数係数 {n, d}）
+  const radMap = new Map();
+
+  for (const rawTerm of termMatches) {
+    const sign = rawTerm[0] === '-' ? -1 : 1;
+    const body = rawTerm.slice(1);
+
+    const tokens = body.split(/([*/])/);
+    let current = { c: makeFrac(sign, 1), r: 1 };
+    let op = '*';
+
+    for (const tok of tokens) {
+      if (tok === '*' || tok === '/') {
+        op = tok;
+        continue;
+      }
+      if (!tok) return null;
+
+      let factor = null;
+      const radMatch = tok.match(/^√\[(\d+)\]$/);
+      if (radMatch) {
+        const inside = parseInt(radMatch[1], 10);
+        const red = reduceSqrt(inside);
+        factor = { c: makeFrac(red.coeff, 1), r: red.rad };
+      } else if (/^\d+(?:\.\d+)?$/.test(tok)) {
+        const f = parseNumToFrac(tok);
+        if (!f) return null;
+        factor = { c: f, r: 1 };
+      } else {
+        return null;
+      }
+
+      current = op === '*' ? mulRad(current, factor) : divRad(current, factor);
+      if (!current) return null;
+    }
+
+    if (current.c.n !== 0) {
+      const prev = radMap.get(current.r) || { n: 0, d: 1 };
+      radMap.set(current.r, addFrac(prev, current.c));
+    }
+  }
+
+  // 6. 結果文字列の組み立て
+  const keys = Array.from(radMap.keys()).sort((a, b) => a - b);
+  let exprParts = [];
+  let hasRadical = false;
+
+  for (const r of keys) {
+    const { n, d } = radMap.get(r);
+    if (n === 0) continue;
+
+    const isNeg = n < 0;
+    const absN = Math.abs(n);
+    const signStr = exprParts.length === 0 ? (isNeg ? '-' : '') : (isNeg ? '-' : '+');
+
+    if (r === 1) {
+      const numStr = d === 1 ? `${absN}` : `${absN}/${d}`;
+      exprParts.push(`${signStr}${numStr}`);
+    } else {
+      hasRadical = true;
+      const coeffPrefix = absN === 1 ? '' : `${absN}`;
+      if (d === 1) {
+        exprParts.push(`${signStr}${coeffPrefix}√${r}`);
+      } else {
+        exprParts.push(`${signStr}(${coeffPrefix}√${r})/${d}`);
+      }
+    }
+  }
+
+  if (exprParts.length === 0) {
+    return { exact: '0', hasRadical: false };
+  }
+
+  return {
+    exact: exprParts.join(''),
+    hasRadical
+  };
+}
+
 // --- 計算実行関数 ---
 function calculateBasic() {
   try {
@@ -638,14 +816,13 @@ function calculateBasic() {
       expr += completedBrackets;
     }
 
-    // 【修正箇所】★ 1. まず先に微分・積分の計算を優先して数数値化する ★
+    // 1. まず先に微分・積分の計算を優先して数値化する
     if (typeof evalCalculus === 'function') {
       expr = evalCalculus(expr);
     }
 
     // --- 微分・積分が解決された後でも文字 'x' が残っている場合の多項式処理 ---
     if (expr.includes('x')) {
-      // パターン1: 展開 (例: -2x(x+1) ➔ -2x^2-2x)
       const expanded = expandPolynomial(expr);
       if (expanded !== null) {
         updateFormula(rawFormula + completedBrackets + ' =');
@@ -653,7 +830,6 @@ function calculateBasic() {
         return;
       }
 
-      // パターン2: 因数分解 (例: -9x^2-3x ➔ -3x(3x+1))
       const factored = factorPolynomial(expr);
       if (factored !== null) {
         updateFormula(rawFormula + ' =');
@@ -661,7 +837,6 @@ function calculateBasic() {
         return;
       }
 
-      // パターン3: 同類項整理 (例: -5x ➔ -5x, -3x+2x ➔ -x)
       const simplified = simplifyPolynomial(expr);
       if (simplified !== null && simplified !== '') {
         updateFormula(rawFormula + ' =');
@@ -670,9 +845,10 @@ function calculateBasic() {
       }
     }
 
-    // --- 通常の数値計算 ---
-    // 省略された掛け算（例: 9√9 -> 9*√9, 9(3) -> 9*(3) など）を補完
-    // 負の数の累乗を -(3**2) の形に保護
+    // ★ 2. 平方根（√）を含む式の「ルートのまま計算」を事前解析
+    const radicalResult = simplifyRadicalExpression(expr);
+
+    // --- 通常の数値計算（小数近似値の算出） ---
     expr = expr.replace(/(^|[+\-*/(])\s*-(\d+(?:\.\d+)?|Math\.PI|\([^)]+\))\s*\^\s*(\d+(?:\.\d+)?|\([^)]+\))/g, '$1-($2**$3)');
 
     // 省略された掛け算の補完
@@ -699,11 +875,21 @@ function calculateBasic() {
       display.value = 'エラー';
     } else {
       updateFormula(rawFormula + completedBrackets + ' =');
-      let resStr = Number(result.toPrecision(15)).toString();
-      if (typeof MAX_LENGTH !== 'undefined' && resStr.length > MAX_LENGTH) {
-        resStr = resStr.slice(0, MAX_LENGTH);
+      let decStr = Number(result.toPrecision(15)).toString();
+
+      // ★ ルートを含む計算の場合：ルート簡約形 ＋ （小数近似値）を表示
+      if (radicalResult && radicalResult.hasRadical) {
+        const combined = `${radicalResult.exact}（${decStr}）`;
+        if (display.maxLength < combined.length) {
+          display.maxLength = combined.length + 10;
+        }
+        display.value = combined;
+      } else {
+        if (typeof MAX_LENGTH !== 'undefined' && decStr.length > MAX_LENGTH) {
+          decStr = decStr.slice(0, MAX_LENGTH);
+        }
+        display.value = decStr;
       }
-      display.value = resStr;
     }
   } catch (e) {
     display.value = 'エラー';
