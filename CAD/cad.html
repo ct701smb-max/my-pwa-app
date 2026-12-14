@@ -492,24 +492,24 @@
   <div class="input-row">
     <div class="field-set">
       <label for="pdf-grade" id="lbl-grade" data-ja="学年" data-en="Grade">学年</label>
-      <input type="text" id="pdf-grade" value="1" oninput="this.value = this.value.replace(/[０-９]/g, s => '0123456789'['０１２３４５６７８９'.indexOf(s)])">
+      <input type="text" id="pdf-grade" value="1" enterkeyhint="next" oninput="this.value = this.value.replace(/[０-９]/g, s => '0123456789'['０１２３４５６７８９'.indexOf(s)])">
     </div>
     <div class="field-set">
       <label for="pdf-class" id="lbl-class" data-ja="組" data-en="Class">組</label>
-      <input type="text" id="pdf-class" placeholder="組" oninput="this.value = this.value.replace(/[０-９]/g, s => '0123456789'['０１２３４５６７８９'.indexOf(s)])">
+      <input type="text" id="pdf-class" placeholder="組" enterkeyhint="next" oninput="this.value = this.value.replace(/[０-９]/g, s => '0123456789'['０１２３４５６７８９'.indexOf(s)])">
     </div>
     <div class="field-set">
       <label for="pdf-no" id="lbl-no" data-ja="番号" data-en="No.">番号</label>
-      <input type="text" id="pdf-no" placeholder="番号" oninput="this.value = this.value.replace(/[０-９]/g, s => '0123456789'['０１２３４５６７８９'.indexOf(s)])">
+      <input type="text" id="pdf-no" placeholder="番号" enterkeyhint="next" oninput="this.value = this.value.replace(/[０-９]/g, s => '0123456789'['０１２３４５６７８９'.indexOf(s)])">
     </div>
   </div>
 
   <div class="field-set full-width" style="margin-top: 10px;">
     <label for="pdf-name" id="lbl-name" data-ja="名前" data-en="Full Name">名前</label>
-    <input type="text" id="pdf-name" placeholder="フルネーム">
+    <input type="text" id="pdf-name" placeholder="フルネーム" enterkeyhint="done">
   </div>
 
-  <button id="save-pdf-btn" data-ja="📄 PDFでレポート作成実行" data-en="📄 Export Report as PDF" data-ja-title="レポートをPDFファイルで保存します" data-en-title="Generate and save report as PDF file">📄 PDFでレポート作成実行</button>
+  <button type="button" id="save-pdf-btn" data-ja="📄 PDFでレポート作成実行" data-en="📄 Export Report as PDF" data-ja-title="レポートをPDFファイルで保存します" data-en-title="Generate and save report as PDF file">📄 PDFでレポート作成実行</button>
 <div class="notice-box">
   <div class="notice-header">
     <span class="notice-icon">📌</span>
@@ -4682,6 +4682,34 @@
     }
   };
 
+// レポート情報入力欄のEnterキー操作（学年 → 組 → 番号 → 名前 → PDF作成実行ボタン）
+  (() => {
+    const reportFlowIds = ['pdf-grade', 'pdf-class', 'pdf-no', 'pdf-name', 'save-pdf-btn'];
+    const reportFlowEls = reportFlowIds.map(id => $(id)).filter(Boolean);
+
+    reportFlowEls.forEach((el, idx) => {
+      el.addEventListener('keydown', (e) => {
+        // 日本語入力（IME）の変換確定エンターは無視する
+        if (e.isComposing || e.keyCode === 229) return;
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+
+          if (idx < reportFlowEls.length - 1) {
+            const nextEl = reportFlowEls[idx + 1];
+            nextEl.focus();
+            if (nextEl.tagName === 'INPUT') {
+              nextEl.select();
+            }
+          } else {
+            // 「PDFでレポート作成実行」ボタン上でEnterが押されたらプレビュー生成を実行
+            el.click();
+          }
+        }
+      });
+    });
+  })();
   // ==========================================================================
   // 6. 状態保存・復元 (Undo / Redo / LocalStorage) & キーボードショートカット
   // ==========================================================================
