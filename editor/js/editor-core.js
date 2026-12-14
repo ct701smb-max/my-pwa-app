@@ -48,7 +48,7 @@ function redo() { if (typeof editor !== 'undefined' && editor) editor.redo(); }
   const wrapper = cmInstance.getWrapperElement();
   let currentFontSize = 20;
   const MIN_FONT_SIZE = 12;
-  const MAX_FONT_SIZE = 45;
+  const MAX_FONT_SIZE = 60;
 
   let startDistance = 0;
   let initialFontSizeOnTouch = currentFontSize;
