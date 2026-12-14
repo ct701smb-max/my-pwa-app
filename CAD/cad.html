@@ -1506,7 +1506,8 @@
   // 2. ヘッダーメニュー & タブ切り替え
   // ==========================================================================
   $('menu-toggle-btn').onclick = () => {
-    $('panel-body')?.classList.toggle('hidden');
+    const isHidden = $('panel-body')?.classList.toggle('hidden');
+    $('ui-panel')?.classList.toggle('collapsed', isHidden);
   };
 
   const placeholderTranslations = {
