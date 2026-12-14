@@ -558,10 +558,10 @@ function autoSolvePuzzle() {
 
 function setupPuzzleStage() {
   if (currentMode === 'Easy') {
-    BOARD_ROWS = 11;
-    REQUIRED_PIECES = 10;
+    BOARD_ROWS = 9;
+    REQUIRED_PIECES = 8;
     document.getElementById('stage-title').innerText = "パズル認証(HARD)";
-    document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを選び、白い50マスをすべて埋めてください。";
+    document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを選び、白い40マスをすべて埋めてください。";
   } else {
     if (hardStageStep === 1) {
       BOARD_ROWS = 6;
