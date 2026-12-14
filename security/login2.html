@@ -59,7 +59,10 @@
           <div class="tray" id="tray">
             <div id="clear-result">
               <h2>🎉 ログイン成功！ 🎉</h2>
-              <a id="winner-list-link" class="winner-link-btn" href="#" target="_blank">突破者リスト</a>
+              <div class="clear-action-buttons">
+                <a id="winner-list-link" class="winner-link-btn" href="#" target="_blank">🏆 突破者リスト</a>
+                <button type="button" id="btn-show-explanation" class="explanation-btn">💡 セキュリティ解説</button>
+              </div>
               <a id="form-direct-link" class="form-fallback-link" href="#" target="_blank">自動で開かない場合はこちら（回答フォーム）</a>
             </div>
           </div>
@@ -87,6 +90,61 @@
     </div>
   </div>
 
+<!-- セキュリティ解説モーダル -->
+  <div id="explanation-modal" role="dialog" aria-modal="true" aria-labelledby="explanation-modal-title">
+    <div class="source-modal-box explanation-modal-box">
+      <div class="source-modal-header">
+        <span class="source-modal-title" id="explanation-modal-title">💡 セキュリティ解説：なぜ「パズル」ではダメなの？</span>
+        <div class="source-modal-actions">
+          <button type="button" class="ctrl-btn" id="btn-close-explanation">✕ 閉じる</button>
+        </div>
+      </div>
+      <div class="explanation-body">
+        <div class="exp-section">
+          <h3>🤔 1. パズル認証の弱点とは？</h3>
+          <p>
+            今回のシステムでは、パスワードの後に「パズル認証」を用意しました。しかし、皆さんや自動回答プログラムが突破できたように、<strong>「時間をかければ誰でも解ける問題」は、パスワードが漏れたときの防御になりません。</strong>
+          </p>
+        </div>
+
+        <div class="exp-section">
+          <h3>🛡️ 2. 本物の「二段階認証」と「パスキー」</h3>
+          <p>
+            実際のWebサービスで使われる<strong>「二段階認証」</strong>や最新の<strong>「パスキー（顔認証・指紋認証）」</strong>は、知識（パスワード）だけでなく<strong>「あなたのスマホ」</strong>や<strong>「あなた自身の体（生体情報）」</strong>をカギにします。
+          </p>
+          <p class="exp-highlight">
+            そのため、万が一パスワードが盗まれても、犯人はあなたの指紋やスマホを持っていないため、不正ログインを完全に防ぐことができます！
+          </p>
+        </div>
+
+        <div class="exp-section">
+          <h3>🔑 3. 本人確認に使う「認証の3要素」</h3>
+          <p>セキュリティの世界では、次の3つを組み合わせて本人確認を行います。</p>
+          <ul class="exp-list">
+            <li>
+              <span class="exp-badge badge-knowledge">知識情報</span>
+              <strong>パスワード・暗証番号</strong><br>
+              <span class="exp-note">知っていれば誰でも使えるため、漏れると危険！</span>
+            </li>
+            <li>
+              <span class="exp-badge badge-possession">所持情報</span>
+              <strong>スマホの認証アプリ・ICカード</strong><br>
+              <span class="exp-note">物理的にその物を持っていないと使えない。</span>
+            </li>
+            <li>
+              <span class="exp-badge badge-biometric">生体情報</span>
+              <strong>指紋・顔・静脈（パスキーなど）</strong><br>
+              <span class="exp-note">本人以外は絶対に真似できない最強のカギ！</span>
+            </li>
+          </ul>
+          <p class="exp-summary">
+            ※今回のパズルは「ただの作業」なので、この3要素には入りません。普段使うアプリやアカウントでも、ぜひ<strong>二段階認証</strong>や<strong>パスキー</strong>を設定してみましょう！
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+    
   <div id="clear-overlay">
     <div id="clear-banner">🎉 CLEAR!! 🎉</div>
     <div id="clear-subtext">認証成功！ ページへ移動します...</div>
@@ -125,6 +183,37 @@
       }
     });
 
+// セキュリティ解説モーダルの制御
+    const explanationModal = document.getElementById('explanation-modal');
+    const btnShowExplanation = document.getElementById('btn-show-explanation');
+    const btnCloseExplanation = document.getElementById('btn-close-explanation');
+
+    if (btnShowExplanation) {
+      btnShowExplanation.addEventListener('click', () => {
+        explanationModal.classList.add('open');
+      });
+    }
+
+    if (btnCloseExplanation) {
+      btnCloseExplanation.addEventListener('click', () => {
+        explanationModal.classList.remove('open');
+      });
+    }
+
+    if (explanationModal) {
+      explanationModal.addEventListener('click', (e) => {
+        if (e.target === explanationModal) {
+          explanationModal.classList.remove('open');
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && explanationModal && explanationModal.classList.contains('open')) {
+        explanationModal.classList.remove('open');
+      }
+    });
+      
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && sourceModal.classList.contains('open')) {
         sourceModal.classList.remove('open');

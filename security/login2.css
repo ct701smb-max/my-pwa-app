@@ -463,6 +463,196 @@
       transform: scale(1.06);
     }
 
+/* クリア後のボタン横並びコンテナ */
+    .clear-action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin: 4px 0;
+    }
+
+    .winner-link-btn,
+    .explanation-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 26px;
+      font-size: clamp(16px, 4vw, 21px);
+      font-weight: bold;
+      border-radius: 40px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.25s;
+      touch-action: manipulation;
+    }
+
+    .winner-link-btn {
+      color: #000;
+      background-color: #00ffff;
+      border: 3px solid #00ffff;
+      box-shadow: 0 0 18px rgba(0, 255, 255, 0.65);
+    }
+
+    .winner-link-btn:hover {
+      background-color: #000;
+      color: #00ffff;
+      transform: scale(1.05);
+    }
+
+    /* セキュリティ解説ボタン */
+    .explanation-btn {
+      color: #000;
+      background-color: #00ff00;
+      border: 3px solid #00ff00;
+      box-shadow: 0 0 18px rgba(0, 255, 0, 0.65);
+    }
+
+    .explanation-btn:hover {
+      background-color: #000;
+      color: #00ff00;
+      transform: scale(1.05);
+    }
+
+    /* セキュリティ解説モーダル */
+    #explanation-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background-color: rgba(0, 0, 0, 0.88);
+      z-index: 10001;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+
+    #explanation-modal.open {
+      display: flex;
+    }
+
+    .explanation-modal-box {
+      max-width: 720px;
+      height: auto;
+      max-height: 85dvh;
+    }
+
+    .explanation-body {
+      flex: 1;
+      padding: 18px 20px;
+      overflow-y: auto;
+      background-color: #080808;
+      color: #f0f0f0;
+      text-align: left;
+      line-height: 1.7;
+      font-size: 14.5px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .exp-section {
+      background-color: #121212;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .exp-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .exp-section h3 {
+      margin: 0 0 8px 0;
+      font-size: 16.5px;
+      color: #00ff00;
+      border-bottom: 1px solid #262626;
+      padding-bottom: 6px;
+    }
+
+    .exp-section p {
+      margin: 0 0 8px 0;
+      color: #e6e6e6;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .exp-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .exp-section strong {
+      color: #00ffff;
+    }
+
+    .exp-highlight {
+      background-color: rgba(0, 255, 0, 0.1);
+      border-left: 4px solid #00ff00;
+      padding: 8px 12px;
+      border-radius: 4px;
+      color: #ffffff !important;
+      font-weight: bold;
+    }
+
+    .exp-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exp-list li {
+      background-color: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .exp-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-right: 6px;
+      color: #000;
+    }
+
+    .badge-knowledge {
+      background-color: #ffd700;
+    }
+
+    .badge-possession {
+      background-color: #00bfff;
+    }
+
+    .badge-biometric {
+      background-color: #00ff7f;
+    }
+
+    .exp-note {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    .exp-summary {
+      margin-top: 10px !important;
+      padding-top: 8px;
+      border-top: 1px dashed #333;
+      font-size: 13.5px !important;
+      color: #ddd !important;
+    }
+
     .form-fallback-link {
       margin-top: 16px;
       font-size: 13px;
