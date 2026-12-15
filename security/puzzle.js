@@ -398,13 +398,8 @@ function generateSolvableBoard() {
     }
   }
 
-  // フォールバック用の確定解盤面（同一行・列に4つ以上並ばないよう下段2行に分散配置）
-  const fallback = new Set();
-  for (let i = 0; i < blockedCount; i++) {
-    const r = BOARD_ROWS - 1 - Math.floor(i / 3);
-    const c = i % BOARD_COLS;
-    fallback.add(`${r},${c}`);
-  }
+  // 万が一の予備（バラけたW字型配置・100%解ける）
+  const fallback = new Set(['0,0', '0,1', '1,1', '1,2', '2,2']);
   currentSolution = [];
   return fallback;
 }
