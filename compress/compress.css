@@ -1,0 +1,61 @@
+@charset "UTF-8";
+
+/* ドラッグオーバー時の強調スタイル */
+.drop-zone.is-dragover {
+  border-color: #4f46e5; /* indigo-600 */
+  background-color: rgba(224, 231, 255, 0.75); /* indigo-100 */
+  transform: scale(1.005);
+}
+
+.drop-zone.is-dragover .drop-icon {
+  transform: translateY(-4px);
+}
+
+/* レンジスライダーのカスタマイズ（スマホの指でも操作しやすいサイズ） */
+.custom-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  background: #e2e8f0; /* slate-200 */
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y; /* スライダー操作時の誤スクロール防止 */
+}
+
+.custom-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4f46e5; /* indigo-600 */
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.custom-range::-webkit-slider-thumb:hover,
+.custom-range::-webkit-slider-thumb:active {
+  background: #4338ca; /* indigo-700 */
+  transform: scale(1.12);
+}
+
+.custom-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4f46e5;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+/* スマホでのテーブル横スクロールを滑らかにする */
+#tableContainer {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ボタンタップ時の青いハイライトを抑制（モバイル向け） */
+button, label, summary {
+  -webkit-tap-highlight-color: transparent;
+}
