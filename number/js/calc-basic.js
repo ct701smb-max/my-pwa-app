@@ -12,7 +12,40 @@ const keyReplaceMap = {
   '＋':'+', 'ー':'-', '―':'-', '＊':'*', '／':'/',
   '．':'.', '（':'(', '）':')', '，':','
 };
+// 上付き文字の変換マップ（表示用 ⇄ 計算用）
+const supToNormalMap = {
+  '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4',
+  '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9',
+  '⁺':'+', '⁻':'-', '⁽':'(', '⁾':')', 'ˣ':'x', 'ʸ':'y'
+};
+const normalToSupMap = {
+  '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'4',
+  '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹',
+  '+':'⁺', '-':'⁻', '(':'⁽', ')':'⁾', 'x':'ˣ', 'y':'ʸ'
+};
 
+// "2^3" や "x^(2)" を "2³" や "x²" に変換（入力途中 "2^" はそのまま保持）
+function formatSuperscripts(str) {
+  if (!str) return '';
+  return str
+    // ^ の後にカッコで囲まれた指数がある場合: x^(-2) -> x⁻²
+    .replace(/\^\(([0-9+\-xy]+)\)/g, (_, inner) =>
+      inner.split('').map(ch => normalToSupMap[ch] || ch).join('')
+    )
+    // ^ の後に符号＋数字や変数が続く場合: 2^3 -> 2³, e^-x -> e⁻ˣ
+    .replace(/\^([+-]?[0-9xy]+)/g, (_, exp) =>
+      exp.split('').map(ch => normalToSupMap[ch] || ch).join('')
+    );
+}
+
+// 計算実行時に "2³" や "x²" を内部計算用の "2^3", "x^2" に戻す
+function restoreSuperscripts(str) {
+  if (!str) return '';
+  return str.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ˣʸ]+)/g, (_, supSeq) => {
+    const normal = supSeq.split('').map(ch => supToNormalMap[ch] || ch).join('');
+    return normal.length > 1 ? `^(${normal})` : `^${normal}`;
+  });
+}
 // 上部の計算式表示を更新する関数
 function updateFormula(text) {
   if (formulaDisplay) {
@@ -25,18 +58,30 @@ document.addEventListener('DOMContentLoaded', () => {
   formulaDisplay = document.getElementById('basic-formula');
 
   if (display) {
-    // 入力欄をクリック（フォーカス）した時に全選択する
     display.addEventListener('focus', function() {
       this.select();
     });
 
     display.addEventListener('input', function() {
-      this.value = this.value.replace(/[０-９＋ー―＊／．（），]/g, function(s) {
+      const pos = this.selectionStart;
+      const beforeLen = this.value.length;
+
+      let v = this.value.replace(/[０-９＋ー―＊／．（），＾]/g, function(s) {
+        if (s === '＾') return '^';
         return keyReplaceMap[s] || s;
       });
+      v = formatSuperscripts(v);
 
-      if (this.value.length > MAX_LENGTH) {
-        this.value = this.value.slice(0, MAX_LENGTH);
+      if (v.length > MAX_LENGTH) {
+        v = v.slice(0, MAX_LENGTH);
+      }
+      this.value = v;
+
+      // 変換で文字数が減った分だけカーソル位置を調整
+      if (pos !== null) {
+        const diff = beforeLen - v.length;
+        const newPos = Math.max(0, pos - diff);
+        this.setSelectionRange(newPos, newPos);
       }
 
       updateFormula(this.value);
@@ -92,7 +137,9 @@ function appendBasic(val) {
   } else {
     display.value += val;
   }
-  
+
+  // ボタンを押した直後もリアルタイムに上付き変換（例: 2 -> ^ -> 3 で 2³）
+  display.value = formatSuperscripts(display.value);
   updateFormula(display.value);
 }
 
@@ -805,7 +852,8 @@ function calculateBasic() {
     let rawFormula = display.value;
 
     rawFormula = rawFormula.replace(/ｘ/g, 'x').replace(/Ｘ/g, 'x');
-    let expr = rawFormula;
+    // ★ 上付き文字（2³, x² など）を計算用の 2^3, x^2 に復元してから解析
+    let expr = restoreSuperscripts(rawFormula);
 
     // 閉じカッコの補完
     const openBrackets = (expr.match(/\(/g) || []).length;
@@ -826,21 +874,21 @@ function calculateBasic() {
       const expanded = expandPolynomial(expr);
       if (expanded !== null) {
         updateFormula(rawFormula + completedBrackets + ' =');
-        display.value = expanded;
+        display.value = formatSuperscripts(expanded);
         return;
       }
 
       const factored = factorPolynomial(expr);
       if (factored !== null) {
         updateFormula(rawFormula + ' =');
-        display.value = factored;
+        display.value = formatSuperscripts(factored);
         return;
       }
 
       const simplified = simplifyPolynomial(expr);
       if (simplified !== null && simplified !== '') {
         updateFormula(rawFormula + ' =');
-        display.value = simplified;
+        display.value = formatSuperscripts(simplified);
         return;
       }
     }

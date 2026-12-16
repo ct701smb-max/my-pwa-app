@@ -24,11 +24,33 @@ const GraphApp = {
   pinchCenterRatioY: 0.5,
   initialized: false
 };
+const graphSupToNormalMap = {
+  '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4',
+  '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9',
+  '⁺':'+', '⁻':'-', '⁽':'(', '⁾':')', 'ˣ':'x', 'ʸ':'y'
+};
+const graphNormalToSupMap = {
+  '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴',
+  '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹',
+  '+':'⁺', '-':'⁻', '(':'⁽', ')':'⁾', 'x':'ˣ', 'y':'ʸ'
+};
 
-// 全角英数字・全角記号を半角に変換
-function normalizeGraphInput(str) {
+// 表示用のリアルタイム上付き変換（例: x^2 -> x², e^(-x) -> e⁻ˣ）
+function formatGraphSuperscripts(str) {
   if (!str) return '';
   return str
+    .replace(/\^\(([0-9+\-xy]+)\)/g, (_, inner) =>
+      inner.split('').map(ch => graphNormalToSupMap[ch] || ch).join('')
+    )
+    .replace(/\^([+-]?[0-9xy]+)/g, (_, exp) =>
+      exp.split('').map(ch => graphNormalToSupMap[ch] || ch).join('')
+    );
+}
+
+// 全角英数字・全角記号・上付き文字を内部計算用の半角表記に変換
+function normalizeGraphInput(str) {
+  if (!str) return '';
+  let s = str
     .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
     .replace(/ /g, ' ')
     .replace(/[ー―‐−]/g, '-')
@@ -41,6 +63,13 @@ function normalizeGraphInput(str) {
     .replace(/．/g, '.')
     .replace(/｜/g, '|')
     .replace(/＝/g, '=');
+
+  // 上付き文字を ^... に復元（関数内部の計算用）
+  s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ˣʸ]+)/g, (_, supSeq) => {
+    const normal = supSeq.split('').map(ch => graphSupToNormalMap[ch] || ch).join('');
+    return normal.length > 1 ? `^(${normal})` : `^${normal}`;
+  });
+  return s;
 }
 
 // 入力された数式から関数の種類を自動判別
@@ -197,10 +226,10 @@ function compileMathExpr(rawStr) {
   return parsed && parsed.mode === 'explicit' ? parsed.fnX : null;
 }
 
-// プリセット入力
+// プリセット入力（プリセットを押したときも x² などの上付き表示にする）
 function setGraphPreset(formula, xMin = -5, xMax = 5, yMin = -5, yMax = 5) {
   const input = document.getElementById('graph-formula');
-  if (input) input.value = formula;
+  if (input) input.value = formatGraphSuperscripts(formula);
   GraphApp.xMin = xMin;
   GraphApp.xMax = xMax;
   GraphApp.yMin = yMin;
@@ -960,7 +989,10 @@ function drawGraphAndTable() {
     const featBox = document.getElementById('graph-features-box');
     if (featBox) {
       const normEq = normalizeGraphInput(formulaStr);
-      const displayEq = normEq.replace(/(?:cbrt|3√)\(/gi, '³√(');
+      // ★ cbrt( / 3√( を ³√( に変換した上で、累乗（^2 など）もすべて上付き文字に変換
+      const displayEq = formatGraphSuperscripts(
+        normEq.replace(/(?:cbrt|3√)\(/gi, '³√(')
+      );
       const compactEq = normEq.replace(/\s+/g, '').toLowerCase();
 
       let badgeTitle = '陰関数曲線 F(x,y)=0';
@@ -1244,15 +1276,18 @@ function initGraphEvents() {
   // 入力欄のリアルタイム半角化・シフトなし記号入力・自動判別
   const input = document.getElementById('graph-formula');
   if (input) {
+    // initGraphEvents() 内の handleNormalize を差し替え
     const handleNormalize = () => {
       if (input.dataset.composing === 'true') return;
       const start = input.selectionStart;
-      const end = input.selectionEnd;
-      const normalized = normalizeGraphInput(input.value);
-      if (input.value !== normalized) {
-        input.value = normalized;
-        if (start !== null && end !== null) {
-          input.setSelectionRange(start, end);
+      const beforeLen = input.value.length;
+      const formatted = formatGraphSuperscripts(normalizeGraphInput(input.value));
+      if (input.value !== formatted) {
+        input.value = formatted;
+        if (start !== null) {
+          const diff = beforeLen - formatted.length;
+          const newPos = Math.max(0, start - diff);
+          input.setSelectionRange(newPos, newPos);
         }
       }
       updateActivePresetChip(input.value);
