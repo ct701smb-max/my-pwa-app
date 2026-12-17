@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
     <title>画像透過</title>
     <link rel="stylesheet" href="png.css">
     <link href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" rel="stylesheet">
@@ -82,16 +83,19 @@
                     <button id="undo-btn" disabled>↩️ 戻る</button>
                     <button id="redo-btn" disabled>↪️ 進む</button>
                 </div>
+                <button id="tool-scale">🔍️ スケール</button>
                 <button id="download-btn" disabled>保存 (PNG)</button>
                 <button id="menu-toggle-btn">メニュー ☰</button>
             </div>
 
-            <div class="canvas-area">
-                <canvas id="main-canvas"></canvas>
-                <div id="brush-indicator"></div>
-                
-                <div id="color-sampler-indicator" class="hidden">
-                    <div id="sampler-output-color"></div>
+            <div class="canvas-area" id="canvas-area">
+                <div id="canvas-transform-wrapper">
+                    <canvas id="main-canvas"></canvas>
+                    <div id="brush-indicator"></div>
+                    
+                    <div id="color-sampler-indicator" class="hidden">
+                        <div id="sampler-output-color"></div>
+                    </div>
                 </div>
             </div>
         </main>

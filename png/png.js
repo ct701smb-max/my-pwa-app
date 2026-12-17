@@ -30,7 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const autoRemoveThresholdInput = document.getElementById('auto-remove-threshold');
     const thresholdValueSpan = document.getElementById('threshold-value');
     const sideMenuDrawer = document.querySelector('.side-menu-drawer');
-
+    const toolScaleBtn = document.getElementById('tool-scale');
+    const canvasArea = document.getElementById('canvas-area');
+    const transformWrapper = document.getElementById('canvas-transform-wrapper');
     // 変数定義エラー防止のため冒頭で取得
     const targetMenu = sideMenuDrawer || sideMenuPanel;
 
@@ -63,6 +65,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let shapeStartPoint = null;
     let shapeEndPoint = null;
 
+    let isScaleMode = false;
+    let zoomScale = 1.0;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let initialPinchDistance = null;
+    let initialPinchScale = 1.0;
+    
     const TOUCH_OFFSET_Y_DISPLAY = -80;
     const DRAW_OFFSET_X = 0; 
     const DRAW_OFFSET_Y = 0; 
@@ -128,6 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     const setActiveTool = (tool) => {
+        if (tool !== 'scale' && isScaleMode) {
+            toggleScaleMode(false);
+        }
         currentTool = tool;
         document.querySelectorAll('#side-menu-panel button').forEach(btn => btn.classList.remove('active'));
         
@@ -152,6 +167,105 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+const applyTransform = () => {
+        if (transformWrapper) {
+            transformWrapper.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+        }
+    };
+
+    const toggleScaleMode = (forceState) => {
+        isScaleMode = (typeof forceState === 'boolean') ? forceState : !isScaleMode;
+        if (toolScaleBtn) {
+            toolScaleBtn.classList.toggle('active', isScaleMode);
+        }
+        if (canvasArea) {
+            canvasArea.classList.toggle('scale-mode', isScaleMode);
+        }
+        if (isScaleMode) {
+            deactivateSamplerMode();
+            isDrawing = false;
+            hideBrushIndicator();
+            closeMenu();
+        }
+    };
+
+    if (toolScaleBtn) {
+        toolScaleBtn.addEventListener('click', () => {
+            if (!originalImageData) {
+                alert("先に画像を読み込んでください。");
+                return;
+            }
+            toggleScaleMode();
+        });
+    }
+
+    // マウスでの拡大縮小・移動
+    if (canvasArea) {
+        canvasArea.addEventListener('wheel', (e) => {
+            if (!isScaleMode) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 1.1 : 0.9;
+            zoomScale = Math.min(Math.max(0.2, zoomScale * delta), 10);
+            applyTransform();
+        }, { passive: false });
+
+        canvasArea.addEventListener('mousedown', (e) => {
+            if (!isScaleMode) return;
+            isPanning = true;
+            panStartX = e.clientX - panX;
+            panStartY = e.clientY - panY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isScaleMode || !isPanning) return;
+            panX = e.clientX - panStartX;
+            panY = e.clientY - panStartY;
+            applyTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            isPanning = false;
+        });
+
+        // スマホでのピンチ拡大縮小・ドラッグ移動
+        canvasArea.addEventListener('touchstart', (e) => {
+            if (!isScaleMode) return;
+            if (e.touches.length === 2) {
+                e.preventDefault();
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                initialPinchDistance = Math.hypot(dx, dy);
+                initialPinchScale = zoomScale;
+            } else if (e.touches.length === 1) {
+                isPanning = true;
+                panStartX = e.touches[0].clientX - panX;
+                panStartY = e.touches[0].clientY - panY;
+            }
+        }, { passive: false });
+
+        canvasArea.addEventListener('touchmove', (e) => {
+            if (!isScaleMode) return;
+            if (e.touches.length === 2 && initialPinchDistance) {
+                e.preventDefault();
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                const currentDistance = Math.hypot(dx, dy);
+                zoomScale = Math.min(Math.max(0.2, initialPinchScale * (currentDistance / initialPinchDistance)), 10);
+                applyTransform();
+            } else if (e.touches.length === 1 && isPanning) {
+                e.preventDefault();
+                panX = e.touches[0].clientX - panStartX;
+                panY = e.touches[0].clientY - panStartY;
+                applyTransform();
+            }
+        }, { passive: false });
+
+        canvasArea.addEventListener('touchend', () => {
+            isPanning = false;
+            initialPinchDistance = null;
+        });
+    }
+    
     // ----------------------------------------------------
     // 画像の読み込みと自動調整
     // ----------------------------------------------------
@@ -162,30 +276,28 @@ document.addEventListener('DOMContentLoaded', () => {
         reader.onload = (event) => {
             const img = new Image();
             img.onload = () => {
-                const MAX_SIZE = 2000; 
-                let targetWidth = img.width;
-                let targetHeight = img.height;
+                // 解像度を一切下げず、元画像のサイズをそのままキャンバス内部サイズに設定
+                const targetWidth = img.width;
+                const targetHeight = img.height;
 
-                if (targetWidth > MAX_SIZE || targetHeight > MAX_SIZE) {
-                    if (targetWidth > targetHeight) {
-                        targetHeight = (MAX_SIZE / targetWidth) * targetHeight;
-                        targetWidth = MAX_SIZE;
-                    } else {
-                        targetWidth = (MAX_SIZE / targetHeight) * targetWidth;
-                        targetHeight = MAX_SIZE;
-                    }
-                }
+                zoomScale = 1.0;
+                panX = 0;
+                panY = 0;
+                applyTransform();
 
                 canvas.width = targetWidth;
                 canvas.height = targetHeight;
-                
-                // 【修正点2】canvas.parentElement の null チェックを強化（フォールバック処理を追加）
-                const container = canvas.parentElement;
-                const scale = container 
-                    ? Math.min(container.clientWidth / targetWidth, container.clientHeight / targetHeight, 1.0)
-                    : 1.0;
-                canvas.style.width = `${targetWidth * scale}px`;
-                canvas.style.height = `${targetHeight * scale}px`;
+
+                // 固定された描画エリア（canvasArea）内に全体が収まる表示サイズを計算
+                const areaWidth = canvasArea ? canvasArea.clientWidth : (canvas.parentElement ? canvas.parentElement.clientWidth : targetWidth);
+                const areaHeight = canvasArea ? canvasArea.clientHeight : (canvas.parentElement ? canvas.parentElement.clientHeight : targetHeight);
+
+                // アスペクト比を保ったまま、エリア内に全体が収まる倍率（余白を少し持たせず最大まで広げる）
+                const fitScale = Math.min(areaWidth / targetWidth, areaHeight / targetHeight);
+
+                // 表示上のサイズ（CSS）だけを調整し、内部解像度（画質）は維持する
+                canvas.style.width = `${targetWidth * fitScale}px`;
+                canvas.style.height = `${targetHeight * fitScale}px`;
 
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
@@ -239,6 +351,8 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
+        const rawDisplayX = (clientX - rect.left) / zoomScale;
+        const rawDisplayY = (clientY - rect.top) / zoomScale;
 
         let drawYOffset = 0;
         if (isTouchEvent) {
@@ -248,12 +362,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const x = (clientX - rect.left) * scaleX + DRAW_OFFSET_X; 
         const y = (clientY - rect.top) * scaleY + DRAW_OFFSET_Y + drawYOffset;
 
-        const rawDisplayX = clientX - rect.left;
-        const rawDisplayY = clientY - rect.top;
-
         let brushDisplayY = rawDisplayY;
         if (isTouchEvent) {
-            brushDisplayY += TOUCH_OFFSET_Y_DISPLAY; 
+            // ズーム倍率で割ることで、画面上のオフセットを実際の描画位置（-80px）と一致させる
+            brushDisplayY += TOUCH_OFFSET_Y_DISPLAY / zoomScale; 
         }
 
         return {
@@ -267,10 +379,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updateBrushIndicatorForDisplay = (pos) => {
-        const size = brushSize;
-        if(brushIndicator) {
-            brushIndicator.style.width = `${size}px`;
-            brushIndicator.style.height = `${size}px`;
+        const rect = canvas.getBoundingClientRect();
+        // キャンバスの表示幅と内部解像度の比率から、画面上で実際に消える直径を計算
+        const displaySize = (brushSize * rect.width) / canvas.width / zoomScale;
+        if (brushIndicator) {
+            brushIndicator.style.width = `${displaySize}px`;
+            brushIndicator.style.height = `${displaySize}px`;
             brushIndicator.style.left = `${pos.brushDisplayX}px`;
             brushIndicator.style.top = `${pos.brushDisplayY}px`;
             brushIndicator.style.opacity = 1;
@@ -513,20 +627,32 @@ document.addEventListener('DOMContentLoaded', () => {
         const width = imageData.width;
         const height = imageData.height;
         const [tr, tg, tb] = targetColor;
-        const toleranceSq = colorTolerance * colorTolerance * 3;
+
+        // 距離の計算（最大距離 = sqrt(3) * colorTolerance）
+        const threshold = colorTolerance * Math.sqrt(3);
+        // 境界のギザギザを滑らかにするぼかし幅（フェザリング幅）
+        const smoothRange = Math.max(12, threshold * 0.25);
 
         for (let i = 0; i < width * height; i++) {
             const index = i * 4;
+            const currentAlpha = data[index + 3];
+            if (currentAlpha === 0) continue;
+
             const r = data[index + 0];
             const g = data[index + 1];
             const b = data[index + 2];
             const diffR = r - tr;
             const diffG = g - tg;
             const diffB = b - tb;
-            const distanceSq = diffR * diffR + diffG * diffG + diffB * diffB;
+            const distance = Math.sqrt(diffR * diffR + diffG * diffG + diffB * diffB);
 
-            if (distanceSq <= toleranceSq) {
+            if (distance <= threshold) {
+                // 許容度以内は完全に透過
                 data[index + 3] = 0;
+            } else if (distance < threshold + smoothRange) {
+                // 境界付近は距離に応じて滑らかに半透明化（アンチエイリアス補正）
+                const alphaFactor = (distance - threshold) / smoothRange;
+                data[index + 3] = Math.min(currentAlpha, Math.round(currentAlpha * alphaFactor));
             }
         }
         ctx.putImageData(imageData, 0, 0);
@@ -786,7 +912,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const handleDrawStart = (e) => {
         // 【修正点3関連】スポイトモード動作中は通常描画を開始させない
-        if (samplerActive) return;
+        if (samplerActive || isScaleMode) return;
 
         if (targetMenu && !targetMenu.classList.contains('hidden')) {
             closeMenu();
@@ -812,7 +938,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     const handleDrawMove = (e) => {
-        if (samplerActive) return;
+        if (samplerActive || isScaleMode) return;
 
         if (drawTools.includes(currentTool) || currentTool === 'sampler') {
             const pos = getMousePos(e);
@@ -841,13 +967,13 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     const handleTouchStart = (e) => {
-        if (samplerActive) return;
+        if (samplerActive || isScaleMode) return;
         e.preventDefault(); 
         handleDrawStart(e); 
     };
 
     const handleTouchMove = (e) => {
-        if (samplerActive) return;
+        if (samplerActive || isScaleMode) return;
         e.preventDefault(); 
         handleDrawMove(e); 
     };

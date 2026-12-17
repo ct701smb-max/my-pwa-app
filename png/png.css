@@ -6,7 +6,11 @@
     --shadow-base: 0 4px 12px rgba(0, 0, 0, 0.1);
     --ai-color: #4CAF50;
 }
-
+/* ページ全体のダブルタップ拡大・予期せぬスクロールを抑制 */
+html, body {
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+}
 body {
     font-family: 'Inter', 'Arial', sans-serif;
     background-color: var(--background-light);
@@ -145,7 +149,10 @@ body {
    ======================================= */
 @media (max-width: 900px) {
     body { padding: 10px; }
-
+    .canvas-area {
+        height: 68dvh;      /* アドレスバーを除いた画面高の68% */
+        min-height: 320px;
+    }
     .app-container {
         flex-direction: column;
     }
@@ -191,6 +198,7 @@ body {
         box-shadow: none;
         margin-bottom: 20px;
     }
+    
 }
 
 /* 汎用スタイル */
@@ -205,8 +213,33 @@ button.active { background-color: var(--primary-color); color: white; }
 .tool-group { display: flex; flex-direction: column; gap: 10px; }
 label { display: block; margin-top: 10px; font-size: 0.9em; color: #555; }
 input[type="color"], input[type="range"] { width: 100%; margin-top: 5px; }
-.canvas-area { position: relative; border: 1px solid #ccc; background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px; overflow: hidden; margin-top: 10px; }
-#main-canvas { display: block; cursor: crosshair; max-width: 100%; height: auto; }
+/* 描画エリアを画面内でできるだけ大きく固定 */
+.canvas-area {
+    position: relative;
+    width: 100%;
+    height: 70vh;           /* 画面の高さの70%を確保 */
+    min-height: 400px;      /* 極端に小さくなるのを防止 */
+    border: 1px solid #ccc;
+    background-image: linear-gradient(45deg, #ccc 25%, transparent 25%),
+                      linear-gradient(-45deg, #ccc 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #ccc 75%),
+                      linear-gradient(-45deg, transparent 75%, #ccc 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    overflow: hidden;
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    touch-action: none;     /* エリア内でのページ拡大・スクロールを完全無効化 */
+}
+#main-canvas {
+    display: block;
+    cursor: crosshair;
+    max-width: none;
+    height: auto;
+}
 #brush-indicator { position: absolute; border: 2px solid rgba(255, 0, 0, 0.8); border-radius: 50%; pointer-events: none; opacity: 0; z-index: 50; transform: translate(-50%, -50%); }
 #brush-indicator::before, #brush-indicator::after { content: ''; position: absolute; background-color: #000; z-index: 51; }
 #brush-indicator::before { top: 0; left: 50%; width: 1px; height: 100%; transform: translateX(-50%); }
@@ -214,3 +247,33 @@ input[type="color"], input[type="range"] { width: 100%; margin-top: 5px; }
 #color-sampler-indicator { position: absolute; width: 40px; height: 40px; border: 3px solid white; outline: 2px solid #555; border-radius: 50%; pointer-events: none; z-index: 100; transform: translate(-50%, -50%); display: flex; justify-content: center; align-items: center; opacity: 0; }
 #color-sampler-indicator:not(.hidden) { opacity: 1; }
 #sampler-output-color { width: 70%; height: 70%; border-radius: 50%; border: 1px solid rgba(0,0,0,0.3); }
+
+/* スケールボタンがアクティブな時の見た目 */
+#tool-scale.active {
+    background-color: #28a745 !important;
+    color: white !important;
+    border-color: #28a745 !important;
+}
+
+/* 拡大縮小・移動用のラッパー */
+#canvas-transform-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* スケールモード時のカーソルとタッチ制御 */
+.canvas-area.scale-mode {
+    cursor: grab !important;
+    touch-action: none;
+}
+.canvas-area.scale-mode:active {
+    cursor: grabbing !important;
+}
+.canvas-area.scale-mode #main-canvas {
+    cursor: inherit !important;
+    pointer-events: none; /* 誤描画を防止 */
+}
