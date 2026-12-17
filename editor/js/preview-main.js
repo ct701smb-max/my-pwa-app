@@ -165,7 +165,8 @@ window.renderPreviewFile = function(fileName, baseDir = '') {
   };
 
   const replaceAttributePaths = (htmlText, targetDir = currentPreviewDir) => {
-    return htmlText.replace(/\b(src|srcset|data-[a-z0-9_-]+)\s*=\s*["']([^"']+)["']/gi, (match, attr, pathValue) => {
+    // 元のクォーテーション（' または "）を \2 でキャプチャし、置換後も同じ quote を使う
+    return htmlText.replace(/\b(src|srcset|data-[a-z0-9_-]+)\s*=\s*(["'])([^"']+)\2/gi, (match, attr, quote, pathValue) => {
       if (attr.toLowerCase() === 'srcset') {
         const newSrcset = pathValue.split(',').map(part => {
           const trimmed = part.trim();
@@ -179,11 +180,11 @@ window.renderPreviewFile = function(fileName, baseDir = '') {
           const resKey = resolveNormalizedPath(imgUrl, targetDir);
           return (resKey && files[resKey]) ? files[resKey] + descriptor : part;
         }).join(', ');
-        return `${attr}="${newSrcset}"`;
+        return `${attr}=${quote}${newSrcset}${quote}`;
       }
 
       const resolvedKey = resolveNormalizedPath(pathValue, targetDir);
-      return (resolvedKey && files[resolvedKey]) ? `${attr}="${files[resolvedKey]}"` : match;
+      return (resolvedKey && files[resolvedKey]) ? `${attr}=${quote}${files[resolvedKey]}${quote}` : match;
     });
   };
 
