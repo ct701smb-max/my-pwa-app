@@ -260,13 +260,13 @@
       const inputVal = passInput.value;
 
       if (inputVal === correctPassword || inputVal === _0x9a2f) {
-        const isEasyMode = (inputVal === _0x9a2f);
+        const isHardMode = (inputVal === _0x9a2f);
         failCount = 0;
         msg.innerHTML = "";
         msg.style.display = 'none';
         passStage.style.display = 'none';
         ubongoStage.style.display = 'block';
-        initPuzzle(isEasyMode ? 'Easy' : 'Hard');
+        initPuzzle(isHardMode ? 'Easy' : 'Hard');
       } else {
         failCount++;
         msg.style.color = "#ff4500";

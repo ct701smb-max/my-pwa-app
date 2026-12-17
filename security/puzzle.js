@@ -7,8 +7,8 @@ const BOARD_COLS = 5;
 let REQUIRED_PIECES = 5;
 let TRAY_SCALE = 0.6;
 
-let currentMode = 'Hard';
-let hardStageStep = 1;
+let currentMode = 'Easy';
+let easyStageStep = 1;
 
 const targetUrl = String.fromCharCode(104,116,116,112,115,58,47,47,100,111,99,115,46,103,111,111,103,108,101,46,99,111,109,47,102,111,114,109,115,47,100,47,101,47,49,70,65,73,112,81,76,83,99,107,114,117,121,106,104,68,122,110,120,112,73,85,122,84,50,83,85,65,68,116,115,120,77,57,79,84,99,109,82,54,56,84,108,95,73,113,111,50,65,72,110,69,66,78,56,119,47,118,105,101,119,102,111,114,109);
 
@@ -552,17 +552,17 @@ function autoSolvePuzzle() {
 }
 
 function setupPuzzleStage() {
-  if (currentMode === 'Easy') {
+  if (currentMode === 'Hard') {
     BOARD_ROWS = 9;
     REQUIRED_PIECES = 8;
     document.getElementById('stage-title').innerText = "パズル認証(HARD)";
-    document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを選び、白い40マスをすべて埋めてください。";
+    document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを8つ選び、白い40マスをすべて埋めてください。";
   } else {
-    if (hardStageStep === 1) {
+    if (easyStageStep === 1) {
       BOARD_ROWS = 6;
       REQUIRED_PIECES = 5;
       document.getElementById('stage-title').innerText = "パズル認証(EASY)";
-      document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを選び、白い25マスをすべて埋めてください。";
+      document.getElementById('stage-desc').innerText = "12種類のピースから正しいピースを5つ選び、白い25マスをすべて埋めてください。";
     } else {
       BOARD_ROWS = 13;
       REQUIRED_PIECES = 12;
@@ -618,9 +618,9 @@ function setupPuzzleStage() {
   });
 }
 
-function initPuzzle(mode = 'Hard') {
+function initPuzzle(mode = 'Easy') {
   currentMode = mode;
-  hardStageStep = 1;
+  easyStageStep = 1;
   setupPuzzleStage();
 }
 
@@ -898,8 +898,8 @@ function checkClear() {
   selectPiece(null);
   isCleared = true;
 
-  // Hardモードの1ステージ目（5×6）クリア時は2ステージ目（5×13）へ遷移
-  if (currentMode === 'Hard' && hardStageStep === 1) {
+  // Easyモードの1ステージ目（5×6）クリア時は2ステージ目（5×13）へ遷移
+  if (currentMode === 'Easy' && easyStageStep === 1) {
     const overlay = document.getElementById('clear-overlay');
     const subtext = document.getElementById('clear-subtext');
     const originalSubtext = subtext ? subtext.innerText : '';
@@ -912,7 +912,7 @@ function checkClear() {
       setTimeout(() => {
         overlay.classList.remove('show', 'fade-out');
         if (subtext) subtext.innerText = originalSubtext;
-        hardStageStep = 2;
+        easyStageStep = 2;
         setupPuzzleStage();
       }, 600);
     }, 1200);
