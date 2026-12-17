@@ -125,7 +125,7 @@ const TAG_DATA = {
       icon: "fa-solid fa-terminal",
       items: [
         { label: "コメント", title: "JSコメント", code: '// コメント' },
-        { label: "log", title: "コンソール出力", code: 'console.log($0);' },
+        { label: "log", title: "コンソール出力", code: 'console.log("Web Studio Initialized!"$0);' },
         { label: "const", title: "定数定義", code: 'const $0 = ;' },
         { label: "let", title: "変数定義", code: 'let $0 = ;' },
         { label: "function", title: "関数定義", code: 'function $0() {\n  \n}' },
