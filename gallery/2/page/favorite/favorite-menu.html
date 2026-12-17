@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #0055ff;        /* より鮮やかなブルー */
+      --primary-dark: #003db3;
+      --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      --card-bg: #ffffff;
+      --text-main: #2d3436;
+      --text-sub: #636e72;
+      --border-color: #dfe6e9;
+      --column-gap: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font-family: "Inter", "Hiragino Sans", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .menu {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      background-color: var(--card-bg);
+      border-radius: 16px; /* 角を丸くしてモダンに */
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05), 0 20px 48px rgba(0,0,0,0.05);
+      padding: 40px;
+      box-sizing: border-box;
+    }
+
+    .menu h3 {
+      margin: 0 0 32px 0;
+      font-size: 1.6em;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      letter-spacing: -0.02em;
+    }
+
+    .menu h3::before {
+      content: "";
+      width: 6px;
+      height: 28px;
+      background: var(--primary);
+      margin-right: 15px;
+      border-radius: 10px;
+    }
+
+    /* レイアウト構造 */
+    .row-container {
+      display: flex;
+      gap: var(--column-gap);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .row-container > li {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 上部ボタン列 */
+    .class-row {
+      margin-bottom: 24px;
+    }
+
+    .class-row a {
+      text-decoration: none;
+      color: var(--primary);
+      background-color: #fff;
+      border: 2px solid var(--primary);
+      display: block;
+      padding: 14px 5px;
+      text-align: center;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95em;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .class-row a:hover {
+      background-color: var(--primary);
+      color: #fff;
+      transform: translateY(-3px); /* 浮き上がるアニメーション */
+      box-shadow: 0 4px 12px rgba(0,85,255,0.2);
+    }
+
+    /* アコーディオン・トグル */
+    .class-selection {
+      border-top: 1px solid var(--border-color);
+      padding-top: 24px;
+      margin-bottom: 40px;
+    }
+
+    .toggle {
+      text-decoration: none;
+      color: var(--text-main);
+      display: block;
+      padding: 15px 20px;
+      background-color: #f8fafd;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-weight: 700;
+      position: relative;
+      font-size: 1em;
+      transition: all 0.2s ease;
+    }
+
+    .toggle:hover {
+      background-color: #edf2f7;
+      border-color: var(--primary);
+    }
+
+    .toggle.active {
+      background-color: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      border-radius: 10px 10px 0 0;
+    }
+
+    .toggle::after {
+      content: "↓";
+      position: absolute;
+      right: 20px;
+      font-size: 0.8em;
+      transition: transform 0.3s;
+    }
+
+    .toggle.active::after {
+      transform: rotate(180deg);
+    }
+
+    /* サブメニュー（名簿リスト） */
+    .submenu {
+      max-height: 0;
+      overflow-y: auto;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+    }
+
+    .submenu.open {
+      max-height: 320px;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .submenu a {
+      display: flex;
+      align-items: center;
+      padding: 10px 15px;
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 0.88em;
+      border-bottom: 1px solid #f1f3f5;
+      transition: all 0.1s;
+    }
+
+    .submenu a:hover {
+      background-color: #f0f7ff;
+      color: var(--primary);
+      padding-left: 20px; /* ホバー時に少し右に動く */
+    }
+
+    .st-num {
+      width: 32px;
+      font-weight: 800;
+      color: #ced4da;
+      font-family: "Monaco", monospace;
+    }
+
+    .st-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* フッター：よりスッキリと */
+    .footer-links {
+      margin-top: 20px;
+      padding: 24px 0 0 0;
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-sub);
+      font-size: 0.9em;
+      font-weight: 500;
+      padding: 8px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a::before {
+      content: "📁";
+      margin-right: 10px;
+      font-size: 1.1em;
+      opacity: 0.7;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* スクロールバーのカスタマイズ */
+    .submenu::-webkit-scrollbar {
+      width: 6px;
+    }
+    .submenu::-webkit-scrollbar-thumb {
+      background: #e2e8f0;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="menu">
+    <h3>お気に入りまとめ</h3>
+
+    <ul class="row-container class-row">
+      <li><a href="../../web.html" target="my-window">クイズ</a></li>
+      <li><a href="favorite-top.html" target="main-frame">お気に入り</a></li> 
+    </ul>
+
+    <ul class="row-container class-selection">
+      <li>
+        <a href="#" class="toggle" onclick="toggleMenu('menu1', this); return false;">２年１組</a>
+        <div id="menu1" class="submenu">
+          <script>
+            const names21 = ["秋山", "足立", "石井", "伊藤", "今村", "大木", "岡本", "岡山", "奥野", "織田", "蛾家", "加藤", "記虎", "佐藤", "柴田", "下和佐", "武田", "谷口", "爲季", "中濱", "中村", "西山", "橋口", "長谷川", "日野", "福永", "藤林", "三谷", "宮本", "森本", "山下", "山田", "山村", "横木", "岡田"];
+            for (let i = 1; i <= 35; i++) {
+              let num = ("0" + i).slice(-2);
+              let studentName = names21[i - 1] || "（未登録）";
+              document.write(`
+                <a href="./2-1/21${num}/favorite/index.html" target="main-frame">
+                  <span class="st-num">${num}</span>
+                  <span class="st-name">${studentName}</span>
+                </a>
+              `);
+            }
+          </script>
+        </div>
+      </li>
+
+      <li>
+        <a href="#" class="toggle" onclick="toggleMenu('menu2', this); return false;">２年２組</a>
+        <div id="menu2" class="submenu">
+          <script>
+            const names22 = ["石井", "伊藤", "江川", "圓越", "太田", "岡野", "奥野", "鉛口", "北村", "柴田", "末武", "孫", "田中", "田宮", "辻󠄀", "中尾", "長田", "中山", "堀", "松原", "松村", "南", "宮浦", "宮崎", "宮前", "森山", "谷戸", "柳", "山口", "山入端", "山村", "依藤", "若狭", "水原"];
+            for (let i = 1; i <= 35; i++) {
+              let num = ("0" + i).slice(-2);
+              let studentName = names22[i - 1] || "（未登録）";
+              document.write(`
+                <a href="./2-2/22${num}/favorite/index.html" target="main-frame">
+                  <span class="st-num">${num}</span>
+                  <span class="st-name">${studentName}</span>
+                </a>
+              `);
+            }
+          </script>
+        </div>
+      </li>
+
+      <li>
+        <a href="#" class="toggle" onclick="toggleMenu('menu3', this); return false;">２年３組</a>
+        <div id="menu3" class="submenu">
+          <script>
+            const names23 = ["𫝆仲", "植嶋", "江頭", "大城", "奥村", "金山", "川瀬", "神田", "金城", "小園", "坂井", "坂口", "阪本", "佐々木", "芝本","提中", "髙江洲", "髙田", "多田", "忠海", "辻󠄀井", "出向井", "寺本", "中川", "中島", "中村", "久田", "村上", "村田", "森岡", "薮中", "山岸", "湯本", "若狭", "水原"];
+            for (let i = 1; i <= 35; i++) {
+              let num = ("0" + i).slice(-2);
+              let studentName = names23[i - 1] || "（未登録）";
+              document.write(`
+                <a href="./2-3/23${num}/favorite/index.html" target="main-frame">
+                  <span class="st-num">${num}</span>
+                  <span class="st-name">${studentName}</span>
+                </a>
+              `);
+            }
+          </script>
+        </div>
+      </li>
+    </ul>
+      
+    <ul class="footer-links">
+      <li><a href="../temp/quiz/index.html" target="main-frame">HTMLクイズ</a></li>
+      <li><a href="../temp/HTMLクイズ.pdf" target="main-frame">クイズ解説</a></li>
+      <li><a href="../temp/プログラミング.pdf" target="main-frame">プログラミング</a></li>
+      <li><a href="../temp/キーボードガイド.pdf" target="main-frame">キーボードガイド.pdf</a></li>
+    </ul>
+  </div>
+
+  <script>
+    function toggleMenu(id, link) {
+      const submenu = document.getElementById(id);
+      
+      // 他のメニューを閉じるとより洗練されて見えます（必要なら有効化）
+      /*
+      document.querySelectorAll('.submenu').forEach(s => {
+        if(s.id !== id) {
+          s.classList.remove('open');
+          s.previousElementSibling.classList.remove('active');
+        }
+      });
+      */
+
+      submenu.classList.toggle('open');
+      link.classList.toggle('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.addEventListener('click', function (e) {
+        const link = e.target.closest('a[target="main-frame"]');
+        if (!link) return;
+        window.parent.postMessage({ action: 'closeMenu' }, '*');
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+        
+        
