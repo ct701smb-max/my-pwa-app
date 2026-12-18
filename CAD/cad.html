@@ -52,8 +52,7 @@
   <!--3D木工デザイナー ロゴ-->
   <div class="brand-logo-container" onclick="window.location.reload()" style="cursor: pointer;">
     <h2><a href="../index.html" class="btn-real-dent" aria-label="ホーム"><i class="fa fa-home" aria-hidden="true"></i></a></h2>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 80" width="100%" height="100%">
-      <!-- （※SVGの中身は変更なしのため省略） -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 80" width="100%" height="100%">
       <defs>
         <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#E6C280" />
@@ -77,10 +76,10 @@
         <line x1="30" y1="65" x2="40" y2="65" stroke="#FFFFFF" stroke-width="1.5" />
         <line x1="35" y1="60" x2="35" y2="70" stroke="#FFFFFF" stroke-width="1.5" />
       </g>
-      <text x="80" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif" font-size="38" font-weight="900" fill="url(#blueGrad)" letter-spacing="1">3D</text>
-      <text x="140" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="34" font-weight="800" fill="#5C3A21" letter-spacing="4">木工</text>
-      <text x="225" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="30" font-weight="600" fill="#4A5568" letter-spacing="3">デザイナー</text>
-      <text x="82" y="72" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#A0AEC0" letter-spacing="4.5">3D WOODWORK DESIGNER</text>
+      <text x="82" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif" font-size="38" font-weight="900" fill="url(#blueGrad)" letter-spacing="2">3D</text>
+      <text x="150" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="34" font-weight="800" fill="#5C3A21" letter-spacing="6">木工</text>
+      <text x="244" y="52" font-family="'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif" font-size="30" font-weight="600" fill="#4A5568" letter-spacing="6">デザイナー</text>
+      <text x="84" y="72" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#A0AEC0" letter-spacing="8.2">3D WOODWORK DESIGNER</text>
     </svg>
   </div>
 </div>
@@ -610,14 +609,16 @@
 
     <div class="zoom-hole-add-row">
         <!-- 円形穴の追加 -->
-        <div class="zoom-hole-inline-row">
-            <span class="zoom-field-lbl" data-ja="径Φ:" data-en="Dia:">径Φ:</span>
-            <div class="zoom-spin-group">
-                <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-dia-in" data-step="5">－</button>
-                <input type="number" id="zoom-hole-dia-in" value="40" min="1">
-                <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-dia-in" data-step="5">＋</button>
+        <div class="zoom-hole-rect-add-box">
+            <div class="zoom-hole-inline-row">
+                <span class="zoom-field-lbl" data-ja="径Φ:" data-en="Dia:">径Φ:</span>
+                <div class="zoom-spin-group">
+                    <button type="button" class="zoom-spin-btn dec" data-target="zoom-hole-dia-in" data-step="5">－</button>
+                    <input type="number" id="zoom-hole-dia-in" value="40" min="1">
+                    <button type="button" class="zoom-spin-btn inc" data-target="zoom-hole-dia-in" data-step="5">＋</button>
+                </div>
             </div>
-            <button id="zoom-add-circle-btn" class="zoom-mini-btn add-circle" data-ja="⭕ 追加" data-en="⭕ Add">⭕ 追加</button>
+            <button id="zoom-add-circle-btn" class="zoom-mini-btn add-circle full-btn" data-ja="⭕ 丸穴を追加" data-en="⭕ Add Circle">⭕ 丸穴を追加</button>
         </div>
 
         <!-- 四角穴の追加（1箇所目：幅W・奥行Dを横並び） -->
