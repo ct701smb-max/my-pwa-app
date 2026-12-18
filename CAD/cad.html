@@ -6,6 +6,36 @@
   <link href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" rel="stylesheet">
   <link rel="stylesheet" href="cad.css">
   <title>3D木工デザイナー</title>
+    <!--更新日：2026年12月18日-->
+<!--==========３Ｄ木工デザイナーの機能==========
+    ・板材、丸棒、角材の追加
+    ・材料のサイズ変更・コピー・削除
+        ※板のサイズは1mm〜2000mmまで可能
+    ・材料の位置移動、回転
+    ・スナップ機能（カドを指定してくっつける）
+    ・面取り（直線・曲線）材料の四隅加工可・サイズ調整可・削除可(丸棒は面取り不可)
+    ・穴あけ（円・四角形）サイズ調整・位置移動可・選択および全削除可
+    ・２Ｄ編集による自由変形
+    ・表示形式の変更（寸法表示・視点リセット・半透明化）
+    ・保存（JSON形式でのデータ保存・読込）
+    ・PNG形式での画像出力（プレビューあり）
+    ・木取り図を画像出力（プレビューあり）
+    ・レポート作成（学年・組・番号・名前を入力）・提出
+  　・作品集の閲覧
+    ・PDF出力（上記の項目＋日付・制作物の図・使用した材料リスト・木取り図）
+    ・戻る、進むボタンの実装
+    ・日本語／英語表記の切り替え機能
+    ・使い方ガイドあり
+    ====================================================-->
+
+    <!--初期値の設定　使用教材により変更可-->
+    <!--====================================================
+    以下のキーワードでスクリプト（JSコード内）を検索してください。
+    （Ctrl + F）
+    ・【板材 (board)】の初期値
+    ・【丸棒 (cylinder)】の初期値
+    ・【角材 (square)】の初期値
+    ====================================================-->
   <script type="importmap">
     {
       "imports": {
@@ -111,6 +141,7 @@
   </div>
 <div class="size-section">
   <div class="size-field" id="row-width">
+      <!--【板材 (board)】の初期値-->
     <label for="width" id="lbl-width" data-ja="幅 (W)" data-en="Width (W)">幅 (W)</label>
     <input type="number" id="width" value="300"> </div>
   <div class="size-field" id="row-depth">
@@ -439,9 +470,6 @@
     <canvas id="free-2d-canvas" class="free-2d-canvas" width="280" height="100"></canvas>
 </div>
 
-<div class="processing-container m-bottom-12" style="border: 1px dashed var(--purple-main); padding: 10px; border-radius: 8px; background: var(--purple-bg);">
-    <button id="open-workspace-btn" class="btn-block commit-btn" data-ja="🚀 特別な作業場を開く" data-en="🚀 Open a special workshop" style="margin-bottom: 0;">🚀 特別な作業場を開く</button>
-</div>
 
 </div> 
 
@@ -543,7 +571,7 @@
   <span class="notice-mini-icon">⏳</span>
   <p class="notice-mini-text" data-ja="提出したデータが作品集に反映されるまで、少し時間がかかる場合があります。" data-en="It may take a little while for submitted data to appear in the gallery.">提出したデータが作品集に反映されるまで、少し時間がかかる場合があります。</p>
 </div>
-<a href="./gallery/gallery.html" rel="noopener noreferrer" class="gallery-link-btn" id="gallery-btn" data-ja="🎨 みんなの作品集を見る" data-en="🎨 View Student Gallery">🎨 みんなの作品集を見る</a>          
+<a href="./gallery/gallery.html" target="_blank" rel="noopener noreferrer" class="gallery-link-btn" id="gallery-btn" data-ja="🎨 みんなの作品集を見る" data-en="🎨 View Student Gallery">🎨 みんなの作品集を見る</a>          
 </div>    
     </div>
 
@@ -1630,6 +1658,7 @@
       if (lblWidth) lblWidth.textContent = msg('長さ (L)', 'Length (L)');
       if (lblHeight) lblHeight.textContent = msg('直径 (Φ)', 'Diameter (Φ)');
       if (changeValues) {
+          //【丸棒 (cylinder)】の初期値
         $('width').value = '160';
         $('height').value = '50';
         $('depth').value = '50';
@@ -1641,7 +1670,9 @@
       if (lblHeight) lblHeight.textContent = msg('厚さ (T)', 'Thickness (T)');
       if (changeValues) {
         if (selectedShape === 'board') {
+            //【板材 (board)】の初期値
           $('width').value = '300'; $('depth').value = '160'; $('height').value = '15';
+            //【角材 (square)】の初期値
         } else if (selectedShape === 'square') {
           $('width').value = '330'; $('depth').value = '40'; $('height').value = '15';
         }
@@ -4104,7 +4135,7 @@
       showPreviewModal({
         titleText: msg('出力プレビュー', 'Output Preview'),
         pages: [dataUrl],
-        downloadLabel: msg('このまま保存する', 'Download'),
+        downloadLabel: msg('保存する', 'Download'),
         onDownload: () => triggerDownload(dataUrl, `capture-${Date.now()}.png`)
       });
     } catch (error) {
@@ -4440,8 +4471,8 @@
         ? msg(`📢 全 ${totalPages} ページの木取り図がZIPファイルとしてまとめて保存されます。`, `📢 Total ${totalPages} pages will be downloaded together as a ZIP file.`)
         : '',
       downloadLabel: totalPages === 1
-        ? msg('このまま画像を保存する', 'Download PNG')
-        : msg('このままZIPを保存する', 'Download ZIP'),
+        ? msg('画像を保存する', 'Download PNG')
+        : msg('ZIPを保存する', 'Download ZIP'),
       onDownload: async () => {
         if (totalPages === 1) {
           triggerDownload(pageDataUrls[0], `kidori_zu_${fileBaseName}.png`);
@@ -4675,7 +4706,7 @@
           `📢 全 ${totalPdfPages} ページのレポートPDFが作成されます（保存名: ${fileName}）`,
           `📢 Total ${totalPdfPages} page(s) will be saved as: ${fileName}`
         ),
-        downloadLabel: msg('このままPDFを保存する', 'Download PDF'),
+        downloadLabel: msg('PDFを保存する', 'Download PDF'),
         onDownload: () => triggerDownload(pdfDataUri, fileName)
       });
     } catch (error) {
