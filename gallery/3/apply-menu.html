@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R◯年度 〇〇中 3年生 Webアプリ開発研究所</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent-cyan: #06b6d4;
+            --secondary-color: #475569;
+            --secondary-hover: #334155;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #0f172a;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 開発研究所風ヘッダー */
+        .lab-header {
+            position: relative;
+            background-color: #0f172a;
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #f8fafc;
+            padding: 36px 24px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+            border: 1px solid #1e293b;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .lab-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #06b6d4, #3b82f6, #06b6d4);
+        }
+
+        .lab-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            color: #38bdf8;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .lab-header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: #ffffff;
+        }
+
+        .lab-subtitle {
+            margin: 10px 0 0;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            letter-spacing: 0.08em;
+        }
+
+        /* クラス切り替えタブ */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .tab-btn {
+            padding: 10px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            background-color: #0f172a;
+            border-color: #0f172a;
+            color: #38bdf8;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+        }
+
+        /* カードグリッド */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        /* パソコン画面（1024px以上）では5人分が横一列に並ぶ */
+        @media (min-width: 1024px) {
+            .app-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .app-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .app-card:not(.unsubmitted):hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(15, 23, 42, 0.12);
+            border-color: #93c5fd;
+        }
+
+        /* 未提出カードのスタイル */
+        .app-card.unsubmitted {
+            background-color: #f8fafc;
+            border-color: #e2e8f0;
+            opacity: 0.78;
+        }
+
+        /* Webアプリ プレビュー（縮小iframe）コンテナ */
+        .preview-container {
+            width: 100%;
+            height: 150px;
+            background-color: #e2e8f0;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* 未提出時のプレビューエリア */
+        .preview-container.unsubmitted {
+            cursor: not-allowed;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .no-submission-text {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #64748b;
+            letter-spacing: 0.08em;
+        }
+
+        /* 実際のWebページを縮小して表示するiframe */
+        .preview-iframe {
+            width: 400%;
+            height: 400%;
+            transform: scale(0.25);
+            transform-origin: 0 0;
+            border: none;
+            pointer-events: none;
+            background-color: #ffffff;
+        }
+
+        /* タップ用の透明オーバーレイ */
+        .preview-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .preview-overlay span {
+            background-color: rgba(15, 23, 42, 0.88);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .preview-container:not(.unsubmitted):hover .preview-overlay {
+            background: rgba(15, 23, 42, 0.25);
+        }
+
+        .preview-container:not(.unsubmitted):hover .preview-overlay span {
+            opacity: 1;
+        }
+
+        .card-body {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+
+        .student-info {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .student-name {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+
+        .app-card.unsubmitted .student-name {
+            color: #94a3b8;
+        }
+
+        .folder-info {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 7px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-spec {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-spec:hover:not(:disabled) {
+            background-color: var(--secondary-hover);
+        }
+
+        .action-btn:disabled {
+            background-color: #cbd5e1;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* モーダル表示（基本：PDF用） */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.88);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            width: 90%;
+            height: 90%;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        /* Webアプリ実行時：画面いっぱいのフルスクリーンモーダル */
+        .modal.fullscreen .modal-content {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+        }
+
+        .modal-header {
+            padding: 10px 20px;
+            background-color: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #06b6d4;
+        }
+
+        .modal-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .close-btn {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .close-btn:hover {
+            background-color: #dc2626;
+        }
+
+        .modal-body {
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        .modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="lab-header">
+            <div class="lab-meta">
+                <span class="status-dot"></span>
+                <span>SYSTEM: ONLINE // R&amp;D ARCHIVE</span>
+            </div>
+            <h1>R◯年度 〇〇中 3年生 Webアプリ開発研究所</h1>
+            <p class="lab-subtitle">// STUDENT APPLICATION &amp; SPECIFICATION SHOWCASE</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchClass(1)">3年1組</button>
+            <button class="tab-btn" onclick="switchClass(2)">3年2組</button>
+            <button class="tab-btn" onclick="switchClass(3)">3年3組</button>
+        </div>
+
+        <div id="app-grid" class="app-grid"></div>
+    </div>
+
+    <!-- 共通モーダル -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle" class="modal-title">表示タイトル</span>
+                <button class="close-btn" onclick="closeModal()">閉じる &times;</button>
+            </div>
+            <div id="modalBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 設定エリア
+        // ==========================================
+        const baseFolder = "apply";        // 大元のフォルダ名
+        const appFileName = "index.html";  // Webアプリのファイル名
+        const specPdfName = "spec.pdf";    // 仕様書PDFのファイル名
+
+        // 生徒名リストの設定（3年1組〜3組）
+        // ※「"提出なし"」または未記入の番号は未提出扱いになり、モーダルが開かなくなります
+        const studentNames = {
+            31: {
+                "01": "サンプル",
+                "02": "",
+                "03": "",
+                "04": "",
+                "05": "",
+                "06": "",
+                "07": "",
+                "08": "",
+                "09": "",
+                "10": "",
+                "11": "",
+                "12": "",
+                "13": "",
+                "14": "",
+                "15": "",
+                "16": "",
+                "17": "",
+                "18": "",
+                "19": "",
+                "20": "",
+                "21": "",
+                "22": "",
+                "23": "",
+                "24": "",
+                "25": "",
+                "26": "",
+                "27": "",
+                "28": "",
+                "29": "",
+                "30": "",
+                "31": "",
+                "32": "",
+                "33": "",
+                "34": "",
+                "35": ""
+            },
+            32: {
+                "01": "",
+                "02": "",
+                "03": "",
+                "04": "",
+                "05": "",
+                "06": "",
+                "07": "",
+                "08": "",
+                "09": "",
+                "10": "",
+                "11": "",
+                "12": "",
+                "13": "",
+                "14": "",
+                "15": "",
+                "16": "",
+                "17": "",
+                "18": "",
+                "19": "",
+                "20": "",
+                "21": "",
+                "22": "",
+                "23": "",
+                "24": "",
+                "25": "",
+                "26": "",
+                "27": "",
+                "28": "",
+                "29": "",
+                "30": "",
+                "31": "",
+                "32": "",
+                "33": "",
+                "34": "",
+                "35": ""
+            },
+            33: {
+                "01": "",
+                "02": "",
+                "03": "",
+                "04": "",
+                "05": "",
+                "06": "",
+                "07": "",
+                "08": "",
+                "09": "",
+                "10": "",
+                "11": "",
+                "12": "",
+                "13": "",
+                "14": "",
+                "15": "",
+                "16": "",
+                "17": "",
+                "18": "",
+                "19": "",
+                "20": "",
+                "21": "",
+                "22": "",
+                "23": "",
+                "24": "",
+                "25": "",
+                "26": "",
+                "27": "",
+                "28": "",
+                "29": "",
+                "30": "",
+                "31": "",
+                "32": "",
+                "33": "",
+                "34": "",
+                "35": ""
+            }
+        };
+        // ==========================================
+
+        let currentClass = 1;
+
+        // リスト描画処理
+        function renderList(targetClass) {
+            const grid = document.getElementById('app-grid');
+            grid.innerHTML = '';
+
+            const classFolder = `3-${targetClass}`;     // 3-1, 3-2, 3-3
+            const classCode = `3${targetClass}`;        // 31, 32, 33
+            const classStudentMap = studentNames[classCode] || {};
+
+            for (let i = 1; i <= 35; i++) {
+                const studentNum = String(i).padStart(2, '0');
+                const studentId = `${classCode}${studentNum}`; // 3101 〜 3335
+                const rawName = classStudentMap[studentNum];
+
+                // 未提出判定（未登録、空文字、"提出なし" の場合）
+                const isUnsubmitted = !rawName || rawName === "提出なし" || rawName.trim() === "";
+                const studentName = isUnsubmitted ? "提出なし" : rawName;
+
+                // パス生成：apply/3-1/3101/index.html と spec.pdf
+                const folderPath = `${baseFolder}/${classFolder}/${studentId}`;
+                const appPath = `${folderPath}/${appFileName}`;
+                const pdfPath = `${folderPath}/${specPdfName}`;
+
+                const card = document.createElement('div');
+                card.className = isUnsubmitted ? 'app-card unsubmitted' : 'app-card';
+
+                if (isUnsubmitted) {
+                    // 未提出の場合：プレビュー無効・仕様書ボタン無効
+                    card.innerHTML = `
+                        <div class="preview-container unsubmitted">
+                            <span class="no-submission-text">NO DATA</span>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <div class="student-info">3年${targetClass}組 ${i}番</div>
+                                <div class="student-name">${studentName}</div>
+                                <div class="folder-info">${folderPath}/</div>
+                            </div>
+                            <div class="btn-group">
+                                <button class="action-btn btn-spec" disabled>仕様書</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // 提出済みの場合：プレビュー表示・モーダル有効
+                    card.innerHTML = `
+                        <div class="preview-container" onclick="openAppModal('${appPath}', '3年${targetClass}組 ${i}番 ${studentName} のWebアプリ')">
+                            <iframe class="preview-iframe" src="${appPath}" loading="lazy" tabindex="-1"></iframe>
+                            <div class="preview-overlay">
+                                <span>アプリを実行する</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <div class="student-info">3年${targetClass}組 ${i}番</div>
+                                <div class="student-name">${studentName}</div>
+                                <div class="folder-info">${folderPath}/</div>
+                            </div>
+                            <div class="btn-group">
+                                <button class="action-btn btn-spec" onclick="openPdfModal('${pdfPath}', '3年${targetClass}組 ${i}番 ${studentName} の仕様書')">仕様書</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                grid.appendChild(card);
+            }
+        }
+
+        // タブ切り替え
+        function switchClass(classNum) {
+            currentClass = classNum;
+            document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === classNum);
+            });
+            renderList(classNum);
+        }
+
+        // Webアプリを画面いっぱいのモーダルで開く
+        function openAppModal(appPath, titleText) {
+            const modal = document.getElementById('viewModal');
+            const modalBody = document.getElementById('modalBody');
+            const title = document.getElementById('modalTitle');
+
+            modal.classList.add('fullscreen');
+            modalBody.innerHTML = `<iframe src="${appPath}"></iframe>`;
+            title.textContent = titleText;
+            modal.classList.add('open');
+        }
+
+        // 仕様書（PDF）をモーダルで開く
+        function openPdfModal(pdfPath, titleText) {
+            const modal = document.getElementById('viewModal');
+            const modalBody = document.getElementById('modalBody');
+            const title = document.getElementById('modalTitle');
+
+            modal.classList.remove('fullscreen');
+            modalBody.innerHTML = `<iframe src="${pdfPath}"></iframe>`;
+            title.textContent = titleText;
+            modal.classList.add('open');
+        }
+
+        // モーダルを閉じる
+        function closeModal() {
+            const modal = document.getElementById('viewModal');
+            const modalBody = document.getElementById('modalBody');
+            modal.classList.remove('open');
+            modal.classList.remove('fullscreen');
+            modalBody.innerHTML = '';
+        }
+
+        // モーダルの外側（黒背景部分）をクリックしたときに閉じる
+        document.getElementById('viewModal').addEventListener('click', (e) => {
+            if (e.target.id === 'viewModal') {
+                closeModal();
+            }
+        });
+
+        // Escキーを押したときに閉じる
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 初期表示（3年1組）
+        window.onload = () => {
+            renderList(1);
+        };
+    </script>
+</body>
+</html>
