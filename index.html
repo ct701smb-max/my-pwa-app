@@ -430,6 +430,35 @@
             </div>
             <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Webエディタ</span>
         </a>
+        
+        <!-- ソースコード解析 -->
+<a href="./editor/spec.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-2 group-hover:scale-110 transition">
+        <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="specGrad" x1="6" y1="8" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#0ea5e9" />
+                    <stop offset="100%" stop-color="#4f46e5" />
+                </linearGradient>
+            </defs>
+            <!-- コードブラケット < > -->
+            <path d="M12 16L5.5 24L12 32" stroke="url(#specGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M36 16L42.5 24L36 32" stroke="url(#specGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- 虫眼鏡レンズ（コード行を内包） -->
+            <circle cx="23" cy="22.5" r="9.5" fill="#eff6ff" stroke="url(#specGrad)" stroke-width="2.6" />
+            <path d="M18.5 19.5H24.5M18.5 22.8H27.5M18.5 26.1H23.2" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" />
+            <!-- 虫眼鏡の柄 -->
+            <path d="M30 29.5L37.5 37" stroke="url(#specGrad)" stroke-width="3.6" stroke-linecap="round" />
+            <!-- 解析ノード・ミニグラフ -->
+            <circle cx="11.5" cy="39.5" r="2" fill="#0ea5e9" />
+            <path d="M13.5 39.5H18L21 36.5H25.5" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="38.5" cy="10.5" r="2" fill="#0ea5e9" />
+            <path d="M34 14L36.8 11.8" stroke="#0ea5e9" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+    </div>
+    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">ソースコード解析</span>
+</a>
+
 
 <!-- セキュリティ -->
 <a href="./security/login1.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
