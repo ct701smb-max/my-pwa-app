@@ -29,7 +29,6 @@
             margin: 0 auto;
         }
 
-        /* 開発研究所風ヘッダー */
         .lab-header {
             position: relative;
             background-color: #0f172a;
@@ -102,7 +101,6 @@
             letter-spacing: 0.08em;
         }
 
-        /* クラス切り替えタブ */
         .tabs {
             display: flex;
             justify-content: center;
@@ -134,14 +132,12 @@
             box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
         }
 
-        /* カードグリッド */
         .app-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 18px;
         }
 
-        /* パソコン画面（1024px以上）では5人分が横一列に並ぶ */
         @media (min-width: 1024px) {
             .app-grid {
                 grid-template-columns: repeat(5, 1fr);
@@ -165,14 +161,12 @@
             border-color: #93c5fd;
         }
 
-        /* 未提出カードのスタイル */
         .app-card.unsubmitted {
             background-color: #f8fafc;
             border-color: #e2e8f0;
             opacity: 0.78;
         }
 
-        /* Webアプリ プレビュー（縮小iframe）コンテナ */
         .preview-container {
             width: 100%;
             height: 150px;
@@ -181,26 +175,25 @@
             overflow: hidden;
             cursor: pointer;
             border-bottom: 1px solid #e2e8f0;
-        }
-
-        /* 未提出時のプレビューエリア */
-        .preview-container.unsubmitted {
-            cursor: not-allowed;
-            background-color: #e2e8f0;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
+        .preview-container.unsubmitted {
+            cursor: not-allowed;
+        }
+
         .no-submission-text {
             font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: bold;
             color: #64748b;
             letter-spacing: 0.08em;
+            text-align: center;
+            padding: 0 8px;
         }
 
-        /* 実際のWebページを縮小して表示するiframe */
         .preview-iframe {
             width: 400%;
             height: 400%;
@@ -209,9 +202,11 @@
             border: none;
             pointer-events: none;
             background-color: #ffffff;
+            position: absolute;
+            top: 0;
+            left: 0;
         }
 
-        /* タップ用の透明オーバーレイ */
         .preview-overlay {
             position: absolute;
             top: 0;
@@ -309,7 +304,6 @@
             cursor: not-allowed;
         }
 
-        /* モーダル表示（基本：PDF用） */
         .modal {
             display: none;
             position: fixed;
@@ -339,7 +333,6 @@
             transition: all 0.2s;
         }
 
-        /* Webアプリ実行時：画面いっぱいのフルスクリーンモーダル */
         .modal.fullscreen .modal-content {
             width: 100%;
             height: 100%;
@@ -391,6 +384,8 @@
             border: none;
         }
     </style>
+    <!-- ZIP解凍用ライブラリ（JSZip） -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
 
@@ -413,7 +408,6 @@
         <div id="app-grid" class="app-grid"></div>
     </div>
 
-    <!-- 共通モーダル -->
     <div id="viewModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -429,156 +423,165 @@
         // 設定エリア
         // ==========================================
         const baseFolder = "apply";        // 大元のフォルダ名
-        const appFileName = "index.html";  // Webアプリのファイル名
+        const zipInnerFolder = "apply";    // ZIP内のフォルダ名
+        const appEntryFile = "index.html"; // ZIP内で開くHTMLファイル名
         const specPdfName = "spec.pdf";    // 仕様書PDFのファイル名
 
-        // 生徒名リストの設定（3年1組〜3組）
-        // ※「"提出なし"」または未記入の番号は未提出扱いになり、モーダルが開かなくなります
         const studentNames = {
             31: {
                 "01": "サンプル",
-                "02": "",
-                "03": "",
-                "04": "",
-                "05": "",
-                "06": "",
-                "07": "",
-                "08": "",
-                "09": "",
-                "10": "",
-                "11": "",
-                "12": "",
-                "13": "",
-                "14": "",
-                "15": "",
-                "16": "",
-                "17": "",
-                "18": "",
-                "19": "",
-                "20": "",
-                "21": "",
-                "22": "",
-                "23": "",
-                "24": "",
-                "25": "",
-                "26": "",
-                "27": "",
-                "28": "",
-                "29": "",
-                "30": "",
-                "31": "",
-                "32": "",
-                "33": "",
-                "34": "",
-                "35": ""
+                "02": "", "03": "", "04": "", "05": "", "06": "", "07": "", "08": "", "09": "", "10": "",
+                "11": "", "12": "", "13": "", "14": "", "15": "", "16": "", "17": "", "18": "", "19": "", "20": "",
+                "21": "", "22": "", "23": "", "24": "", "25": "", "26": "", "27": "", "28": "", "29": "", "30": "",
+                "31": "", "32": "", "33": "", "34": "", "35": ""
             },
             32: {
-                "01": "",
-                "02": "",
-                "03": "",
-                "04": "",
-                "05": "",
-                "06": "",
-                "07": "",
-                "08": "",
-                "09": "",
-                "10": "",
-                "11": "",
-                "12": "",
-                "13": "",
-                "14": "",
-                "15": "",
-                "16": "",
-                "17": "",
-                "18": "",
-                "19": "",
-                "20": "",
-                "21": "",
-                "22": "",
-                "23": "",
-                "24": "",
-                "25": "",
-                "26": "",
-                "27": "",
-                "28": "",
-                "29": "",
-                "30": "",
-                "31": "",
-                "32": "",
-                "33": "",
-                "34": "",
-                "35": ""
+                "01": "", "02": "", "03": "", "04": "", "05": "", "06": "", "07": "", "08": "", "09": "", "10": "",
+                "11": "", "12": "", "13": "", "14": "", "15": "", "16": "", "17": "", "18": "", "19": "", "20": "",
+                "21": "", "22": "", "23": "", "24": "", "25": "", "26": "", "27": "", "28": "", "29": "", "30": "",
+                "31": "", "32": "", "33": "", "34": "", "35": ""
             },
             33: {
-                "01": "",
-                "02": "",
-                "03": "",
-                "04": "",
-                "05": "",
-                "06": "",
-                "07": "",
-                "08": "",
-                "09": "",
-                "10": "",
-                "11": "",
-                "12": "",
-                "13": "",
-                "14": "",
-                "15": "",
-                "16": "",
-                "17": "",
-                "18": "",
-                "19": "",
-                "20": "",
-                "21": "",
-                "22": "",
-                "23": "",
-                "24": "",
-                "25": "",
-                "26": "",
-                "27": "",
-                "28": "",
-                "29": "",
-                "30": "",
-                "31": "",
-                "32": "",
-                "33": "",
-                "34": "",
-                "35": ""
+                "01": "", "02": "", "03": "", "04": "", "05": "", "06": "", "07": "", "08": "", "09": "", "10": "",
+                "11": "", "12": "", "13": "", "14": "", "15": "", "16": "", "17": "", "18": "", "19": "", "20": "",
+                "21": "", "22": "", "23": "", "24": "", "25": "", "26": "", "27": "", "28": "", "29": "", "30": "",
+                "31": "", "32": "", "33": "", "34": "", "35": ""
             }
         };
         // ==========================================
 
         let currentClass = 1;
+        // zipPath -> Promise<string(Blob URL)>
+        const zipIndexUrlCache = new Map();
 
-        // リスト描画処理
+        function normalizeZipPath(path) {
+            return path.replace(/\\/g, "/").replace(/^\.\/+/, "").replace(/^\/+/, "");
+        }
+
+        function guessMimeType(filename) {
+            const lower = filename.toLowerCase();
+            if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html; charset=utf-8";
+            if (lower.endsWith(".css")) return "text/css; charset=utf-8";
+            if (lower.endsWith(".js")) return "application/javascript; charset=utf-8";
+            if (lower.endsWith(".json")) return "application/json; charset=utf-8";
+            if (lower.endsWith(".svg")) return "image/svg+xml";
+            if (lower.endsWith(".png")) return "image/png";
+            if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+            if (lower.endsWith(".gif")) return "image/gif";
+            if (lower.endsWith(".webp")) return "image/webp";
+            if (lower.endsWith(".mp3")) return "audio/mpeg";
+            if (lower.endsWith(".wav")) return "audio/wav";
+            return "application/octet-stream";
+        }
+
+        // ZIP内の apply/index.html（または */apply/index.html）を探して Blob URL を返す
+        function loadIndexHtmlFromZip(zipPath) {
+            if (zipIndexUrlCache.has(zipPath)) {
+                return zipIndexUrlCache.get(zipPath);
+            }
+
+            const promise = (async () => {
+                const response = await fetch(zipPath);
+                if (!response.ok) {
+                    throw new Error(`ZIP取得失敗 (${response.status})`);
+                }
+                const buffer = await response.arrayBuffer();
+                const zip = await JSZip.loadAsync(buffer);
+
+                const targetRelPath = `${zipInnerFolder}/${appEntryFile}`;
+                const entries = Object.keys(zip.files).filter(name => !zip.files[name].dir);
+
+                let indexEntryName = entries.find(name => normalizeZipPath(name) === targetRelPath);
+                if (!indexEntryName) {
+                    indexEntryName = entries.find(name =>
+                        normalizeZipPath(name).endsWith("/" + targetRelPath)
+                    );
+                }
+                if (!indexEntryName) {
+                    throw new Error(`${targetRelPath} がZIP内に見つかりません`);
+                }
+
+                const baseDir = indexEntryName.includes("/")
+                    ? indexEntryName.slice(0, indexEntryName.lastIndexOf("/") + 1)
+                    : "";
+
+                // 同梱アセット（CSS/JS/画像など）を Blob URL 化
+                const assetUrlMap = new Map();
+                for (const entryName of entries) {
+                    if (entryName === indexEntryName) continue;
+                    const blob = await zip.files[entryName].async("blob");
+                    const mime = guessMimeType(entryName);
+                    const typedBlob = blob.type ? blob : new Blob([blob], { type: mime });
+                    const url = URL.createObjectURL(typedBlob);
+                    const relName = entryName.startsWith(baseDir)
+                        ? entryName.slice(baseDir.length)
+                        : entryName;
+                    assetUrlMap.set(normalizeZipPath(entryName), url);
+                    assetUrlMap.set(normalizeZipPath(relName), url);
+                }
+
+                let htmlText = await zip.files[indexEntryName].async("string");
+
+                // HTML内の src / href の相対パスを Blob URL に置換
+                htmlText = htmlText.replace(
+                    /(src|href)=["'](?!https?:\/\/|data:|blob:|#|\/\/)([^"']+)["']/gi,
+                    (match, attr, rawPath) => {
+                        const cleanPath = normalizeZipPath(rawPath.split("?")[0].split("#")[0]);
+                        const mappedUrl = assetUrlMap.get(cleanPath);
+                        return mappedUrl ? `${attr}="${mappedUrl}"` : match;
+                    }
+                );
+
+                const htmlBlob = new Blob([htmlText], { type: "text/html; charset=utf-8" });
+                return URL.createObjectURL(htmlBlob);
+            })();
+
+            zipIndexUrlCache.set(zipPath, promise);
+            return promise;
+        }
+
+        async function hydratePreviews() {
+            const frames = document.querySelectorAll("iframe[data-zip-src]");
+            for (const iframe of frames) {
+                const zipPath = iframe.getAttribute("data-zip-src");
+                const statusEl = iframe.parentElement.querySelector(".preview-status");
+                try {
+                    const blobUrl = await loadIndexHtmlFromZip(zipPath);
+                    iframe.src = blobUrl;
+                    if (statusEl) statusEl.remove();
+                } catch (err) {
+                    iframe.remove();
+                    if (statusEl) statusEl.textContent = "ZIP/HTML未検出";
+                }
+            }
+        }
+
         function renderList(targetClass) {
             const grid = document.getElementById('app-grid');
             grid.innerHTML = '';
 
-            const classFolder = `3-${targetClass}`;     // 3-1, 3-2, 3-3
-            const classCode = `3${targetClass}`;        // 31, 32, 33
+            const classFolder = `3-${targetClass}`;
+            const classCode = `3${targetClass}`;
             const classStudentMap = studentNames[classCode] || {};
 
             for (let i = 1; i <= 35; i++) {
                 const studentNum = String(i).padStart(2, '0');
-                const studentId = `${classCode}${studentNum}`; // 3101 〜 3335
+                const studentId = `${classCode}${studentNum}`;
                 const rawName = classStudentMap[studentNum];
 
-                // 未提出判定（未登録、空文字、"提出なし" の場合）
                 const isUnsubmitted = !rawName || rawName === "提出なし" || rawName.trim() === "";
                 const studentName = isUnsubmitted ? "提出なし" : rawName;
 
-                // パス生成：apply/3-1/3101/index.html と spec.pdf
-                const folderPath = `${baseFolder}/${classFolder}/${studentId}`;
-                const appPath = `${folderPath}/${appFileName}`;
-                const pdfPath = `${folderPath}/${specPdfName}`;
+                // 例: apply/3-1/3101/3101.zip
+                const studentFolder = `${baseFolder}/${classFolder}/${studentId}`;
+                const zipPath = `${studentFolder}/${studentId}.zip`;
+                // 仕様書: apply/3-1/3101/spec.pdf
+                const pdfPath = `${studentFolder}/${specPdfName}`;
 
                 const card = document.createElement('div');
                 card.className = isUnsubmitted ? 'app-card unsubmitted' : 'app-card';
 
                 if (isUnsubmitted) {
-                    // 未提出の場合：プレビュー無効・仕様書ボタン無効
                     card.innerHTML = `
                         <div class="preview-container unsubmitted">
                             <span class="no-submission-text">NO DATA</span>
@@ -587,7 +590,7 @@
                             <div>
                                 <div class="student-info">3年${targetClass}組 ${i}番</div>
                                 <div class="student-name">${studentName}</div>
-                                <div class="folder-info">${folderPath}/</div>
+                                <div class="folder-info">${zipPath}</div>
                             </div>
                             <div class="btn-group">
                                 <button class="action-btn btn-spec" disabled>仕様書</button>
@@ -595,10 +598,10 @@
                         </div>
                     `;
                 } else {
-                    // 提出済みの場合：プレビュー表示・モーダル有効
                     card.innerHTML = `
-                        <div class="preview-container" onclick="openAppModal('${appPath}', '3年${targetClass}組 ${i}番 ${studentName} のWebアプリ')">
-                            <iframe class="preview-iframe" src="${appPath}" loading="lazy" tabindex="-1"></iframe>
+                        <div class="preview-container" onclick="openAppModal('${zipPath}', '3年${targetClass}組 ${i}番 ${studentName} のWebアプリ')">
+                            <span class="no-submission-text preview-status">LOADING ZIP...</span>
+                            <iframe class="preview-iframe" data-zip-src="${zipPath}" tabindex="-1"></iframe>
                             <div class="preview-overlay">
                                 <span>アプリを実行する</span>
                             </div>
@@ -607,7 +610,7 @@
                             <div>
                                 <div class="student-info">3年${targetClass}組 ${i}番</div>
                                 <div class="student-name">${studentName}</div>
-                                <div class="folder-info">${folderPath}/</div>
+                                <div class="folder-info">${zipPath}</div>
                             </div>
                             <div class="btn-group">
                                 <button class="action-btn btn-spec" onclick="openPdfModal('${pdfPath}', '3年${targetClass}組 ${i}番 ${studentName} の仕様書')">仕様書</button>
@@ -618,9 +621,10 @@
 
                 grid.appendChild(card);
             }
+
+            hydratePreviews();
         }
 
-        // タブ切り替え
         function switchClass(classNum) {
             currentClass = classNum;
             document.querySelectorAll('.tab-btn').forEach((btn, index) => {
@@ -629,19 +633,26 @@
             renderList(classNum);
         }
 
-        // Webアプリを画面いっぱいのモーダルで開く
-        function openAppModal(appPath, titleText) {
+        async function openAppModal(zipPath, titleText) {
             const modal = document.getElementById('viewModal');
             const modalBody = document.getElementById('modalBody');
             const title = document.getElementById('modalTitle');
 
             modal.classList.add('fullscreen');
-            modalBody.innerHTML = `<iframe src="${appPath}"></iframe>`;
-            title.textContent = titleText;
+            title.textContent = `${titleText}（読み込み中...）`;
+            modalBody.innerHTML = `<div style="padding:24px;font-family:monospace;">Loading ${zipPath}...</div>`;
             modal.classList.add('open');
+
+            try {
+                const blobUrl = await loadIndexHtmlFromZip(zipPath);
+                title.textContent = titleText;
+                modalBody.innerHTML = `<iframe src="${blobUrl}"></iframe>`;
+            } catch (err) {
+                title.textContent = `${titleText}（エラー）`;
+                modalBody.innerHTML = `<div style="padding:24px;color:#b91c1c;">${zipPath} の読み込みに失敗しました: ${err.message}</div>`;
+            }
         }
 
-        // 仕様書（PDF）をモーダルで開く
         function openPdfModal(pdfPath, titleText) {
             const modal = document.getElementById('viewModal');
             const modalBody = document.getElementById('modalBody');
@@ -653,7 +664,6 @@
             modal.classList.add('open');
         }
 
-        // モーダルを閉じる
         function closeModal() {
             const modal = document.getElementById('viewModal');
             const modalBody = document.getElementById('modalBody');
@@ -662,21 +672,18 @@
             modalBody.innerHTML = '';
         }
 
-        // モーダルの外側（黒背景部分）をクリックしたときに閉じる
         document.getElementById('viewModal').addEventListener('click', (e) => {
             if (e.target.id === 'viewModal') {
                 closeModal();
             }
         });
 
-        // Escキーを押したときに閉じる
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeModal();
             }
         });
 
-        // 初期表示（3年1組）
         window.onload = () => {
             renderList(1);
         };
