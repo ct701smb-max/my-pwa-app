@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webソースコード仕様書ジェネレーター | 100% ブラウザ内処理</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip for client-side .zip extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* ドラッグオーバー時のスタイル */
+    .drop-active {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+    }
+
+    /* 簡易Markdownレンダリング用スタイル */
+    .md-preview h1 { font-size: 1.5rem; font-weight: 700; margin: 1.25rem 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 2px solid #e2e8f0; color: #0f172a; }
+    .md-preview h2 { font-size: 1.25rem; font-weight: 700; margin: 1.25rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid #e2e8f0; color: #1e293b; }
+    .md-preview h3 { font-size: 1.05rem; font-weight: 600; margin: 1rem 0 0.4rem; color: #334155; }
+    .md-preview p { margin: 0.4rem 0; color: #334155; line-height: 1.65; }
+    .md-preview ul { list-style: disc; padding-left: 1.5rem; margin: 0.4rem 0; color: #334155; }
+    .md-preview li { margin: 0.2rem 0; }
+    .md-preview code { background: #f1f5f9; color: #4f46e5; padding: 0.1rem 0.35rem; border-radius: 0.25rem; font-family: "JetBrains Mono", monospace; font-size: 0.85em; }
+    .md-preview table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.85rem; }
+    .md-preview th, .md-preview td { border: 1px solid #cbd5e1; padding: 0.45rem 0.65rem; text-align: left; }
+    .md-preview th { background: #f8fafc; font-weight: 600; color: #1e293b; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Webソースコード仕様書ジェネレーター</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">HTML / CSS / JS / 画像 / ZIP をブラウザ内で静的解析＆プレビュー</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- プライバシーバッジ -->
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="hidden md:inline">100% ブラウザ内処理・外部送信なし</span>
+          <span class="md:hidden">ローカル処理</span>
+        </span>
+
+        <!-- リセットボタン（解析後のみ表示） -->
+        <button id="btnReset" class="hidden px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          別のファイルを読む
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- 1. アップロード画面 -->
+    <section id="uploadSection" class="max-w-3xl mx-auto py-8 sm:py-12">
+      <div class="text-center mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight mb-3">
+          ソースコードをドロップするだけで、<br class="hidden sm:inline" />画面仕様書とプレビューを自動生成。
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          ファイルはサーバーに一切送信されません。機密性の高いプロジェクトでも安心してお使いいただけます。
+        </p>
+      </div>
+
+      <!-- ドロップゾーン -->
+      <div id="dropZone" class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-8 sm:p-12 text-center transition cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 shadow-sm">
+        <input type="file" id="fileInput" class="hidden" multiple accept=".html,.htm,.css,.js,.mjs,.json,.zip,.png,.jpg,.jpeg,.gif,.svg,.webp,.ico" />
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <p class="text-base font-semibold text-slate-800 mb-1">
+          ここにファイルまたはZIPをドラッグ＆ドロップ
+        </p>
+        <p class="text-sm text-slate-500 mb-5">
+          対応形式: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.html</code>
+          <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.css</code>
+          <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.js</code>
+          <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">.json</code>
+          <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">画像</code>
+          <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded text-xs font-medium">.zip</code>（複数ファイル可）
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" id="btnSelectFiles" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-xl shadow-sm transition">
+            ファイルを選択する
+          </button>
+        </div>
+      </div>
+
+      <!-- 解析機能の概要 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold text-indigo-600 mb-1">HTML 画面仕様 & プレビュー</div>
+          <p class="text-xs text-slate-600 leading-relaxed">メタ情報、見出し階層、フォーム項目、画像altチェックを抽出。CSS/JS/画像を結合したプレビュー表示にも対応。</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold text-indigo-600 mb-1">CSS スタイル仕様</div>
+          <p class="text-xs text-slate-600 leading-relaxed">外部CSSだけでなく、HTML内の <code class="bg-slate-100 px-1 rounded">&lt;style&gt;</code> タグも自動抽出して変数・色・メディアクエリを解析。</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200">
+          <div class="text-xs font-bold text-indigo-600 mb-1">JS ロジック仕様</div>
+          <p class="text-xs text-slate-600 leading-relaxed">外部JSだけでなく、HTML内の <code class="bg-slate-100 px-1 rounded">&lt;script&gt;</code> タグも自動抽出して関数・イベント・API通信を検出。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ローディング表示 -->
+    <section id="loadingSection" class="hidden max-w-md mx-auto py-20 text-center">
+      <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-sm font-medium text-slate-700" id="loadingText">ファイルを解析しています...</p>
+    </section>
+
+    <!-- 3. 解析結果ワークスペース -->
+    <section id="resultSection" class="hidden space-y-5">
+
+      <!-- アクションバー -->
+      <div class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-2 text-sm text-slate-600">
+          <span class="font-semibold text-slate-900" id="summaryProjectName">解析結果</span>
+          <span class="text-slate-300">|</span>
+          <span id="summaryFileCount" class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-medium">0 ファイル</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCopyMd" class="px-3 py-1.5 text-xs font-medium bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            Markdownをコピー
+          </button>
+          <button id="btnDownloadMd" class="px-3 py-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Markdown (.md) 保存
+          </button>
+        </div>
+      </div>
+
+      <!-- タブナビゲーション -->
+      <nav class="flex overflow-x-auto border-b border-slate-200 gap-1" id="tabNav">
+        <button data-tab="overview" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition">プロジェクト概要</button>
+        <button data-tab="preview" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">ページプレビュー</button>
+        <button data-tab="html" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">HTML画面仕様</button>
+        <button data-tab="css" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">CSSスタイル仕様</button>
+        <button data-tab="js" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">JSロジック仕様</button>
+        <button data-tab="markdown" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition">仕様書プレビュー (Markdown)</button>
+      </nav>
+
+      <!-- タブコンテンツ: プロジェクト概要 -->
+      <div id="tab-overview" class="tab-panel space-y-5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="kpiCards"></div>
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">読み込まれたファイル一覧</h3>
+            <span class="text-xs text-slate-500">不要なシステムファイルは自動除外済み</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3">ファイルパス</th>
+                  <th class="px-5 py-3">種別</th>
+                  <th class="px-5 py-3 text-right">サイズ</th>
+                  <th class="px-5 py-3 text-right">行数</th>
+                </tr>
+              </thead>
+              <tbody id="fileListBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- AI仕様書作成プロンプト（コピペ用） -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 bg-indigo-50/60 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">AI仕様書作成プロンプト（コピペ用）</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">このプロンプトをAI（Gemini / ChatGPT / Claude 等）に貼り付けると、PDF形式（<code class="bg-white px-1 rounded border border-slate-200">spec.pdf</code>）での仕様書作成を依頼できます。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="btnCopyAiPrompt" class="px-3.5 py-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                プロンプトをコピー
+              </button>
+              <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 text-xs font-medium bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                Geminiを開く
+              </a>
+            </div>
+          </div>
+          <div class="p-4">
+            <textarea
+              id="aiPromptText"
+              readonly
+              rows="14"
+              class="w-full font-mono text-xs bg-slate-900 text-slate-100 p-4 rounded-lg border border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed resize-y"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブコンテンツ: ページプレビュー -->
+      <div id="tab-preview" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="previewPageSelect" class="text-xs font-semibold text-slate-700">対象HTMLファイル:</label>
+            <select id="previewPageSelect" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              <button type="button" data-vp="100%" class="vp-btn px-3 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">PC</button>
+              <button type="button" data-vp="768px" class="vp-btn px-3 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">タブレット</button>
+              <button type="button" data-vp="390px" class="vp-btn px-3 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">スマホ</button>
+            </div>
+            <button type="button" id="btnRefreshPreview" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+              再読み込み
+            </button>
+          </div>
+        </div>
+
+        <div id="previewEmptyMsg" class="hidden bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
+          プレビューできるHTMLファイルが含まれていません。
+        </div>
+
+        <div id="previewFrameWrapper" class="bg-slate-200/80 border border-slate-300 rounded-xl p-4 flex justify-center overflow-x-auto min-h-[560px]">
+          <iframe
+            id="previewIframe"
+            title="読み込んだページのプレビュー"
+            sandbox="allow-scripts allow-forms allow-modals"
+            class="bg-white rounded-lg shadow-md border border-slate-300 w-full h-[640px] transition-all duration-200"
+          ></iframe>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          ※ ZIPや複数ファイル内のCSS・JS・画像を自動的にインライン結合して表示しています（外部CDN・外部URL画像はネット接続時に表示されます）。
+        </p>
+      </div>
+
+      <!-- タブコンテンツ: HTML画面仕様 -->
+      <div id="tab-html" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="htmlPageSelect" class="text-xs font-semibold text-slate-700">対象HTMLファイル:</label>
+            <select id="htmlPageSelect" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <button type="button" id="btnJumpPreview" class="px-3 py-1.5 text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg transition">
+            このページをプレビューで見る
+          </button>
+        </div>
+        <div id="htmlDetailContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- タブコンテンツ: CSSスタイル仕様 -->
+      <div id="tab-css" class="tab-panel hidden space-y-5">
+        <div id="cssDetailContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- タブコンテンツ: JSロジック仕様 -->
+      <div id="tab-js" class="tab-panel hidden space-y-5">
+        <div id="jsDetailContainer" class="space-y-5"></div>
+      </div>
+
+      <!-- タブコンテンツ: Markdownプレビュー -->
+      <div id="tab-markdown" class="tab-panel hidden space-y-4">
+        <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200">
+          <span class="text-xs font-medium text-slate-600">生成された仕様書全体</span>
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5">
+            <button id="btnMdViewRendered" class="px-3 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">プレビュー表示</button>
+            <button id="btnMdViewRaw" class="px-3 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">Markdownソース</button>
+          </div>
+        </div>
+        <div id="mdRenderedContainer" class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm md-preview"></div>
+        <pre id="mdRawContainer" class="hidden bg-slate-900 text-slate-100 p-5 rounded-xl overflow-x-auto text-xs font-mono leading-relaxed shadow-sm"></pre>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-opacity">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastMsg">完了しました</span>
+  </div>
+
+  <!-- アプリケーションロジック -->
+  <script>
+    // =========================================================
+    // 状態管理
+    // =========================================================
+    const state = {
+      projectName: '',
+      files: [],        // { path, name, ext, size, lines, content, isImage, dataUrl }
+      htmlSpecs: [],    // HTML解析結果の配列
+      cssSpecs: [],     // CSS解析結果の配列（外部CSS + インライン<style>）
+      jsSpecs: [],      // JS解析結果の配列（外部JS + インライン<script>）
+      generatedMarkdown: ''
+    };
+
+    // 除外対象パス（ZIP内など）
+    const IGNORE_PATTERNS = [
+      /__MACOSX\//i,
+      /\.DS_Store$/i,
+      /node_modules\//i,
+      /\.git\//i,
+      /Thumbs\.db$/i
+    ];
+
+    // 対象拡張子
+    const TEXT_EXTS = new Set(['html', 'htm', 'css', 'js', 'mjs', 'json']);
+    const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico']);
+    const IMAGE_MIME = {
+      png: 'image/png',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      gif: 'image/gif',
+      svg: 'image/svg+xml',
+      webp: 'image/webp',
+      ico: 'image/x-icon'
+    };
+
+    // =========================================================
+    // ユーティリティ関数
+    // =========================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function getExt(path) {
+      const idx = path.lastIndexOf('.');
+      return idx >= 0 ? path.slice(idx + 1).toLowerCase() : '';
+    }
+
+    function shouldIgnore(path) {
+      return IGNORE_PATTERNS.some(re => re.test(path));
+    }
+
+    function normalizePath(basePath, relativePath) {
+      if (!relativePath) return '';
+      if (/^(https?:|data:|blob:|\/\/|#)/i.test(relativePath)) return relativePath;
+      const cleanRel = relativePath.split('?')[0].split('#')[0];
+      const baseParts = basePath.split('/').slice(0, -1);
+      const relParts = cleanRel.replace(/^\//, '').split('/');
+      const stack = cleanRel.startsWith('/') ? [] : [...baseParts];
+      for (const part of relParts) {
+        if (!part || part === '.') continue;
+        if (part === '..') stack.pop();
+        else stack.push(part);
+      }
+      return stack.join('/');
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(target) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle('border-indigo-600', active);
+        b.classList.toggle('text-indigo-600', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-slate-600', !active);
+        b.classList.toggle('font-medium', !active);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${target}`).classList.remove('hidden');
+    }
+
+    // =========================================================
+    // ファイル読み込み処理（個別ファイル & ZIP）
+    // =========================================================
+    async function handleFileList(fileList) {
+      if (!fileList || fileList.length === 0) return;
+
+      document.getElementById('uploadSection').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+      document.getElementById('loadingSection').classList.remove('hidden');
+
+      const loadedFiles = [];
+      let projectName = fileList.length === 1 ? fileList[0].name.replace(/\.zip$/i, '') : 'アップロード・プロジェクト';
+
+      try {
+        for (const file of fileList) {
+          const ext = getExt(file.name);
+
+          if (ext === 'zip') {
+            document.getElementById('loadingText').textContent = `ZIPを展開しています: ${file.name}`;
+            const arrayBuffer = await file.arrayBuffer();
+            const zip = await JSZip.loadAsync(arrayBuffer);
+
+            const entries = Object.keys(zip.files);
+            for (const entryPath of entries) {
+              const zipObj = zip.files[entryPath];
+              if (zipObj.dir || shouldIgnore(entryPath)) continue;
+
+              const innerExt = getExt(entryPath);
+              if (TEXT_EXTS.has(innerExt)) {
+                const content = await zipObj.async('string');
+                const size = new Blob([content]).size;
+                loadedFiles.push({
+                  path: entryPath,
+                  name: entryPath.split('/').pop(),
+                  ext: innerExt,
+                  size,
+                  lines: content.split(/\r\n|\r|\n/).length,
+                  content,
+                  isImage: false,
+                  dataUrl: null
+                });
+              } else if (IMAGE_EXTS.has(innerExt)) {
+                const base64 = await zipObj.async('base64');
+                const mime = IMAGE_MIME[innerExt] || 'application/octet-stream';
+                const dataUrl = `data:${mime};base64,${base64}`;
+                const approxSize = Math.round((base64.length * 3) / 4);
+                loadedFiles.push({
+                  path: entryPath,
+                  name: entryPath.split('/').pop(),
+                  ext: innerExt,
+                  size: approxSize,
+                  lines: 0,
+                  content: '',
+                  isImage: true,
+                  dataUrl
+                });
+              }
+            }
+          } else if (!shouldIgnore(file.name)) {
+            if (TEXT_EXTS.has(ext)) {
+              const content = await file.text();
+              loadedFiles.push({
+                path: file.webkitRelativePath || file.name,
+                name: file.name,
+                ext,
+                size: file.size,
+                lines: content.split(/\r\n|\r|\n/).length,
+                content,
+                isImage: false,
+                dataUrl: null
+              });
+            } else if (IMAGE_EXTS.has(ext)) {
+              const dataUrl = await readFileAsDataUrl(file);
+              loadedFiles.push({
+                path: file.webkitRelativePath || file.name,
+                name: file.name,
+                ext,
+                size: file.size,
+                lines: 0,
+                content: '',
+                isImage: true,
+                dataUrl
+              });
+            }
+          }
+        }
+
+        if (loadedFiles.length === 0) {
+          throw new Error('解析可能なファイル（HTML / CSS / JS / JSON / 画像）が見つかりませんでした。');
+        }
+
+        // パス順にソート
+        loadedFiles.sort((a, b) => a.path.localeCompare(b.path));
+        runAnalysis(projectName, loadedFiles);
+
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'ファイルの読み込みに失敗しました');
+        document.getElementById('loadingSection').classList.add('hidden');
+        document.getElementById('uploadSection').classList.remove('hidden');
+      }
+    }
+
+    // =========================================================
+    // 静的解析エンジン
+    // =========================================================
+    function runAnalysis(projectName, files) {
+      state.projectName = projectName;
+      state.files = files;
+
+      const htmlFiles = files.filter(f => f.ext === 'html' || f.ext === 'htm');
+      state.htmlSpecs = htmlFiles.map(parseHtmlFile);
+
+      // 外部CSS + HTML内インライン<style>
+      const externalCssSpecs = files
+        .filter(f => f.ext === 'css')
+        .map(f => parseCssContent(f.path, f.content, false));
+
+      const inlineCssSpecs = [];
+      state.htmlSpecs.forEach(h => {
+        h.inlineStyles.forEach((cssCode, idx) => {
+          inlineCssSpecs.push(parseCssContent(`${h.path} (インライン <style> #${idx + 1})`, cssCode, true));
+        });
+      });
+      state.cssSpecs = [...externalCssSpecs, ...inlineCssSpecs];
+
+      // 外部JS + HTML内インライン<script>
+      const externalJsSpecs = files
+        .filter(f => f.ext === 'js' || f.ext === 'mjs')
+        .map(f => parseJsContent(f.path, f.content, false));
+
+      const inlineJsSpecs = [];
+      state.htmlSpecs.forEach(h => {
+        h.inlineScripts.forEach((jsCode, idx) => {
+          inlineJsSpecs.push(parseJsContent(`${h.path} (インライン <script> #${idx + 1})`, jsCode, true));
+        });
+      });
+      state.jsSpecs = [...externalJsSpecs, ...inlineJsSpecs];
+
+      state.generatedMarkdown = generateFullMarkdown();
+
+      renderAll();
+
+      document.getElementById('loadingSection').classList.add('hidden');
+      document.getElementById('uploadSection').classList.add('hidden');
+      document.getElementById('resultSection').classList.remove('hidden');
+      document.getElementById('btnReset').classList.remove('hidden');
+    }
+
+    // HTML解析（インライン<style>/<script>抽出を含む）
+    function parseHtmlFile(file) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(file.content, 'text/html');
+
+      const metaCharset = doc.querySelector('meta[charset]')?.getAttribute('charset') ||
+                          doc.querySelector('meta[http-equiv="Content-Type" i]')?.getAttribute('content') || '-';
+      const metaDesc = doc.querySelector('meta[name="description" i]')?.getAttribute('content') || '-';
+      const metaViewport = doc.querySelector('meta[name="viewport" i]')?.getAttribute('content') || '-';
+      const lang = doc.documentElement.getAttribute('lang') || '-';
+      const title = doc.querySelector('title')?.textContent.trim() || '(タイトル未設定)';
+
+      // インライン <style> 抽出
+      const inlineStyles = Array.from(doc.querySelectorAll('style'))
+        .map(s => s.textContent.trim())
+        .filter(Boolean);
+
+      // インライン <script> 抽出（src属性なし・JSON-LD等の非JSは除外）
+      const inlineScripts = Array.from(doc.querySelectorAll('script:not([src])'))
+        .filter(s => {
+          const type = (s.getAttribute('type') || '').toLowerCase().trim();
+          return !type || type === 'text/javascript' || type === 'application/javascript' || type === 'module';
+        })
+        .map(s => s.textContent.trim())
+        .filter(Boolean);
+
+      // 見出し階層
+      const headings = Array.from(doc.querySelectorAll('h1, h2, h3, h4, h5, h6')).map(h => ({
+        level: parseInt(h.tagName.substring(1), 10),
+        tag: h.tagName.toLowerCase(),
+        text: h.textContent.trim().replace(/\s+/g, ' ')
+      }));
+
+      // labelのマップ（for属性 -> テキスト）
+      const labelMap = {};
+      doc.querySelectorAll('label[for]').forEach(lb => {
+        labelMap[lb.getAttribute('for')] = lb.textContent.trim().replace(/\s+/g, ' ');
+      });
+
+      // フォーム一覧
+      const forms = Array.from(doc.querySelectorAll('form')).map((f, idx) => ({
+        index: idx + 1,
+        id: f.id || '-',
+        action: f.getAttribute('action') || '(未指定)',
+        method: (f.getAttribute('method') || 'GET').toUpperCase()
+      }));
+
+      // UI要素（input, select, textarea, button）
+      const uiElements = Array.from(doc.querySelectorAll('input, select, textarea, button')).map(el => {
+        const tag = el.tagName.toLowerCase();
+        const id = el.id || '';
+        const name = el.getAttribute('name') || '-';
+        const type = tag === 'input' ? (el.getAttribute('type') || 'text') : (tag === 'button' ? (el.getAttribute('type') || 'submit') : tag);
+        const placeholder = el.getAttribute('placeholder') || '-';
+        const required = el.hasAttribute('required') ? '必須' : '任意';
+        let label = id && labelMap[id] ? labelMap[id] : '';
+        if (!label && tag === 'button') label = el.textContent.trim().replace(/\s+/g, ' ');
+        if (!label) label = el.getAttribute('aria-label') || '-';
+        return { tag, type, id: id || '-', name, label, placeholder, required };
+      });
+
+      // リソース（CSS / JS）
+      const stylesheets = Array.from(doc.querySelectorAll('link[rel="stylesheet" i]')).map(l => l.getAttribute('href') || '');
+      const scripts = Array.from(doc.querySelectorAll('script[src]')).map(s => s.getAttribute('src') || '');
+
+      // 画像（altチェック）
+      const images = Array.from(doc.querySelectorAll('img')).map(img => ({
+        src: img.getAttribute('src') || '(未指定)',
+        alt: img.hasAttribute('alt') ? img.getAttribute('alt') : null
+      }));
+
+      // リンク
+      const links = Array.from(doc.querySelectorAll('a[href]')).map(a => ({
+        href: a.getAttribute('href') || '',
+        text: a.textContent.trim().replace(/\s+/g, ' ') || '(テキストなし)',
+        external: /^https?:\/\//i.test(a.getAttribute('href') || '')
+      }));
+
+      // インラインイベント属性
+      const inlineEvents = [];
+      const eventAttrs = ['onclick', 'onchange', 'onsubmit', 'oninput', 'onkeyup', 'onkeydown', 'onfocus', 'onblur', 'onload'];
+      doc.querySelectorAll('*').forEach(el => {
+        for (const attr of eventAttrs) {
+          if (el.hasAttribute(attr)) {
+            inlineEvents.push({
+              element: el.tagName.toLowerCase() + (el.id ? `#${el.id}` : ''),
+              event: attr,
+              handler: el.getAttribute(attr)
+            });
+          }
+        }
+      });
+
+      return {
+        path: file.path,
+        rawContent: file.content,
+        basic: { title, lang, charset: metaCharset, description: metaDesc, viewport: metaViewport },
+        headings,
+        forms,
+        uiElements,
+        stylesheets,
+        scripts,
+        images,
+        links,
+        inlineEvents,
+        inlineStyles,
+        inlineScripts
+      };
+    }
+
+    // CSS解析（外部・インライン共通）
+    function parseCssContent(path, content, isInline = false) {
+      const variables = [];
+      const varRegex = /(--[\w-]+)\s*:\s*([^;}\n]+)/g;
+      let m;
+      while ((m = varRegex.exec(content)) !== null) {
+        const name = m[1].trim();
+        const value = m[2].trim();
+        const isColor = /^(#|rgb\(|rgba\(|hsl\(|hsla\()/i.test(value);
+        variables.push({ name, value, isColor });
+      }
+
+      const colorSet = new Set();
+      const hexRegex = /#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b/g;
+      while ((m = hexRegex.exec(content)) !== null) {
+        colorSet.add(m[0].toLowerCase());
+      }
+      const colors = Array.from(colorSet).slice(0, 32);
+
+      const mediaQueries = [];
+      const mqRegex = /@media\s*([^{]+)/g;
+      while ((m = mqRegex.exec(content)) !== null) {
+        mediaQueries.push(m[1].trim());
+      }
+
+      const ruleMatches = content.match(/\{/g);
+      const ruleCount = ruleMatches ? ruleMatches.length : 0;
+
+      return {
+        path,
+        isInline,
+        ruleCount,
+        variables,
+        colors,
+        mediaQueries: Array.from(new Set(mediaQueries))
+      };
+    }
+
+    // JS解析（外部・インライン共通）
+    function parseJsContent(path, content, isInline = false) {
+      let m;
+
+      const functions = new Set();
+      const fnDeclRegex = /(?:async\s+)?function\s+([a-zA-Z0-9_$]+)\s*\(/g;
+      while ((m = fnDeclRegex.exec(content)) !== null) functions.add(m[1]);
+
+      const arrowRegex = /(?:const|let|var)\s+([a-zA-Z0-9_$]+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[a-zA-Z0-9_$]+)\s*=>/g;
+      while ((m = arrowRegex.exec(content)) !== null) functions.add(m[1]);
+
+      const eventListeners = [];
+      const evRegex = /addEventListener\s*\(\s*['"`]([^'"`]+)['"`]\s*,\s*([^,)]+)/g;
+      while ((m = evRegex.exec(content)) !== null) {
+        eventListeners.push({ event: m[1], handler: m[2].trim().slice(0, 40) });
+      }
+
+      const apiCalls = [];
+      const fetchRegex = /fetch\s*\(\s*(['"`][^'"`]+['"`])/g;
+      while ((m = fetchRegex.exec(content)) !== null) {
+        apiCalls.push({ type: 'fetch', url: m[1].replace(/['"`]/g, '') });
+      }
+      const axiosRegex = /axios\.(get|post|put|delete|patch)\s*\(\s*(['"`][^'"`]+['"`])/gi;
+      while ((m = axiosRegex.exec(content)) !== null) {
+        apiCalls.push({ type: `axios.${m[1].toLowerCase()}`, url: m[2].replace(/['"`]/g, '') });
+      }
+      if (/XMLHttpRequest/.test(content)) {
+        apiCalls.push({ type: 'XMLHttpRequest', url: '(動的/コード内参照)' });
+      }
+
+      const storages = [];
+      const stRegex = /(localStorage|sessionStorage)\.(setItem|getItem|removeItem)\s*\(\s*(['"`][^'"`]+['"`])/g;
+      while ((m = stRegex.exec(content)) !== null) {
+        storages.push({ store: m[1], method: m[2], key: m[3].replace(/['"`]/g, '') });
+      }
+
+      return {
+        path,
+        isInline,
+        functions: Array.from(functions),
+        eventListeners,
+        apiCalls,
+        storages
+      };
+    }
+
+    // =========================================================
+    // プレビューHTML生成（ローカルCSS/JS/画像をインライン結合）
+    // =========================================================
+    function buildPreviewHtml(htmlSpec) {
+      const fileMap = {};
+      state.files.forEach(f => { fileMap[f.path] = f; });
+
+      const findFile = (href) => {
+        if (!href || /^(https?:|data:|blob:|\/\/|#)/i.test(href)) return null;
+        const resolved = normalizePath(htmlSpec.path, href);
+        if (fileMap[resolved]) return fileMap[resolved];
+        const fileName = href.split('?')[0].split('#')[0].split('/').pop();
+        return state.files.find(f => f.name === fileName) || null;
+      };
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlSpec.rawContent, 'text/html');
+
+      // 外部CSSを <style> に置換
+      doc.querySelectorAll('link[rel="stylesheet" i]').forEach(link => {
+        const href = link.getAttribute('href');
+        const target = findFile(href);
+        if (target && !target.isImage) {
+          const styleEl = doc.createElement('style');
+          styleEl.textContent = target.content;
+          link.replaceWith(styleEl);
+        }
+      });
+
+      // 外部JSをインライン <script> に置換
+      doc.querySelectorAll('script[src]').forEach(script => {
+        const src = script.getAttribute('src');
+        const target = findFile(src);
+        if (target && !target.isImage) {
+          const newScript = doc.createElement('script');
+          if (script.getAttribute('type')) newScript.setAttribute('type', script.getAttribute('type'));
+          newScript.textContent = target.content;
+          script.replaceWith(newScript);
+        }
+      });
+
+      // 画像 src を Data URL に置換
+      doc.querySelectorAll('img[src]').forEach(img => {
+        const src = img.getAttribute('src');
+        const target = findFile(src);
+        if (target && target.isImage && target.dataUrl) {
+          img.setAttribute('src', target.dataUrl);
+        }
+      });
+
+      return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    }
+
+    function renderPreviewSection() {
+      const select = document.getElementById('previewPageSelect');
+      const emptyMsg = document.getElementById('previewEmptyMsg');
+      const wrapper = document.getElementById('previewFrameWrapper');
+      const iframe = document.getElementById('previewIframe');
+
+      if (state.htmlSpecs.length === 0) {
+        select.innerHTML = '<option>HTMLファイルなし</option>';
+        emptyMsg.classList.remove('hidden');
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      emptyMsg.classList.add('hidden');
+      wrapper.classList.remove('hidden');
+
+      select.innerHTML = state.htmlSpecs.map((h, i) => `<option value="${i}">${escapeHtml(h.path)} — ${escapeHtml(h.basic.title)}</option>`).join('');
+      const loadSelected = () => {
+        const idx = parseInt(select.value, 10) || 0;
+        iframe.srcdoc = buildPreviewHtml(state.htmlSpecs[idx]);
+      };
+      select.onchange = loadSelected;
+      document.getElementById('btnRefreshPreview').onclick = () => {
+        loadSelected();
+        showToast('プレビューを再読み込みしました');
+      };
+      loadSelected();
+    }
+
+    // =========================================================
+    // AI仕様書作成プロンプト生成
+    // =========================================================
+    function generateAiPrompt() {
+      return [
+        `あなたは経験豊富なシステムエンジニア兼テクニカルライターです。`,
+        `以下は、Webページ「${state.projectName}」のソースコードから静的解析して抽出した仕様データです。`,
+        `この情報をもとに、開発者・中学生向けの分かりやすく整理されたWebページ仕様書「spec.pdf」を作成してください。`,
+        ``,
+        `# 出力形式・ファイル名の指定`,
+        `- **保存形式**: PDF`,
+        `- **ファイル名**: \`spec.pdf\``,
+        ``,
+        `# 仕様書に含めてほしい構成`,
+        `1. 表紙・ドキュメント情報（システム名、作成日、対象ファイル数）`,
+        `2. プロジェクト概要・ファイル構成一覧`,
+        `3. 画面仕様（基本情報、見出し構造、UI・フォーム項目定義表、画像altチェック）`,
+        `4. スタイル・デザイン仕様（カラーパレット、CSS変数、レスポンシブ設計）`,
+        `5. JavaScriptロジック仕様（主な関数、イベント処理、API通信・Storage利用）`,
+        `6. 評価（使用する上での優れた点の簡易レビュー）`,
+        `7. 気づき・改善提案（アクセシビリティや保守性の観点からの簡易レビュー）`,
+        ``,
+        `# 解析データ（Markdown）`,
+        `\`\`\`markdown`,
+        state.generatedMarkdown,
+        `\`\`\``
+      ].join('\n');
+    }
+
+    // =========================================================
+    // UIレンダリング
+    // =========================================================
+    function renderAll() {
+      document.getElementById('summaryProjectName').textContent = state.projectName;
+      document.getElementById('summaryFileCount').textContent = `${state.files.length} ファイル`;
+
+      renderOverview();
+      renderPreviewSection();
+      renderHtmlSection();
+      renderCssSection();
+      renderJsSection();
+      renderMarkdownSection();
+    }
+
+    function renderOverview() {
+      const htmlCount = state.htmlSpecs.length;
+      const cssFileCount = state.cssSpecs.filter(c => !c.isInline).length;
+      const cssInlineCount = state.cssSpecs.filter(c => c.isInline).length;
+      const jsFileCount = state.jsSpecs.filter(j => !j.isInline).length;
+      const jsInlineCount = state.jsSpecs.filter(j => j.isInline).length;
+      const totalSize = state.files.reduce((sum, f) => sum + f.size, 0);
+
+      document.getElementById('kpiCards').innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">HTML画面数</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">${htmlCount} <span class="text-xs font-normal text-slate-400">ファイル</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">CSS解析数</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">${state.cssSpecs.length} <span class="text-xs font-normal text-slate-400">外部${cssFileCount} / 内包${cssInlineCount}</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">JS解析数</div>
+          <div class="text-2xl font-bold text-slate-900 mt-1">${state.jsSpecs.length} <span class="text-xs font-normal text-slate-400">外部${jsFileCount} / 内包${jsInlineCount}</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">合計サイズ</div>
+          <div class="text-2xl font-bold text-indigo-600 mt-1">${formatBytes(totalSize)}</div>
+        </div>
+      `;
+
+      const badgeColor = (ext, isImage) => {
+        if (ext === 'html' || ext === 'htm') return 'bg-orange-50 text-orange-700 border-orange-200';
+        if (ext === 'css') return 'bg-sky-50 text-sky-700 border-sky-200';
+        if (ext === 'js' || ext === 'mjs') return 'bg-amber-50 text-amber-700 border-amber-200';
+        if (isImage) return 'bg-pink-50 text-pink-700 border-pink-200';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
+      };
+
+      document.getElementById('fileListBody').innerHTML = state.files.map(f => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-5 py-2.5 font-mono text-xs text-slate-800">${escapeHtml(f.path)}</td>
+          <td class="px-5 py-2.5">
+            <span class="px-2 py-0.5 text-[11px] font-semibold uppercase rounded border ${badgeColor(f.ext, f.isImage)}">${escapeHtml(f.ext)}</span>
+          </td>
+          <td class="px-5 py-2.5 text-right text-xs text-slate-600">${formatBytes(f.size)}</td>
+          <td class="px-5 py-2.5 text-right text-xs text-slate-600">${f.isImage ? '-' : f.lines.toLocaleString() + ' 行'}</td>
+        </tr>
+      `).join('');
+
+      // AIプロンプト反映
+      const aiPromptEl = document.getElementById('aiPromptText');
+      if (aiPromptEl) {
+        aiPromptEl.value = generateAiPrompt();
+      }
+    }
+
+    function renderHtmlSection() {
+      const select = document.getElementById('htmlPageSelect');
+      const container = document.getElementById('htmlDetailContainer');
+
+      if (state.htmlSpecs.length === 0) {
+        select.innerHTML = '<option>HTMLファイルなし</option>';
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">HTMLファイルが含まれていません。</div>`;
+        return;
+      }
+
+      select.innerHTML = state.htmlSpecs.map((h, i) => `<option value="${i}">${escapeHtml(h.path)} — ${escapeHtml(h.basic.title)}</option>`).join('');
+      select.onchange = () => renderSingleHtmlDetail(parseInt(select.value, 10));
+      renderSingleHtmlDetail(0);
+    }
+
+    function renderSingleHtmlDetail(index) {
+      const h = state.htmlSpecs[index];
+      const container = document.getElementById('htmlDetailContainer');
+
+      const headingsHtml = h.headings.length
+        ? h.headings.map(hd => `
+            <div class="flex items-center gap-2 py-1" style="padding-left: ${(hd.level - 1) * 1.25}rem">
+              <span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${hd.tag.toUpperCase()}</span>
+              <span class="text-sm text-slate-800">${escapeHtml(hd.text)}</span>
+            </div>`).join('')
+        : '<p class="text-xs text-slate-500">見出しタグ（h1〜h6）は見つかりませんでした。</p>';
+
+      const uiRowsHtml = h.uiElements.length
+        ? h.uiElements.map(el => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2 font-mono text-xs">${escapeHtml(el.tag)}</td>
+              <td class="px-4 py-2 text-xs text-slate-600">${escapeHtml(el.type)}</td>
+              <td class="px-4 py-2 text-xs font-medium text-slate-800">${escapeHtml(el.label)}</td>
+              <td class="px-4 py-2 font-mono text-xs text-slate-600">${escapeHtml(el.name)}</td>
+              <td class="px-4 py-2 text-xs">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${el.required === '必須' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-600'}">${el.required}</span>
+              </td>
+              <td class="px-4 py-2 text-xs text-slate-500">${escapeHtml(el.placeholder)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6" class="px-4 py-4 text-center text-xs text-slate-500">フォーム・ボタン等のUI要素は見つかりませんでした。</td></tr>';
+
+      const imgRowsHtml = h.images.length
+        ? h.images.map(img => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2 font-mono text-xs text-slate-700">${escapeHtml(img.src)}</td>
+              <td class="px-4 py-2 text-xs">${img.alt !== null ? escapeHtml(img.alt) : '<span class="text-rose-600 font-semibold">alt属性なし（要対応）</span>'}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="2" class="px-4 py-4 text-center text-xs text-slate-500">img要素はありません。</td></tr>';
+
+      const eventRowsHtml = h.inlineEvents.length
+        ? h.inlineEvents.map(ev => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2 font-mono text-xs">${escapeHtml(ev.element)}</td>
+              <td class="px-4 py-2 font-mono text-xs text-indigo-700">${escapeHtml(ev.event)}</td>
+              <td class="px-4 py-2 font-mono text-xs text-slate-700">${escapeHtml(ev.handler)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="3" class="px-4 py-4 text-center text-xs text-slate-500">インラインイベント属性はありません。</td></tr>';
+
+      container.innerHTML = `
+        <!-- 画面基本情報 -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 font-bold text-sm text-slate-800">画面基本情報 (${escapeHtml(h.path)})</div>
+          <dl class="divide-y divide-slate-100 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-4 px-5 py-2.5"><dt class="text-slate-500 font-medium">タイトル</dt><dd class="sm:col-span-3 font-semibold text-slate-900">${escapeHtml(h.basic.title)}</dd></div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 px-5 py-2.5"><dt class="text-slate-500 font-medium">Description</dt><dd class="sm:col-span-3 text-slate-700">${escapeHtml(h.basic.description)}</dd></div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 px-5 py-2.5"><dt class="text-slate-500 font-medium">言語 / 文字コード</dt><dd class="sm:col-span-3 font-mono text-xs text-slate-700">${escapeHtml(h.basic.lang)} / ${escapeHtml(h.basic.charset)}</dd></div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 px-5 py-2.5"><dt class="text-slate-500 font-medium">Viewport</dt><dd class="sm:col-span-3 font-mono text-xs text-slate-700">${escapeHtml(h.basic.viewport)}</dd></div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 px-5 py-2.5"><dt class="text-slate-500 font-medium">インラインコード</dt><dd class="sm:col-span-3 text-xs text-slate-700">&lt;style&gt;: <strong>${h.inlineStyles.length}</strong>件 ／ &lt;script&gt;: <strong>${h.inlineScripts.length}</strong>件（各タブに反映済み）</dd></div>
+          </dl>
+        </div>
+
+        <!-- 見出し階層 -->
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-800 mb-3">見出し構造アウトライン</h3>
+          <div class="divide-y divide-slate-50">${headingsHtml}</div>
+        </div>
+
+        <!-- UI・フォーム項目一覧 -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 font-bold text-sm text-slate-800">フォーム・UI要素定義 (${h.uiElements.length} 件)</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-xs text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">タグ</th>
+                  <th class="px-4 py-2.5">type</th>
+                  <th class="px-4 py-2.5">ラベル / 表示名</th>
+                  <th class="px-4 py-2.5">name</th>
+                  <th class="px-4 py-2.5">必須</th>
+                  <th class="px-4 py-2.5">placeholder</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${uiRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 画像チェック & インラインイベント -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 font-bold text-sm text-slate-800">画像 (alt属性チェック)</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-slate-50 text-xs text-slate-600 border-b border-slate-200"><tr><th class="px-4 py-2">src</th><th class="px-4 py-2">alt</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">${imgRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 font-bold text-sm text-slate-800">インラインイベント属性</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-slate-50 text-xs text-slate-600 border-b border-slate-200"><tr><th class="px-4 py-2">要素</th><th class="px-4 py-2">イベント</th><th class="px-4 py-2">処理</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">${eventRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCssSection() {
+      const container = document.getElementById('cssDetailContainer');
+      if (state.cssSpecs.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">CSSファイルおよびインライン &lt;style&gt; は含まれていません。</div>`;
+        return;
+      }
+
+      container.innerHTML = state.cssSpecs.map(c => `
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-bold text-slate-900 font-mono text-sm">${escapeHtml(c.path)}</h3>
+              ${c.isInline ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded bg-violet-50 text-violet-700 border border-violet-200">HTML内インライン</span>' : ''}
+            </div>
+            <span class="text-xs bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full font-medium">約 ${c.ruleCount} ルール</span>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 uppercase mb-2">CSSカスタムプロパティ (${c.variables.length})</h4>
+            ${c.variables.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${c.variables.map(v => `
+                  <div class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 bg-slate-50">
+                    ${v.isColor ? `<span class="w-4 h-4 rounded border border-slate-300 shrink-0" style="background:${escapeHtml(v.value)}"></span>` : ''}
+                    <div class="min-w-0">
+                      <div class="font-mono text-xs text-slate-800 truncate">${escapeHtml(v.name)}</div>
+                      <div class="font-mono text-[11px] text-slate-500 truncate">${escapeHtml(v.value)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>` : '<p class="text-xs text-slate-500">カスタムプロパティは検出されませんでした。</p>'}
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 uppercase mb-2">抽出カラーパレット</h4>
+            ${c.colors.length ? `
+              <div class="flex flex-wrap gap-2">
+                ${c.colors.map(col => `
+                  <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-slate-200 bg-white">
+                    <span class="w-3.5 h-3.5 rounded-sm border border-slate-300" style="background:${escapeHtml(col)}"></span>
+                    <span class="font-mono text-[11px] text-slate-700">${escapeHtml(col)}</span>
+                  </div>
+                `).join('')}
+              </div>` : '<p class="text-xs text-slate-500">HEXカラーは検出されませんでした。</p>'}
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 uppercase mb-2">メディアクエリ / ブレイクポイント</h4>
+            ${c.mediaQueries.length ? `
+              <div class="flex flex-wrap gap-2">
+                ${c.mediaQueries.map(mq => `<code class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg border border-indigo-200">@media ${escapeHtml(mq)}</code>`).join('')}
+              </div>` : '<p class="text-xs text-slate-500">メディアクエリは検出されませんでした。</p>'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderJsSection() {
+      const container = document.getElementById('jsDetailContainer');
+      if (state.jsSpecs.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">JavaScriptファイルおよびインライン &lt;script&gt; は含まれていません。</div>`;
+        return;
+      }
+
+      container.innerHTML = state.jsSpecs.map(j => `
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-2.5">
+            <h3 class="font-bold text-slate-900 font-mono text-sm">${escapeHtml(j.path)}</h3>
+            ${j.isInline ? '<span class="px-2 py-0.5 text-[10px] font-bold rounded bg-violet-50 text-violet-700 border border-violet-200">HTML内インライン</span>' : ''}
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-700 mb-2">検出された関数 (${j.functions.length})</h4>
+            ${j.functions.length ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${j.functions.map(fn => `<code class="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded">${escapeHtml(fn)}()</code>`).join('')}
+              </div>` : '<p class="text-xs text-slate-500">検出されませんでした。</p>'}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 class="text-xs font-bold text-slate-700 mb-2">イベントリスナー (${j.eventListeners.length})</h4>
+              ${j.eventListeners.length ? `
+                <ul class="space-y-1 text-xs font-mono">
+                  ${j.eventListeners.map(e => `<li class="bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200"><span class="text-indigo-700 font-semibold">${escapeHtml(e.event)}</span> → ${escapeHtml(e.handler)}</li>`).join('')}
+                </ul>` : '<p class="text-xs text-slate-500">なし</p>'}
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-slate-700 mb-2">API通信・Storage利用</h4>
+              ${(j.apiCalls.length + j.storages.length) ? `
+                <ul class="space-y-1 text-xs font-mono">
+                  ${j.apiCalls.map(a => `<li class="bg-emerald-50 text-emerald-800 px-2.5 py-1.5 rounded border border-emerald-200">[${escapeHtml(a.type)}] ${escapeHtml(a.url)}</li>`).join('')}
+                  ${j.storages.map(s => `<li class="bg-purple-50 text-purple-800 px-2.5 py-1.5 rounded border border-purple-200">[${escapeHtml(s.store)}] ${escapeHtml(s.method)}('${escapeHtml(s.key)}')</li>`).join('')}
+                </ul>` : '<p class="text-xs text-slate-500">なし</p>'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // Markdown仕様書の生成 & 簡易プレビュー描画
+    // =========================================================
+    function generateFullMarkdown() {
+      const now = new Date().toLocaleString('ja-JP');
+      const lines = [
+        `# ${state.projectName} 仕様書`,
+        ``,
+        `- **生成日時**: ${now}`,
+        `- **解析ファイル数**: ${state.files.length} 件`,
+        ``,
+        `## 1. ファイル一覧`,
+        `| パス | 種別 | サイズ | 行数 |`,
+        `| --- | --- | --- | --- |`,
+        ...state.files.map(f => `| \`${f.path}\` | ${f.ext.toUpperCase()} | ${formatBytes(f.size)} | ${f.isImage ? '-' : f.lines} |`),
+        ``
+      ];
+
+      if (state.htmlSpecs.length) {
+        lines.push(`## 2. HTML 画面仕様`);
+        state.htmlSpecs.forEach(h => {
+          lines.push(`### ${h.path}（${h.basic.title}）`);
+          lines.push(`- **Description**: ${h.basic.description}`);
+          lines.push(`- **言語 / 文字コード**: \`${h.basic.lang}\` / \`${h.basic.charset}\``);
+          lines.push(``);
+          if (h.uiElements.length) {
+            lines.push(`#### フォーム・UI要素定義`);
+            lines.push(`| タグ | type | ラベル/表示名 | name | 必須 | placeholder |`);
+            lines.push(`| --- | --- | --- | --- | --- | --- |`);
+            h.uiElements.forEach(el => {
+              lines.push(`| \`${el.tag}\` | ${el.type} | ${el.label} | \`${el.name}\` | ${el.required} | ${el.placeholder} |`);
+            });
+            lines.push(``);
+          }
+        });
+      }
+
+      if (state.cssSpecs.length) {
+        lines.push(`## 3. CSS スタイル仕様`);
+        state.cssSpecs.forEach(c => {
+          lines.push(`### ${c.path}（約 ${c.ruleCount} ルール）`);
+          if (c.mediaQueries.length) {
+            lines.push(`- **メディアクエリ**: ${c.mediaQueries.map(m => `\`${m}\``).join(', ')}`);
+          }
+          if (c.colors.length) {
+            lines.push(`- **主な使用色**: ${c.colors.map(col => `\`${col}\``).join(', ')}`);
+          }
+          lines.push(``);
+        });
+      }
+
+      if (state.jsSpecs.length) {
+        lines.push(`## 4. JavaScript ロジック仕様`);
+        state.jsSpecs.forEach(j => {
+          lines.push(`### ${j.path}`);
+          if (j.functions.length) lines.push(`- **関数**: ${j.functions.map(fn => `\`${fn}()\``).join(', ')}`);
+          if (j.apiCalls.length) lines.push(`- **API通信**: ${j.apiCalls.map(a => `\`${a.type}: ${a.url}\``).join(', ')}`);
+          if (j.storages.length) lines.push(`- **Storage**: ${j.storages.map(s => `\`${s.store}.${s.method}('${s.key}')\``).join(', ')}`);
+          lines.push(``);
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    function renderMarkdownSection() {
+      const md = state.generatedMarkdown;
+      document.getElementById('mdRawContainer').textContent = md;
+
+      const htmlLines = md.split('\n');
+      let out = '';
+      let inTable = false;
+
+      for (let i = 0; i < htmlLines.length; i++) {
+        const line = htmlLines[i];
+        if (line.startsWith('|')) {
+          const cells = line.split('|').slice(1, -1).map(c => c.trim());
+          if (cells.every(c => /^[-:\s]+$/.test(c))) continue;
+          if (!inTable) {
+            out += '<table><thead><tr>' + cells.map(c => `<th>${formatInlineMd(c)}</th>`).join('') + '</tr></thead><tbody>';
+            inTable = true;
+          } else {
+            out += '<tr>' + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join('') + '</tr>';
+          }
+          continue;
+        } else if (inTable) {
+          out += '</tbody></table>';
+          inTable = false;
+        }
+
+        if (line.startsWith('# ')) out += `<h1>${formatInlineMd(line.slice(2))}</h1>`;
+        else if (line.startsWith('## ')) out += `<h2>${formatInlineMd(line.slice(3))}</h2>`;
+        else if (line.startsWith('### ')) out += `<h3>${formatInlineMd(line.slice(4))}</h3>`;
+        else if (line.startsWith('#### ')) out += `<h3>${formatInlineMd(line.slice(5))}</h3>`;
+        else if (line.startsWith('- ')) out += `<ul><li>${formatInlineMd(line.slice(2))}</li></ul>`;
+        else if (line.trim() !== '') out += `<p>${formatInlineMd(line)}</p>`;
+      }
+      if (inTable) out += '</tbody></table>';
+      document.getElementById('mdRenderedContainer').innerHTML = out;
+    }
+
+    function formatInlineMd(text) {
+      return escapeHtml(text)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    // =========================================================
+    // エクスポート機能（コピー / MD）
+    // =========================================================
+    function copyTextToClipboard(text, message) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast(message);
+    }
+
+    function copyMarkdown() {
+      copyTextToClipboard(state.generatedMarkdown, 'Markdownをクリップボードにコピーしました');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================
+    // イベント登録
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+
+      document.getElementById('btnSelectFiles').addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => handleFileList(e.target.files));
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drop-active');
+      });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drop-active');
+        handleFileList(e.dataTransfer.files);
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        fileInput.value = '';
+        document.getElementById('resultSection').classList.add('hidden');
+        document.getElementById('btnReset').classList.add('hidden');
+        document.getElementById('uploadSection').classList.remove('hidden');
+      });
+
+      // タブ切替
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // HTML仕様タブからプレビュータブへジャンプ
+      document.getElementById('btnJumpPreview').addEventListener('click', () => {
+        const htmlIdx = document.getElementById('htmlPageSelect').value;
+        const previewSelect = document.getElementById('previewPageSelect');
+        if (previewSelect && state.htmlSpecs[htmlIdx]) {
+          previewSelect.value = htmlIdx;
+          document.getElementById('previewIframe').srcdoc = buildPreviewHtml(state.htmlSpecs[htmlIdx]);
+        }
+        switchTab('preview');
+      });
+
+      // プレビュー表示幅切替（PC / タブレット / スマホ）
+      document.querySelectorAll('.vp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.vp-btn').forEach(b => {
+            b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+            b.classList.add('text-slate-600', 'font-medium');
+          });
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+          btn.classList.remove('text-slate-600', 'font-medium');
+          document.getElementById('previewIframe').style.width = btn.dataset.vp;
+        });
+      });
+
+      // Markdown表示切替
+      const btnRendered = document.getElementById('btnMdViewRendered');
+      const btnRaw = document.getElementById('btnMdViewRaw');
+      btnRendered.addEventListener('click', () => {
+        document.getElementById('mdRenderedContainer').classList.remove('hidden');
+        document.getElementById('mdRawContainer').classList.add('hidden');
+        btnRendered.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        btnRaw.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+      });
+      btnRaw.addEventListener('click', () => {
+        document.getElementById('mdRawContainer').classList.remove('hidden');
+        document.getElementById('mdRenderedContainer').classList.add('hidden');
+        btnRaw.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        btnRendered.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+      });
+
+      // AIプロンプトコピー
+      document.getElementById('btnCopyAiPrompt').addEventListener('click', () => {
+        const text = document.getElementById('aiPromptText').value;
+        copyTextToClipboard(text, 'AI仕様書作成プロンプトをコピーしました');
+      });
+
+      // アクションボタン
+      document.getElementById('btnCopyMd').addEventListener('click', copyMarkdown);
+      document.getElementById('btnDownloadMd').addEventListener('click', () => {
+        downloadFile(state.generatedMarkdown, `${state.projectName}_仕様書.md`, 'text/markdown;charset=utf-8;');
+        showToast('Markdownファイルを保存しました');
+      });
+    });
+  </script>
+</body>
+</html>
