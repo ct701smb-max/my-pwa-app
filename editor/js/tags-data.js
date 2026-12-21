@@ -134,16 +134,21 @@ const TAG_DATA = {
       ]
     },
     {
-      title: "キーイベント",
+      title: "イベント",
       icon: "fa-solid fa-cubes",
       items: [
         {
           label: "エンター",
           title: "エンターキー",
           code: ' // エンターキーでボタン発火\n      message.addEventListener("keydown", function(event) {\n      if (!event.isComposing && event.key === "Enter") {\n      pushButton.click();\n       }\n     });\n'
+        },
+          {
+          label: "画像切り替え",
+          title: "画像切り替え",
+          code: ' //画像クリックで切り替え\n// 画像の配列（順番に切り替える）\n   const images1 = ["画像アドレス1", "画像アドレス2"];\n\n// 現在の画像インデックス\n let currentIndex1 = 0;\n\n// imgタグにidセット\n  const imgElement1 = document.getElementById("show1");\n\n// クリックイベントを設定\n   imgElement1.addEventListener("click", function() {\n// 次の画像へ（最後まで行ったら最初に戻る）\n   currentIndex1 = (currentIndex1 + 1) % images1.length;\n imgElement1.src = images1[currentIndex1];\n});'
         }
       ]
-    }
+    },
   ],
 
   // 記号タブ
