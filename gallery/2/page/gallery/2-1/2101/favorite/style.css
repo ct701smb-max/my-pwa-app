@@ -1,0 +1,55 @@
+/*bodyタグのスタイル*/
+body {
+    background-color: red;   /* 背景の色 */
+    background-image: url('sakura.jpg');/* 背景の画像 */
+    background-size: cover;           /* 画面にフィットさせる */
+    background-repeat: no-repeat;/* 繰り返さない */
+    background-attachment: fixed;/* 背景を固定（※スマホでは後述で解除） */
+}
+
+/*h1タグのスタイル*/
+h1{
+  color: cyan;               /* 文字の色 */
+  background-color: green;    /* 背景の色 */
+  font-size: 90px;              /* 文字のサイズ */
+}
+
+/*h2タグのスタイル*/
+h2{
+  color: yellow;               /* 文字の色 */
+  background-color: blue;    /* 背景の色 */
+  font-size: 90px;              /* 文字のサイズ */
+}
+
+/*配置のクラス指定*/
+.pos1{
+    display: flex;/*フレックスコンテナの設定*/
+    justify-content: center;/*コンテナ内のアイテムを中央揃え*/
+    flex-wrap: wrap;/*コンテナの幅を超えた場合に改行*/
+}
+
+/*枠線のクラス指定*/
+.bor1{
+    border-style: double;          /* 枠線の形 */
+    border-color: red;         /* 枠線の色 */
+    border-width: 20px;           /* 枠線の太さ */
+    border-radius: 90px;    /* 枠線のカーブ */
+    cursor:pointer;/*重ねたときにカーソルの形を変更*/
+}
+
+/*スマホ画面対応*/
+@media screen and (max-width: 600px) {
+    /* 背景画像の固定を解除 */
+  body {
+    background-attachment: scroll;  /* 背景が一緒にスクロールするように */
+  }
+    h1 {
+    font-size: 36px;            /* 小さくする */
+  }
+    .bor1{
+    border-style: solid;          /* 枠線の形 */
+    border-color: yellow;         /* 枠線の色 */
+    border-width: 10px;           /* 枠線の太さ */
+    border-radius: 90px;    /* 枠線のカーブ */
+}
+}

@@ -1,0 +1,146 @@
+/* クイズ全体の背景とフォント設定 */
+body {
+  font-family: Hiragino Kaku Gothic ProN, Meiryo, sans-serif;
+  background-color: #fff; /* 背景の色 */
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* クイズ全体を囲むカード */
+.quiz-container {
+  background-color: #ffffff;/* 背景の色 */
+  width: 100%;
+  max-width: 600px;
+  border-radius: 20px;
+  padding: 35px 30px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+/* タイトル */
+.quiz-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #000;/* 文字の色 */
+  letter-spacing: 0.1em;
+  margin: 0 0 10px 0;
+}
+
+/* 第◯問のバッジ風デザイン */
+#questionNumber {
+  display: inline-block;
+  background-color: #000;/* 背景の色 */
+  color: #fff;/* 文字の色 */
+  font-size: 20px;
+  padding: 6px 24px;
+  border-radius: 50px;
+  margin: 0 0 20px 0;
+  box-shadow: 0 4px 10px rgba(50, 50, 50, 0.3);
+}
+
+/* クリア時のバッジ色 */
+#questionNumber.clear {
+  background-color: #000;/* 背景の色 */
+  box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+}
+
+/* 問題文のボックス */
+#questionText {
+  background-color: #eee;/* 背景の色 */
+  border-left: 6px solid #000;
+  border-radius: 8px;
+  padding: 20px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #333333;/* 文字の色 */
+  line-height: 1.6;
+  margin: 0 0 25px 0;
+}
+
+/* 入力欄とボタンを並べるエリア */
+.input-area {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* テキスト入力欄 */
+#message {
+  flex: 1;
+  max-width: 320px;
+  padding: 12px 16px;
+  font-size: 16px;
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+#message:focus {
+  border-color: #000;
+}
+
+/* 「答える」ボタン */
+#pushButton {
+  background-color: #000;/* 背景の色 */
+  color: #fff;/* 文字の色 */
+  font-size: 16px;
+  font-weight: bold;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #ccc;
+  transition: all 0.1s;
+}
+
+/*「答える」ボタンにマウスを重ねたとき*/
+#pushButton:hover {
+  background-color: #fff;/* 背景の色 */
+  color: #000;/* 文字の色 */
+}
+
+/* 「答える」ボタンを押したときに少し沈む演出 */
+#pushButton:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #000;
+}
+
+/* 結果表示エリア */
+#result {
+  min-height: 40px;
+  margin-top: 15px;
+}
+
+/*正解時のコメント*/
+.correct-text {
+  color: #f00;/* 文字の色 */
+  font-size: 24px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+/*失敗時のコメント*/
+.wrong-text {
+  color: #000;/* 文字の色 */
+  font-size: 22px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.next-info {
+  color: #666;/* 文字の色 */
+  font-size: 14px;
+}
+
+#result img {
+  border-radius: 12px;
+  margin-top: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
