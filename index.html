@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./system/style.css">
     <link rel="manifest" href="./system/manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -13,180 +14,36 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-        .font-handwriting {
-            font-family: 'Kiwi Maru', serif;
-        }
-
-        /* リアルな木枠・フレーム */
-        .wood-frame {
-            background-color: #5c3a21;
-            background-image: 
-                linear-gradient(90deg, rgba(255,255,255,.05) 50%, transparent 50%),
-                linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15));
-            background-size: 20px 20px, 100% 100%;
-            border: 12px solid #3d2310;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0,0,0,0.6);
-        }
-
-        /* リアルなコルクテクスチャ (CSSで表現) */
-        .cork-board {
-            background-color: #d4a359;
-            background-image: 
-                radial-gradient(#b88338 15%, transparent 16%),
-                radial-gradient(#9e6821 15%, transparent 16%),
-                radial-gradient(rgba(255,255,255,.2) 15%, transparent 20%),
-                radial-gradient(rgba(0,0,0,.15) 15%, transparent 20%);
-            background-position: 0 0, 8px 8px, 4px 4px, 12px 12px;
-            background-size: 16px 16px;
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
-        }
-
-        /* 張り紙（付箋）スタイル */
-        .sticky-note {
-            transition: all 0.25s ease-in-out;
-            box-shadow: 3px 5px 12px rgba(0, 0, 0, 0.22);
-            position: relative;
-        }
-
-        .sticky-note:hover {
-            transform: scale(1.06) rotate(0deg) !important;
-            z-index: 30;
-            box-shadow: 8px 15px 25px rgba(0, 0, 0, 0.35);
-        }
-
-        /* 色別メモ用紙バリエーション */
-        .note-yellow { background: linear-gradient(135deg, #fff3a8 0%, #fef08a 100%); color: #713f12; }
-        .note-pink { background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%); color: #831843; }
-        .note-blue { background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%); color: #0c4a6e; }
-        .note-green { background: linear-gradient(135deg, #bbf7d0 0%, #4ade80 100%); color: #14532d; }
-        .note-orange { background: linear-gradient(135deg, #fed7aa 0%, #fb923c 100%); color: #7c2d12; }
-
-        /* 押しピンのシャドウとグラデーション */
-        .push-pin {
-            filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.4));
-        }
-
-        /* モーダル表示のアニメーション */
-        @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .animate-modal {
-            animation: modalFadeIn 0.2s ease-out forwards;
-        }
-        .app-item-icon {
-            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-        }
-
-        .app-item-icon:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 15px 25px -3px rgba(0, 0, 0, 0.15), 0 6px 15px -3px rgba(0, 0, 0, 0.08);
-        }
-        
-        .clip-circle {
-            clip-path: circle(50% at 50% 50%);
-        }
-        
-        .pdf-icon-default-color {
-            fill: #DC2626;
-        }
-        .web-editor-icon-default-color {
-            fill: #10B981;
-        }
-
-        /* PDFカード共通スタイル */
-        .pdf-card {
-            display: flex;
-            align-items: center;
-            padding: 1rem;
-            background-color: #ffffff;
-            border-radius: 1rem;
-            border: 1px solid #f3f4f6;
-            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-        }
-        .pdf-card:hover {
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        }
-
-        /* アイコン枠 */
-        .pdf-icon-box {
-            width: 2.5rem;
-            height: 2.5rem;
-            flex-shrink: 0;
-            background-color: #fef2f2;
-            border-radius: 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 0.75rem;
-            transition: background-color 0.3s ease;
-        }
-        .pdf-card:hover .pdf-icon-box {
-            background-color: #ef4444;
-        }
-
-        /* PDFアイコン */
-        .pdf-icon {
-            font-size: 1.25rem;
-            color: #ef4444;
-            transition: color 0.3s ease;
-        }
-        .pdf-card:hover .pdf-icon {
-            color: #ffffff;
-        }
-
-        /* タイトルテキスト */
-        .pdf-title {
-            font-size: 0.875rem;
-            font-weight: 700;
-            color: #1f2937;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            transition: color 0.3s ease;
-        }
-
-        /* 分野別 ホバー時タイトルカラー */
-        .cat-a:hover .pdf-title { color: #d97706; } /* A: amber */
-        .cat-b:hover .pdf-title { color: #059669; } /* B: emerald */
-        .cat-c:hover .pdf-title { color: #0284c7; } /* C: sky */
-        .cat-d:hover .pdf-title { color: #4f46e5; } /* D: indigo */
-
-        /* モーダル背景アニメーション */
-        .modal-backdrop {
-            transition: opacity 0.3s ease-out;
-        }
-    </style>
 </head>
 <body class="min-h-screen antialiased flex flex-col items-center p-4 sm:p-8">
 
     <!-- ヘッダー -->
     <header class="w-full bg-indigo-700 text-white shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center">
-        <div class="flex items-center space-x-3">
-            <i class="fa-solid fa-shapes text-2xl text-amber-300"></i>
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Web App Luncher ＆ 学習資料ポータル</h1>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-shapes text-2xl text-amber-300"></i>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Web App Luncher ＆ 学習資料ポータル</h1>
+            </div>
+            <div class="text-xs sm:text-sm bg-indigo-800/60 px-3 py-1.5 rounded-full flex items-center space-x-2 mt-2 sm:mt-0">
+                <i class="fa-regular fa-clock"></i>
+                <span id="current-time">2026年9月28日 (月) 8:00</span>
+            </div>
         </div>
-        <div class="text-xs sm:text-sm bg-indigo-800/60 px-3 py-1.5 rounded-full flex items-center space-x-2 mt-2 sm:mt-0">
-            <i class="fa-regular fa-clock"></i>
-            <span id="current-time">2026年9月28日 (月) 8:00</span>
-        </div>
-    </div>
-</header>
+    </header>
 
     <!-- メインコンテンツ -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 flex-grow">
 
-        <!-- ===== 1. コルクボード風お知らせ掲示板 ===== -->
-        <section class="wood-frame p-3 sm:p-5 relative overflow-hidden">
+        <!-- 掲示板 表示切り替えボタン -->
+        <div class="flex justify-start">
+            <button id="toggle-notice-btn" onclick="toggleNoticeBoard()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-800 hover:bg-amber-900 text-amber-50 rounded-xl shadow-md font-bold text-sm transition duration-200 cursor-pointer">
+                <i id="toggle-notice-icon" class="fa-solid fa-thumbtack text-red-400"></i>
+                <span id="toggle-notice-text">お知らせ・連絡掲示板を表示</span>
+            </button>
+        </div>
+
+        <!-- ===== 1. コルクボード風お知らせ掲示板（デフォルト非表示） ===== -->
+        <section id="notice-board-section" class="hidden wood-frame p-3 sm:p-5 relative overflow-hidden">
             <!-- 掲示板ヘッダーリボン -->
             <div class="flex justify-between items-center mb-4 border-b-2 border-amber-900/30 pb-2 px-2">
                 <div class="flex items-center space-x-2 bg-amber-950/80 text-amber-100 px-4 py-1.5 rounded-md shadow">
@@ -199,312 +56,308 @@
             </div>
 
             <!-- コルクボードエリア -->
-<div class="cork-board rounded-lg p-4 sm:p-6 min-h-[300px] flex flex-wrap justify-center items-start gap-6">
+            <div class="cork-board rounded-lg p-4 sm:p-6 min-h-[300px] flex flex-wrap justify-center items-start gap-6">
 
-    <!-- メモ 1: 提出課題 -->
-    <div onclick="openNoticeModal('0')" class="sticky-note note-yellow p-4 rounded-sm cursor-pointer transform -rotate-2 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
-        <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-red-600 text-xl">
-            <i class="fa-solid fa-location-dot"></i>
-        </div>
-        <div class="flex justify-between items-start mb-1 border-b border-yellow-600/30 pb-1">
-            <span class="text-xs font-bold bg-red-500 text-white px-2 py-0.5 rounded-full">重要</span>
-            <span class="text-xs font-semibold opacity-75">12/01(火)締切</span>
-        </div>
-        <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">レポート課題の提出</h3>
-        <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
-            木工作品に関するまとめレポート（CAD）・時間割・表計算練習課題・スマホカタログの以上４点の提出期限が近づいています。 
-        </p>
-        <div class="mt-3 text-right text-xs font-bold underline opacity-80">
-            詳細を見る <i class="fa-solid fa-arrow-right"></i>
-        </div>
-    </div>
+                <!-- メモ 1: 提出課題 -->
+                <div onclick="openNoticeModal('0')" class="sticky-note note-yellow p-4 rounded-sm cursor-pointer transform -rotate-2 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-red-600 text-xl">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div class="flex justify-between items-start mb-1 border-b border-yellow-600/30 pb-1">
+                        <span class="text-xs font-bold bg-red-500 text-white px-2 py-0.5 rounded-full">重要</span>
+                        <span class="text-xs font-semibold opacity-75">12/01(火)締切</span>
+                    </div>
+                    <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">レポート課題の提出</h3>
+                    <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
+                        木工作品に関するまとめレポート（CAD）・時間割・表計算練習課題・スマホカタログの以上４点の提出期限が近づいています。 
+                    </p>
+                    <div class="mt-3 text-right text-xs font-bold underline opacity-80">
+                        詳細を見る <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
 
-    <!-- メモ 2: テスト範囲 -->
-    <div onclick="openNoticeModal('1')" class="sticky-note note-blue p-4 rounded-sm cursor-pointer transform rotate-3 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
-        <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-blue-700 text-xl">
-            <i class="fa-solid fa-location-dot"></i>
-        </div>
-        <div class="flex justify-between items-start mb-1 border-b border-sky-600/30 pb-1">
-            <span class="text-xs font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full">連絡</span>
-            <span class="text-xs font-semibold opacity-75">定期テスト</span>
-        </div>
-        <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">２学期中間テストの範囲</h3>
-        <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
-            中間テストは「材料と加工に関する技術」「情報に関する技術」が範囲となります。<strong>※定規が必要です。</strong>
-        </p>
-        <div class="mt-3 text-right text-xs font-bold underline opacity-80">
-            詳細を見る <i class="fa-solid fa-arrow-right"></i>
-        </div>
-    </div>
+                <!-- メモ 2: テスト範囲 -->
+                <div onclick="openNoticeModal('1')" class="sticky-note note-blue p-4 rounded-sm cursor-pointer transform rotate-3 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-blue-700 text-xl">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div class="flex justify-between items-start mb-1 border-b border-sky-600/30 pb-1">
+                        <span class="text-xs font-bold bg-sky-600 text-white px-2 py-0.5 rounded-full">連絡</span>
+                        <span class="text-xs font-semibold opacity-75">定期テスト</span>
+                    </div>
+                    <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">２学期中間テストの範囲</h3>
+                    <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
+                        中間テストは「材料と加工に関する技術」「情報に関する技術」が範囲となります。<strong>※定規が必要です。</strong>
+                    </p>
+                    <div class="mt-3 text-right text-xs font-bold underline opacity-80">
+                        詳細を見る <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
 
-    <!-- メモ 3: 授業連絡 -->
-    <div onclick="openNoticeModal('2')" class="sticky-note note-pink p-4 rounded-sm cursor-pointer transform -rotate-1 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
-        <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-emerald-600 text-xl">
-            <i class="fa-solid fa-location-dot"></i>
-        </div>
-        <div class="flex justify-between items-start mb-1 border-b border-pink-600/30 pb-1">
-            <span class="text-xs font-bold bg-pink-600 text-white px-2 py-0.5 rounded-full">来年度授業</span>
-            <span class="text-xs font-semibold opacity-75">開始日未定</span>
-        </div>
-        <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">来年度の授業について</h3>
-        <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
-            来年度は「生物育成に関する技術」「エネルギー変換に関する技術」「情報に関する技術」について学習します。
-        </p>
-        <div class="mt-3 text-right text-xs font-bold underline opacity-80">
-            詳細を見る <i class="fa-solid fa-arrow-right"></i>
-        </div>
-    </div>
+                <!-- メモ 3: 授業連絡 -->
+                <div onclick="openNoticeModal('2')" class="sticky-note note-pink p-4 rounded-sm cursor-pointer transform -rotate-1 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-emerald-600 text-xl">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div class="flex justify-between items-start mb-1 border-b border-pink-600/30 pb-1">
+                        <span class="text-xs font-bold bg-pink-600 text-white px-2 py-0.5 rounded-full">来年度授業</span>
+                        <span class="text-xs font-semibold opacity-75">開始日未定</span>
+                    </div>
+                    <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">来年度の授業について</h3>
+                    <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
+                        来年度は「生物育成に関する技術」「エネルギー変換に関する技術」「情報に関する技術」について学習します。
+                    </p>
+                    <div class="mt-3 text-right text-xs font-bold underline opacity-80">
+                        詳細を見る <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
 
-    <!-- メモ 4: 補足・諸注意 -->
-    <div onclick="openNoticeModal('3')" class="sticky-note note-green p-4 rounded-sm cursor-pointer transform rotate-2 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
-        <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-amber-700 text-xl">
-            <i class="fa-solid fa-location-dot"></i>
-        </div>
-        <div class="flex justify-between items-start mb-1 border-b border-emerald-600/30 pb-1">
-            <span class="text-xs font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full">案内</span>
-            <span class="text-xs font-semibold opacity-75">9/30(水)まで</span>
-        </div>
-        <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">技術室の整理について</h3>
-        <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
-            今年度製作した木工作品について、技術室に置いている人は取りに来てください。
-        </p>
-        <div class="mt-3 text-right text-xs font-bold underline opacity-80">
-            詳細を見る <i class="fa-solid fa-arrow-right"></i>
-        </div>
-    </div>
+                <!-- メモ 4: 補足・諸注意 -->
+                <div onclick="openNoticeModal('3')" class="sticky-note note-green p-4 rounded-sm cursor-pointer transform rotate-2 hover:rotate-0 w-full sm:w-[calc(50%-1.5rem)] lg:w-[calc(25%-1.5rem)] min-w-[240px] max-w-[320px]">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 push-pin text-amber-700 text-xl">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <div class="flex justify-between items-start mb-1 border-b border-emerald-600/30 pb-1">
+                        <span class="text-xs font-bold bg-emerald-700 text-white px-2 py-0.5 rounded-full">案内</span>
+                        <span class="text-xs font-semibold opacity-75">9/30(水)まで</span>
+                    </div>
+                    <h3 class="font-bold font-handwriting text-base mb-1 line-clamp-1">技術室の整理について</h3>
+                    <p class="text-xs opacity-90 line-clamp-3 leading-relaxed">
+                        今年度製作した木工作品について、技術室に置いている人は取りに来てください。
+                    </p>
+                    <div class="mt-3 text-right text-xs font-bold underline opacity-80">
+                        詳細を見る <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
 
-</div>
+            </div>
         </section>
 
-    <!-- ===== 2. アプリ一覧 (ランチャー) ===== -->
-<section class="space-y-4">
-    <div class="flex items-center justify-between">
-        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-grip text-indigo-600"></i> アプリケーション一覧
-        </h2>
-        <span class="text-xs text-slate-500">良く使うツールやサービス</span>
-    </div>
-
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-
-        <!-- カレンダー -->
-        <a href="https://calendar.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-calendar-days"></i>
+        <!-- ===== 2. アプリ一覧 (ランチャー) ===== -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-grip text-indigo-600"></i> アプリケーション一覧
+                </h2>
+                <span class="text-xs text-slate-500">良く使うツールやサービス</span>
             </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">カレンダー</span>
-        </a>
 
-        <!-- Gmail -->
-        <a href="https://mail.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-envelope"></i>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+
+                <!-- カレンダー -->
+                <a href="https://calendar.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">カレンダー</span>
+                </a>
+
+                <!-- Gmail -->
+                <a href="https://mail.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Gmail</span>
+                </a>
+
+                <!-- Googleドライブ -->
+                <a href="https://drive.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-hard-drive"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Googleドライブ</span>
+                </a>
+
+                <!-- Googleマップ -->
+                <a href="https://maps.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Googleマップ</span>
+                </a>
+
+                <!-- ウェザーニュース -->
+                <a href="https://weathernews.jp/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-cloud-sun"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">ウェザーニュース</span>
+                </a>
+
+                <!-- GitHub -->
+                <a href="https://github.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-slate-900 text-white rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-brands fa-github"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">GitHub</span>
+                </a>
+
+                <!-- Webコード -->
+                <a href="./web/wiki.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-gear"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Webコード</span>
+                </a>
+
+                <!-- データ圧縮 -->
+                <a href="./compress/compress.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-file-zipper"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">データ圧縮</span>
+                </a>
+
+                <!-- 透過画像 -->
+                <a href="./png/png.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-clone"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">透過画像</span>
+                </a>
+
+                <!-- トリミング -->
+                <a href="./PDF/cropper.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-cyan-100 text-cyan-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-crop"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">トリミング</span>
+                </a>
+
+                <!-- 画像toPDF -->
+                <a href="./PDF/pdf.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-red-100 text-red-500 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">画像toPDF</span>
+                </a>
+
+                <!-- カラーピッカー -->
+                <a href="./color/color.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-violet-100 text-violet-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-eye-dropper"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">カラーピッカー</span>
+                </a>
+
+                <!-- CAD -->
+                <a href="./CAD/cad.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-cube"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">CAD</span>
+                </a>
+
+                <!-- 歯車・変速 -->
+                <a href="./gear/radio-gear.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-slate-200 text-slate-700 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">歯車・変速</span>
+                </a>
+
+                <!-- 電子回路 -->
+                <a href="./circuit/circuit.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">電子回路</span>
+                </a>
+
+                <!-- 電卓 -->
+                <a href="./number/number.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-calculator"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">電卓</span>
+                </a>
+
+                <!-- フォント -->
+                <a href="./font/font.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-fuchsia-100 text-fuchsia-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-font"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">フォント</span>
+                </a>
+
+                <!-- Webエディタ -->
+                <a href="./editor/editor.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Webエディタ</span>
+                </a>
+                
+                <!-- ソースコード解析 -->
+                <a href="./editor/spec.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-2 group-hover:scale-110 transition">
+                        <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="specGrad" x1="6" y1="8" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#0ea5e9" />
+                                    <stop offset="100%" stop-color="#4f46e5" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M12 16L5.5 24L12 32" stroke="url(#specGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M36 16L42.5 24L36 32" stroke="url(#specGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="23" cy="22.5" r="9.5" fill="#eff6ff" stroke="url(#specGrad)" stroke-width="2.6" />
+                            <path d="M18.5 19.5H24.5M18.5 22.8H27.5M18.5 26.1H23.2" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" />
+                            <path d="M30 29.5L37.5 37" stroke="url(#specGrad)" stroke-width="3.6" stroke-linecap="round" />
+                            <circle cx="11.5" cy="39.5" r="2" fill="#0ea5e9" />
+                            <path d="M13.5 39.5H18L21 36.5H25.5" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="38.5" cy="10.5" r="2" fill="#0ea5e9" />
+                            <path d="M34 14L36.8 11.8" stroke="#0ea5e9" stroke-width="1.6" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">ソースコード解析</span>
+                </a>
+
+                <!-- セキュリティ -->
+                <a href="./security/login1.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">セキュリティ</span>
+                </a>
+
+                <!-- 作品集1 -->
+                <a href="./gallery/1/gallery.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fas fa-photo-film text-4xl sm:text-3xl text-pink-500"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">作品集1</span>
+                </a>
+
+                <!-- 作品集2 -->
+                <a href="./gallery/2/web.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-sky-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-globe text-4xl sm:text-3xl text-blue-500"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">作品集2</span>
+                </a>
+
+                <!-- 作品集3 -->
+                <a href="./gallery/3/apply.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-sky-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-mobile-alt text-4xl sm:text-3xl text-blue-500"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">作品集3</span>
+                </a>
+                
+                <!-- ゲーム (モーダル起動) -->
+                <button onclick="toggleGameModal(true)" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">ゲーム</span>
+                </button>
+
             </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Gmail</span>
-        </a>
+        </section>
 
-        <!-- Googleドライブ -->
-        <a href="https://drive.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-hard-drive"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Googleドライブ</span>
-        </a>
-
-        <!-- Googleマップ -->
-        <a href="https://maps.google.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-location-dot"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Googleマップ</span>
-        </a>
-
-        <!-- ウェザーニュース -->
-        <a href="https://weathernews.jp/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-cloud-sun"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">ウェザーニュース</span>
-        </a>
-
-        <!-- GitHub -->
-        <a href="https://github.com/" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-slate-900 text-white rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-brands fa-github"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">GitHub</span>
-        </a>
-
-        <!-- Webコード -->
-        <a href="./web/wiki.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-gear"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Webコード</span>
-        </a>
-
-        <!-- データ圧縮 -->
-        <a href="./compress/compress.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-file-zipper"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">データ圧縮</span>
-        </a>
-
-        <!-- 透過画像 -->
-        <a href="./png/png.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-clone"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">透過画像</span>
-        </a>
-
-        <!-- トリミング -->
-        <a href="./PDF/cropper.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-cyan-100 text-cyan-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-crop"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">トリミング</span>
-        </a>
-
-        <!-- 画像toPDF -->
-        <a href="./PDF/pdf.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-red-100 text-red-500 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-file-pdf"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">画像toPDF</span>
-        </a>
-
-        <!-- カラーピッカー -->
-        <a href="./color/color.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-violet-100 text-violet-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-eye-dropper"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">カラーピッカー</span>
-        </a>
-
-        <!-- CAD -->
-        <a href="./CAD/cad.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-cube"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">CAD</span>
-        </a>
-
-        <!-- 歯車・変速 -->
-        <a href="./gear/radio-gear.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-slate-200 text-slate-700 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-gears"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">歯車・変速</span>
-        </a>
-
-        <!-- 電子回路 -->
-        <a href="./circuit/circuit.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-microchip"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">電子回路</span>
-        </a>
-
-        <!-- 電卓 -->
-        <a href="./number/number.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-calculator"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">電卓</span>
-        </a>
-
-        <!-- フォント -->
-        <a href="./font/font.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-fuchsia-100 text-fuchsia-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-font"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">フォント</span>
-        </a>
-
-        <!-- Webエディタ -->
-        <a href="./editor/editor.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-code"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">Webエディタ</span>
-        </a>
-        
-        <!-- ソースコード解析 -->
-<a href="./editor/spec.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-2 group-hover:scale-110 transition">
-        <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-                <linearGradient id="specGrad" x1="6" y1="8" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#0ea5e9" />
-                    <stop offset="100%" stop-color="#4f46e5" />
-                </linearGradient>
-            </defs>
-            <!-- コードブラケット < > -->
-            <path d="M12 16L5.5 24L12 32" stroke="url(#specGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M36 16L42.5 24L36 32" stroke="url(#specGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-            <!-- 虫眼鏡レンズ（コード行を内包） -->
-            <circle cx="23" cy="22.5" r="9.5" fill="#eff6ff" stroke="url(#specGrad)" stroke-width="2.6" />
-            <path d="M18.5 19.5H24.5M18.5 22.8H27.5M18.5 26.1H23.2" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" />
-            <!-- 虫眼鏡の柄 -->
-            <path d="M30 29.5L37.5 37" stroke="url(#specGrad)" stroke-width="3.6" stroke-linecap="round" />
-            <!-- 解析ノード・ミニグラフ -->
-            <circle cx="11.5" cy="39.5" r="2" fill="#0ea5e9" />
-            <path d="M13.5 39.5H18L21 36.5H25.5" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="38.5" cy="10.5" r="2" fill="#0ea5e9" />
-            <path d="M34 14L36.8 11.8" stroke="#0ea5e9" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-    </div>
-    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">ソースコード解析</span>
-</a>
-
-
-<!-- セキュリティ -->
-<a href="./security/login1.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-        <i class="fa-solid fa-shield-halved"></i>
-    </div>
-    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">セキュリティ</span>
-</a>
-
-<!-- 作品集1 -->
-        <a href="./gallery/1/gallery.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fas fa-photo-film text-4xl sm:text-3xl text-pink-500"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">作品集1</span>
-        </a>
-
-        <!-- 作品集2 -->
-        <a href="./gallery/2/web.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-sky-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-globe text-4xl sm:text-3xl text-blue-500"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">作品集2</span>
-        </a>
-
-        <!-- 作品集3 -->
-        <a href="./gallery/3/apply.html" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-sky-100 text-rose-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-mobile-alt text-4xl sm:text-3xl text-blue-500"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">作品集3</span>
-        </a>
-        
-        <!-- ゲーム (モーダル起動) -->
-        <button onclick="toggleGameModal(true)" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
-            <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
-                <i class="fa-solid fa-gamepad"></i>
-            </div>
-            <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">ゲーム</span>
-        </button>
-
-        
-    </div>
-</section>
         <br>
 
+        <!-- ===== 3. 授業用資料集 ===== -->
         <section class="border-t border-gray-200 pt-10">
             <div class="flex items-center mb-6">
                 <i class="fas fa-folder-open text-indigo-600 text-3xl mr-3"></i>
@@ -538,7 +391,6 @@
                         <h3 class="text-lg font-bold text-gray-800">材料と加工に関する資料</h3>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-
                         <a href="./docs/A-01-等角図.pdf" target="_blank" class="pdf-card cat-a">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -546,7 +398,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                         <a href="./docs/A-02-工具の名称と使い方.pdf" target="_blank" class="pdf-card cat-a">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -554,7 +405,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                     </div>
                 </div>
 
@@ -564,7 +414,6 @@
                         <h3 class="text-lg font-bold text-gray-800">生物育成に関する資料</h3>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-
                         <a href="./docs/B-01生物育成.pdf" target="_blank" class="pdf-card cat-b">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -581,7 +430,6 @@
                         <h3 class="text-lg font-bold text-gray-800">エネルギー変換に関する資料</h3>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-
                         <a href="./docs/C-01-発電と核エネルギー.pdf" target="_blank" class="pdf-card cat-c">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -589,7 +437,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                         <a href="./docs/C-02-エネルギー変換.pdf" target="_blank" class="pdf-card cat-c">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -597,7 +444,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                         <a href="./docs/C-03-電子回路.pdf" target="_blank" class="pdf-card cat-c">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -605,7 +451,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-                        
                     </div>
                 </div>
 
@@ -615,7 +460,6 @@
                         <h3 class="text-lg font-bold text-gray-800">情報に関する資料</h3>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-
                         <a href="./docs/D-01-情報の技術.pdf" target="_blank" class="pdf-card cat-d">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -623,7 +467,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                         <a href="./docs/D-02-情報モラルと知的財産権.pdf" target="_blank" class="pdf-card cat-d">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -631,7 +474,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                         <a href="./docs/D-03-SNS学びのポイント.pdf" target="_blank" class="pdf-card cat-d">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -639,7 +481,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                         <a href="./docs/D-04-プログラミング.pdf" target="_blank" class="pdf-card cat-d">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -647,7 +488,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-
                         <a href="./docs/D-05-AI.pdf" target="_blank" class="pdf-card cat-d">
                             <div class="pdf-icon-box"><i class="fas fa-file-pdf pdf-icon"></i></div>
                             <div class="overflow-hidden">
@@ -655,7 +495,6 @@
                                 <p class="text-xs text-gray-400 mt-0.5">PDFファイル</p>
                             </div>
                         </a>
-                        
                     </div>
                 </div>
 
@@ -664,33 +503,24 @@
 
     </main>
 
-
-
     <!-- ===== お知らせ詳細用モーダル ===== -->
     <div id="notice-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="relative w-full max-w-lg rounded-xl shadow-2xl overflow-hidden p-6 animate-modal transition-all" id="modal-card">
-            <!-- 閉じるボタン -->
             <button onclick="closeNoticeModal()" class="absolute top-3 right-3 text-slate-500 hover:text-slate-800 bg-white/50 rounded-full w-8 h-8 flex items-center justify-center text-lg transition">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-
-            <!-- 押しピン（装飾） -->
             <div class="text-center -mt-2 mb-3 text-red-600 text-2xl push-pin">
                 <i class="fa-solid fa-location-dot"></i>
             </div>
-
             <div class="space-y-4">
                 <div class="flex items-center justify-between border-b pb-2 border-slate-900/10">
                     <span id="modal-tag" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-white">タグ</span>
                     <span id="modal-date" class="text-xs font-semibold opacity-75">日付</span>
                 </div>
-
                 <h3 id="modal-title" class="text-xl font-bold font-handwriting">タイトル</h3>
-
                 <div id="modal-body" class="text-sm leading-relaxed whitespace-pre-line space-y-2">
                     本文がここに入ります。
                 </div>
-
                 <div id="modal-link-box" class="pt-3 border-t border-slate-900/10 flex justify-end">
                     <a id="modal-link" href="#" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">
                         <i class="fa-solid fa-arrow-up-right-from-square"></i> 関連リンクへ行く
@@ -700,12 +530,12 @@
         </div>
     </div>
         
+    <!-- ===== ゲーム一覧モーダル ===== -->
     <div id="game-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm modal-backdrop">
         <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-gray-100 transform transition-all relative">
             <button onclick="toggleGameModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition">
                 <i class="fas fa-times text-xl"></i>
             </button>
-
             <div class="flex items-center gap-3 mb-6 border-b border-gray-100 pb-4">
                 <div class="w-10 h-10 rounded-2xl bg-purple-100 flex items-center justify-center text-purple-600">
                     <i class="fas fa-gamepad text-xl"></i>
@@ -715,7 +545,6 @@
                     <p class="text-xs text-gray-500">プレイしたいゲームを選択してください</p>
                 </div>
             </div>
-
             <div class="space-y-3">
                 <a href="./game/osero.html" target="_blank" class="flex items-center p-3 rounded-2xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition duration-200 group">
                     <div class="w-12 h-12 rounded-xl bg-slate-700 text-white flex items-center justify-center text-xl font-bold mr-4 shadow-md group-hover:scale-105 transition-transform">
@@ -727,7 +556,6 @@
                     </div>
                     <i class="fas fa-chevron-right text-gray-300 group-hover:text-purple-500 transition"></i>
                 </a>
-
                 <a href="./game/shogi.html" target="_blank" class="flex items-center p-3 rounded-2xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition duration-200 group">
                     <div class="w-12 h-12 rounded-xl bg-amber-700 text-white flex items-center justify-center text-xl font-bold mr-4 shadow-md group-hover:scale-105 transition-transform">
                         <svg class="w-7 h-7 fill-current" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
@@ -740,7 +568,6 @@
                     </div>
                     <i class="fas fa-chevron-right text-gray-300 group-hover:text-purple-500 transition"></i>
                 </a>
-
                 <a href="./game/ubongo.html" target="_blank" class="flex items-center p-3 rounded-2xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition duration-200 group">
                     <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl font-bold mr-4 shadow-md group-hover:scale-105 transition-transform">
                         <i class="fas fa-shapes"></i>
@@ -751,7 +578,6 @@
                     </div>
                     <i class="fas fa-chevron-right text-gray-300 group-hover:text-purple-500 transition"></i>
                 </a>
-
                 <a href="./game/survival.html" target="_blank" class="flex items-center p-3 rounded-2xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition duration-200 group">
                     <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl font-bold mr-4 shadow-md group-hover:scale-105 transition-transform">
                         <i class="fas fa-compass"></i>
@@ -762,7 +588,6 @@
                     </div>
                     <i class="fas fa-chevron-right text-gray-300 group-hover:text-purple-500 transition"></i>
                 </a>
-
                 <a href="./game/shot.html" target="_blank" class="flex items-center p-3 rounded-2xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition duration-200 group">
                     <div class="w-12 h-12 rounded-xl bg-violet-600 text-white flex items-center justify-center text-xl font-bold mr-4 shadow-md group-hover:scale-105 transition-transform">
                         <i class="fas fa-robot"></i>
@@ -777,161 +602,7 @@
         </div>
     </div>
 
-    <script>
-        // お知らせデータ集
-        const noticesData = [
-            {
-                title: "レポート課題の提出について",
-                tag: "重要",
-                tagClass: "bg-red-500 text-white",
-                date: "締切: 2026年12月1日 16:00",
-                bgClass: "note-yellow",
-                body: `レポート課題の最終提出に関するご案内です。
-
-【概要】
-・木工作品のまとめレポート（CAD）
-・時間割（ドキュメント）
-・表計算練習課題（スプレッドシート）
-・スマホカタログ（スライド）　　　　を提出してください。
-
-【提出方法】
-Classroomの各課題提出フォームより、ファイルをアップロードして送信する。
-
-※期限を過ぎた場合は成績に反映できないので注意してください。`,
-                link: "https://classroom.google.com/"
-            },
-            {
-                title: "２学期中間テストの範囲について",
-                tag: "連絡",
-                tagClass: "bg-sky-600 text-white",
-                date: "対象日: 10月9日（金）３限",
-                bgClass: "note-blue",
-                body: `中間テストの範囲は以下の通りです。※30分テスト！
-
-教科書P40〜87、198〜203、276〜281
-◯ 材料と加工の技術
-    ・工具や機械、材料の正式名称と使い方
-    ・等角図による製図（※定規が必要です。）
-    ・JIS（日本産業規格）
-◯ 情報の技術
-・ハードウェアとソフトウェア
-・表計算ソフトの使い方
-・コンピュータの能力（スペック）
-
-※当日は等角図の製図問題があるため、定規が必要です。
-※テスト当日の提出物はありません。`,
-                link: "https://classroom.google.com/"
-            },
-            {
-                title: "来年度の授業について",
-                tag: "お知らせ",
-                tagClass: "bg-pink-600 text-white",
-                date: "開催日: 未定",
-                bgClass: "note-pink",
-                body: `【授業内容】
-・「生物育成に関する技術」
-・「エネルギー変換に関する技術」
-・「情報に関する技術」
-
-【持ち物】
-・教科書
-・ノート（B5）※今年度の続きで大丈夫です。
-（教科書・ノートは紛失した場合のみ新しく購入してください。）
-・パソコン
-
-今年度のものを大切に保管しておいてください。`,
-                link: "https://classroom.google.com/"
-            },
-            {
-                title: "技術室の整理について",
-                tag: "案内",
-                tagClass: "bg-emerald-700 text-white",
-                date: "締切: 2026年9月30日(水)",
-                bgClass: "note-green",
-                body: `今年度製作した木工作品を技術室に置いている人は取りに来てください。
-
-今後補習の開催予定はありません。`,
-                link: "./system/gallery/gallery.html"
-            }
-        ];
-
-        // お知らせモーダルを開く
-        function openNoticeModal(id) {
-            const data = noticesData[id];
-            if (!data) return;
-
-            const modal = document.getElementById('notice-modal');
-            const card = document.getElementById('modal-card');
-            
-            // カードの背景色クラスをセット
-            card.className = `relative w-full max-w-lg rounded-xl shadow-2xl overflow-hidden p-6 animate-modal transition-all ${data.bgClass}`;
-            
-            document.getElementById('modal-tag').className = `text-xs font-bold px-2.5 py-1 rounded-full ${data.tagClass}`;
-            document.getElementById('modal-tag').innerText = data.tag;
-            document.getElementById('modal-date').innerText = data.date;
-            document.getElementById('modal-title').innerText = data.title;
-            document.getElementById('modal-body').innerText = data.body;
-            document.getElementById('modal-link').href = data.link;
-
-            modal.classList.remove('hidden');
-        }
-
-        // お知らせモーダルを閉じる
-        function closeNoticeModal() {
-            document.getElementById('notice-modal').classList.add('hidden');
-        }
-        // 背景タップでモーダルを閉じる
-        window.onclick = function(e) {
-            const noticeModal = document.getElementById('notice-modal');
-            const gameModal = document.getElementById('game-modal');
-            if (e.target === noticeModal) closeNoticeModal();
-            if (e.target === gameModal) closeGameModal();
-        };
-        // カテゴリ切り替えスクリプト
-        function showCategory(cat) {
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.add('hidden');
-            });
-
-            const targetContent = document.getElementById(`content-${cat}`);
-            if (targetContent) {
-                targetContent.classList.remove('hidden');
-            }
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = "tab-btn px-4 py-3 rounded-xl font-bold text-sm sm:text-base border flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer bg-white text-gray-600 border-gray-200 hover:bg-gray-50";
-            });
-
-            const activeBtn = document.getElementById(`btn-${cat}`);
-            if (activeBtn) {
-                const activeStyles = {
-                    'a': 'bg-amber-500 text-white border-amber-500 shadow-md',
-                    'b': 'bg-emerald-500 text-white border-emerald-500 shadow-md',
-                    'c': 'bg-sky-500 text-white border-sky-500 shadow-md',
-                    'd': 'bg-indigo-500 text-white border-indigo-500 shadow-md'
-                };
-                activeBtn.className = `tab-btn px-4 py-3 rounded-xl font-bold text-sm sm:text-base border flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${activeStyles[cat]}`;
-            }
-        }
-
-        // モーダル表示切り替えスクリプト
-        function toggleGameModal(show) {
-            const modal = document.getElementById('game-modal');
-            if (show) {
-                modal.classList.remove('hidden');
-            } else {
-                modal.classList.add('hidden');
-            }
-        }
-
-        // 背景クリックでモーダルを閉じる設定
-        document.getElementById('game-modal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                toggleGameModal(false);
-            }
-        });
-    </script>    
-
+    <script src="./system/script.js"></script>
     <script src="./system/register.js"></script>
 </body>
 </html>
