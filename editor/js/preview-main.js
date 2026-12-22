@@ -116,6 +116,9 @@ function resolveNormalizedPath(targetPath, baseDir = '') {
 }
 
 window.renderPreviewFile = function(fileName, baseDir = '') {
+    // iframe内から window.parent.files と window.parent.resolveNormalizedPath を確実に参照できるようにする
+  window.files = files;
+  window.resolveNormalizedPath = resolveNormalizedPath;
   const resolvedTarget = resolveNormalizedPath(fileName, baseDir);
   const title = document.getElementById('preview-title');
   const pageTitleEl = document.getElementById('preview-page-title');
@@ -235,6 +238,7 @@ window.renderPreviewFile = function(fileName, baseDir = '') {
         return `<style>${replaceCssUrls(cssContent, childDir)}</style>`;
       });
 
+        
       childHtml = replaceAttributePaths(childHtml, childDir);
 
       const childClickInterceptor = `
@@ -287,7 +291,97 @@ window.renderPreviewFile = function(fileName, baseDir = '') {
 
   // 6. メインHTML内のパス置換
   html = replaceAttributePaths(html, currentPreviewDir);
+    const mediaInterceptor = `
+<script>
+  (function() {
+    function resolvePreviewMedia(path) {
+      if (!path || typeof path !== 'string') return path;
+      const trimmed = path.trim();
+      if (
+        trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('data:') ||
+        trimmed.startsWith('blob:')
+      ) {
+        return path;
+      }
+      const parentWin = window.parent;
+      if (!parentWin || !parentWin.files) {
+        console.warn('[PreviewMedia] window.parent.files にアクセスできません:', trimmed);
+        return path;
+      }
 
+      // 1. 通常のパス解決
+      if (typeof parentWin.resolveNormalizedPath === 'function') {
+        const key = parentWin.resolveNormalizedPath(trimmed, '${currentPreviewDir}');
+        if (key && parentWin.files[key]) {
+          return parentWin.files[key];
+        }
+      }
+
+      // 2. 見つからない場合はファイル名（末尾一致）でフォールバック検索
+      const fileName = trimmed.split('/').pop().split('?')[0].toLowerCase();
+      const matchedKey = Object.keys(parentWin.files).find(k => k.split('/').pop().toLowerCase() === fileName);
+      if (matchedKey && parentWin.files[matchedKey]) {
+        return parentWin.files[matchedKey];
+      }
+
+      console.warn('[PreviewMedia] ファイルが見つかりません:', trimmed);
+      return path;
+    }
+
+    // ① img.src = ... の代入をフック
+    const imgProto = HTMLImageElement.prototype;
+    const srcDesc = Object.getOwnPropertyDescriptor(imgProto, 'src');
+    if (srcDesc && srcDesc.set) {
+      Object.defineProperty(imgProto, 'src', {
+        get: function() { return srcDesc.get.call(this); },
+        set: function(val) { srcDesc.set.call(this, resolvePreviewMedia(val)); },
+        configurable: true
+      });
+    }
+
+    // ② img.setAttribute('src', ...) をフック
+    const origSetAttr = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function(name, value) {
+      if (this.tagName === 'IMG' && String(name).toLowerCase() === 'src') {
+        value = resolvePreviewMedia(value);
+      }
+      return origSetAttr.call(this, name, value);
+    };
+
+    // ③ innerHTML += "<img src='...'>" 等で後から追加された img も自動で変換
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        mutation.addedNodes.forEach(function(node) {
+          if (node.nodeType !== 1) return;
+          const imgs = node.tagName === 'IMG' ? [node] : node.querySelectorAll('img');
+          imgs.forEach(function(img) {
+            const rawSrc = img.getAttribute('src');
+            if (rawSrc && !rawSrc.startsWith('data:') && !rawSrc.startsWith('blob:') && !rawSrc.startsWith('http')) {
+              const resolved = resolvePreviewMedia(rawSrc);
+              if (resolved !== rawSrc) {
+                origSetAttr.call(img, 'src', resolved);
+              }
+            }
+          });
+        });
+      });
+    });
+
+    if (document.documentElement) {
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  })();
+<\/script>
+`;
+
+  // HTMLの先頭（<head>の直後、なければ先頭）にフックを挿入してユーザーJSより先に実行させる
+  if (/<head\b[^>]*>/i.test(html)) {
+    html = html.replace(/<head\b[^>]*>/i, (m) => m + mediaInterceptor);
+  } else {
+    html = mediaInterceptor + html;
+  }
   const clickInterceptor = `
 <script>
   document.addEventListener('click', function(e) {
