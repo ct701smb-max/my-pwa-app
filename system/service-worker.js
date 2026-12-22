@@ -4,6 +4,8 @@ const CACHE_NAME = 'my-pwa-cache-v1';
 const urlsToCache = [
   './',
   '../index.html',
+  'style.css',
+  'script.js',
   '../web/wiki.html',
   '../web/menu.html',
   '../web/top.html',
