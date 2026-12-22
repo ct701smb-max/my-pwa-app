@@ -1,0 +1,150 @@
+body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .font-handwriting {
+            font-family: 'Kiwi Maru', serif;
+        }
+
+        /* リアルな木枠・フレーム */
+        .wood-frame {
+            background-color: #5c3a21;
+            background-image: 
+                linear-gradient(90deg, rgba(255,255,255,.05) 50%, transparent 50%),
+                linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15));
+            background-size: 20px 20px, 100% 100%;
+            border: 12px solid #3d2310;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0,0,0,0.6);
+        }
+
+        /* リアルなコルクテクスチャ (CSSで表現) */
+        .cork-board {
+            background-color: #d4a359;
+            background-image: 
+                radial-gradient(#b88338 15%, transparent 16%),
+                radial-gradient(#9e6821 15%, transparent 16%),
+                radial-gradient(rgba(255,255,255,.2) 15%, transparent 20%),
+                radial-gradient(rgba(0,0,0,.15) 15%, transparent 20%);
+            background-position: 0 0, 8px 8px, 4px 4px, 12px 12px;
+            background-size: 16px 16px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 張り紙（付箋）スタイル */
+        .sticky-note {
+            transition: all 0.25s ease-in-out;
+            box-shadow: 3px 5px 12px rgba(0, 0, 0, 0.22);
+            position: relative;
+        }
+
+        .sticky-note:hover {
+            transform: scale(1.06) rotate(0deg) !important;
+            z-index: 30;
+            box-shadow: 8px 15px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        /* 色別メモ用紙バリエーション */
+        .note-yellow { background: linear-gradient(135deg, #fff3a8 0%, #fef08a 100%); color: #713f12; }
+        .note-pink { background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 100%); color: #831843; }
+        .note-blue { background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 100%); color: #0c4a6e; }
+        .note-green { background: linear-gradient(135deg, #bbf7d0 0%, #4ade80 100%); color: #14532d; }
+        .note-orange { background: linear-gradient(135deg, #fed7aa 0%, #fb923c 100%); color: #7c2d12; }
+
+        /* 押しピンのシャドウとグラデーション */
+        .push-pin {
+            filter: drop-shadow(2px 3px 2px rgba(0,0,0,0.4));
+        }
+
+        /* モーダル表示のアニメーション */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-modal {
+            animation: modalFadeIn 0.2s ease-out forwards;
+        }
+        .app-item-icon {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+
+        .app-item-icon:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 25px -3px rgba(0, 0, 0, 0.15), 0 6px 15px -3px rgba(0, 0, 0, 0.08);
+        }
+        
+        .clip-circle {
+            clip-path: circle(50% at 50% 50%);
+        }
+        
+        .pdf-icon-default-color {
+            fill: #DC2626;
+        }
+        .web-editor-icon-default-color {
+            fill: #10B981;
+        }
+
+        /* PDFカード共通スタイル */
+        .pdf-card {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background-color: #ffffff;
+            border-radius: 1rem;
+            border: 1px solid #f3f4f6;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .pdf-card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* アイコン枠 */
+        .pdf-icon-box {
+            width: 2.5rem;
+            height: 2.5rem;
+            flex-shrink: 0;
+            background-color: #fef2f2;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            transition: background-color 0.3s ease;
+        }
+        .pdf-card:hover .pdf-icon-box {
+            background-color: #ef4444;
+        }
+
+        /* PDFアイコン */
+        .pdf-icon {
+            font-size: 1.25rem;
+            color: #ef4444;
+            transition: color 0.3s ease;
+        }
+        .pdf-card:hover .pdf-icon {
+            color: #ffffff;
+        }
+
+        /* タイトルテキスト */
+        .pdf-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: #1f2937;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.3s ease;
+        }
+
+        /* 分野別 ホバー時タイトルカラー */
+        .cat-a:hover .pdf-title { color: #d97706; } /* A: amber */
+        .cat-b:hover .pdf-title { color: #059669; } /* B: emerald */
+        .cat-c:hover .pdf-title { color: #0284c7; } /* C: sky */
+        .cat-d:hover .pdf-title { color: #4f46e5; } /* D: indigo */
+
+        /* モーダル背景アニメーション */
+        .modal-backdrop {
+            transition: opacity 0.3s ease-out;
+        }
