@@ -122,11 +122,11 @@ function closeNoticeModal() {
 window.addEventListener('click', function(e) {
     const noticeModal = document.getElementById('notice-modal');
     const gameModal = document.getElementById('game-modal');
+    const langModal = document.getElementById('lang-modal');
+
     if (e.target === noticeModal) closeNoticeModal();
     if (e.target === gameModal) toggleGameModal(false);
-    const langModal = document.getElementById('lang-modal');
-    if (e.target === noticeModal) closeNoticeModal();
-    if (e.target === gameModal) toggleLangModal(false);
+    if (e.target === langModal) toggleLangModal(false);
 });
 
 // カテゴリ切り替えスクリプト
