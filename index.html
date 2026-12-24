@@ -357,6 +357,33 @@
 
         <br>
 
+<section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-grip text-indigo-600"></i> ピカタアプリ一覧
+                </h2>
+                <span class="text-xs text-slate-500">横断開発アプリ</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+
+                <!-- 英語学習 -->
+<a href="./pikata/eng/interactive.html" target="_blank" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+    <div class="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+        <i class="fa-solid fa-language"></i>
+    </div>
+    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">英語学習</span>
+</a>
+
+<!-- 言語学習 (モーダル起動) -->
+                <button onclick="toggleLangModal(true)" class="flex flex-col items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-1 transition duration-200 border border-slate-200 text-center group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-indigo-600">多言語</span>
+                </button>
+                </div>
+        </section>
         <!-- ===== 3. 授業用資料集 ===== -->
         <section class="border-t border-gray-200 pt-10">
             <div class="flex items-center mb-6">
@@ -602,6 +629,47 @@
         </div>
     </div>
 
+<!-- ===== 言語学習一覧モーダル ===== -->
+    <div id="lang-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm modal-backdrop">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-gray-100 transform transition-all relative">
+            <button onclick="toggleLangModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-6 border-b border-gray-100 pb-4">
+                <div class="w-10 h-10 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600">
+                    <i class="fas fa-book-open-reader text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">言語学習一覧</h3>
+                    <p class="text-xs text-gray-500">学習したいアプリを選択してください</p>
+                </div>
+            </div>
+            <div class="space-y-3">
+    <a href="./pikata/lang/Alpha to Omega.html" target="_blank" class="flex items-center p-3 rounded-2xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition duration-200 group">
+        <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-2xl font-serif font-bold mr-4 shadow-md group-hover:scale-105 transition-transform">
+            Ω
+        </div>
+        <div class="flex-grow">
+            <h4 class="font-bold text-gray-800 group-hover:text-purple-600 transition">ギリシャ文字</h4>
+            <p class="text-xs text-gray-400">ギリシャ文字</p>
+        </div>
+        <i class="fas fa-chevron-right text-gray-300 group-hover:text-purple-500 transition"></i>
+    </a>
+
+    <a href="./pikata/lang/World Alphabet Race OnLine.html" target="_blank" class="flex items-center p-3 rounded-2xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition duration-200 group">
+        <div class="w-12 h-12 rounded-xl bg-purple-600 text-white flex items-center justify-center text-xl font-bold mr-4 shadow-md group-hover:scale-105 transition-transform">
+            <i class="fas fa-globe"></i>
+        </div>
+        <div class="flex-grow">
+            <h4 class="font-bold text-gray-800 group-hover:text-purple-600 transition">世界の文字</h4>
+            <p class="text-xs text-gray-400">世界の文字</p>
+        </div>
+        <i class="fas fa-chevron-right text-gray-300 group-hover:text-purple-500 transition"></i>
+    </a>
+</div>
+        </div>
+    </div>
+    
     <script src="./system/script.js"></script>
     <script src="./system/register.js"></script>
 </body>
