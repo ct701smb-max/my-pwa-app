@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Alphabet Race Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Noto+Serif:wght@900&family=Dancing+Script:wght@700&family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+KR:wght@700;900&family=Noto+Sans+Devanagari:wght@700;900&family=Noto+Sans+Arabic:wght@900&family=Amiri:wght@700&family=Noto+Sans+Sinhala:wght@700;900&family=Kanit:wght@900&family=Itim&family=Padauk:wght@700&family=Noto+Sans+Tibetan:wght@700&family=Noto+Sans+Runic&family=Noto+Sans+Mongolian&family=Noto+Sans+Georgian:wght@700;900&family=Noto+Sans+Armenian:wght@700;900&family=Noto+Sans+Ogham&family=Noto+Sans+JP:wght@700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        .font-sans-custom { font-family: 'Inter', sans-serif; }
+        .font-serif-custom { font-family: 'Noto Serif', serif; }
+        .font-cursive-custom { font-family: 'Dancing Script', cursive; }
+        .font-cuneiform { font-family: 'Noto Sans Cuneiform', sans-serif; }
+        .font-hieroglyph { font-family: 'Noto Sans Egyptian Hieroglyphs', sans-serif; }
+        .font-arabic-sans { font-family: 'Noto Sans Arabic', sans-serif; }
+        .font-arabic-serif { font-family: 'Amiri', serif; }
+        .font-devanagari { font-family: 'Noto Sans Devanagari', sans-serif; }
+        .font-sinhala { font-family: 'Noto Sans Sinhala', sans-serif; }
+        .font-hangul { font-family: 'Noto Sans KR', sans-serif; }
+        .font-thai-main { font-family: 'Kanit', sans-serif; }
+        .font-thai-hand { font-family: 'Itim', cursive; }
+        .font-burmese { font-family: 'Padauk', sans-serif; }
+        .font-tibetan { font-family: 'Noto Sans Tibetan', serif; }
+        .font-runic { font-family: 'Noto Sans Runic', sans-serif; }
+        .font-mongolian { font-family: 'Noto Sans Mongolian', sans-serif; writing-mode: vertical-lr; text-orientation: mixed; }
+        .font-georgian { font-family: 'Noto Sans Georgian', sans-serif; }
+        .font-armenian { font-family: 'Noto Sans Armenian', sans-serif; }
+        .font-ogham { font-family: 'Noto Sans Ogham', sans-serif; display: inline-block; transform: scaleY(1.2); }
+        .font-japanese-sans { font-family: 'Noto Sans JP', sans-serif; }
+        .font-japanese-serif { font-family: 'Noto Serif JP', serif; }
+
+        .clay-bg {
+            background-color: #d2b48c;
+            background-image: radial-gradient(#e6d2b5 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .papyrus-bg {
+            background-color: #efdfbb;
+            background-image: url("https://www.transparenttextures.com/patterns/paper.png");
+        }
+        .kpop-bg {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+        }
+        .saffron-bg {
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #128807 100%);
+            background-attachment: fixed;
+        }
+        .stone-bg {
+            background-color: #2c3e50;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-matter.png");
+        }
+        .prairie-bg {
+            background: linear-gradient(to bottom, #87CEEB 0%, #f0f9ff 40%, #2ecc71 100%);
+        }
+        .cyber-bg {
+            background-color: #0a0a0c;
+        }
+        .wine-bg {
+            background: linear-gradient(135deg, #4a0404 0%, #720917 50%, #1a3020 100%);
+        }
+        .abbey-bg {
+            background: radial-gradient(circle at center, #2c3e50 0%, #000000 100%);
+        }
+        .forest-mist-bg {
+            background: radial-gradient(circle at center, #1a2f23 0%, #0d1a12 100%);
+        }
+        .jp-bg {
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef2f2 100%);
+        }
+
+        .circle-mark {
+            border: 20px solid rgba(59, 130, 246, 0.4);
+            border-radius: 50%;
+            width: 300px;
+            height: 300px;
+            animation: ping 0.4s cubic-bezier(0, 0, 0.2, 1);
+        }
+        .cross-mark {
+            color: rgba(239, 68, 68, 0.5);
+            font-size: 20rem;
+            line-height: 1;
+        }
+        .hidden { display: none !important; }
+        
+        @keyframes zoomInOut {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        .countdown-text {
+            animation: zoomInOut 1s ease-in-out forwards;
+        }
+
+        .game-screen-container {
+            height: 90vh;
+            max-height: 800px;
+        }
+
+        .cell-text {
+            font-size: min(3.2vh, 2.2vw);
+            line-height: 1.2;
+        }
+
+        .fireworks-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .perfect-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: 900;
+            white-space: nowrap;
+            z-index: 45;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body id="main-body" class="bg-slate-100 min-h-screen flex flex-col items-center justify-center py-4 px-4 select-none overflow-hidden text-slate-900 font-sans relative">
+
+    <!-- 最上段右端 ネットワークステータス表示バッジ -->
+    <div id="network-status" class="fixed top-3 right-4 z-50 px-3 py-1 rounded-full text-xs font-black shadow-md transition-all duration-300 bg-green-500 text-white">
+        <span id="network-status-text">Wifi</span>
+    </div>
+
+    <!-- 総合ポータルメニュー画面 -->
+    <div id="portal-menu" class="max-w-5xl w-full bg-white p-8 rounded-3xl shadow-2xl text-center border-t-8 border-indigo-600 overflow-y-auto max-h-[95vh]">
+        <h1 class="text-4xl font-black text-slate-800 mb-2 tracking-tighter uppercase italic">World Alphabet Race</h1>
+        <p class="text-indigo-600 font-bold mb-8">世界の文字・言語を選択してチャレンジ！</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-left">
+            <!-- 1. アルファベット -->
+            <button onclick="selectGame('alphabet')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-sans-custom text-indigo-600 mb-1">A B C</span>
+                    <h3 class="text-base font-bold text-slate-800">アルファベット</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Sans/Serif/草書体</p>
+                </div>
+            </button>
+
+            <!-- 2. ギリシャ語 -->
+            <button onclick="selectGame('greek')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-serif-custom text-blue-800 mb-1">Α Β Γ</span>
+                    <h3 class="text-base font-bold text-slate-800">ギリシャ文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">大文字・小文字 × 2書体</p>
+                </div>
+            </button>
+
+            <!-- 3. アラビア語 -->
+            <button onclick="selectGame('arabic')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-arabic-sans text-emerald-600 mb-1">أ ب ت</span>
+                    <h3 class="text-base font-bold text-slate-800">アラビア文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">右から左へ読む基本28文字</p>
+                </div>
+            </button>
+
+            <!-- 4. シンハラ語 -->
+            <button onclick="selectGame('sinhala')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-orange-500 hover:bg-orange-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-sinhala text-orange-600 mb-1">අ ආ ඇ</span>
+                    <h3 class="text-base font-bold text-slate-800">シンハラ文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">スリランカの丸みのある文字</p>
+                </div>
+            </button>
+
+            <!-- 5. 楔形文字 -->
+            <button onclick="selectGame('cuneiform')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-amber-700 hover:bg-amber-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-cuneiform text-amber-800 mb-1">&#x12000; &#x12001;</span>
+                    <h3 class="text-base font-bold text-slate-800">楔形文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">古代メソポタミア粘土板</p>
+                </div>
+            </button>
+
+            <!-- 6. ヒエログリフ -->
+            <button onclick="selectGame('hieroglyph')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-yellow-600 hover:bg-yellow-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-hieroglyph text-yellow-700 mb-1">&#x1313F; &#x130BE;</span>
+                    <h3 class="text-base font-bold text-slate-800">ヒエログリフ</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">古代エジプトパピルス風</p>
+                </div>
+            </button>
+
+            <!-- 7. ハングル -->
+            <button onclick="selectGame('hangul')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-pink-500 hover:bg-pink-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-hangul text-pink-500 mb-1">가 나 다</span>
+                    <h3 class="text-base font-bold text-slate-800">ハングル</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">K-POP風カラフルデザイン</p>
+                </div>
+            </button>
+
+            <!-- 8. デヴァナーガリー -->
+            <button onclick="selectGame('devanagari')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-devanagari text-amber-600 mb-1">अ क ख</span>
+                    <h3 class="text-base font-bold text-slate-800">デヴァナーガリー</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">ヒンディー・サンスクリット</p>
+                </div>
+            </button>
+
+            <!-- 9. キリル文字 -->
+            <button onclick="selectGame('cyrillic')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-red-600 hover:bg-red-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-sans-custom text-red-600 mb-1">А Б В</span>
+                    <h3 class="text-base font-bold text-slate-800">キリル文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">ロシア語等の33文字</p>
+                </div>
+            </button>
+
+            <!-- 10. タイ語 -->
+            <button onclick="selectGame('thai')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-blue-600 hover:bg-blue-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-thai-main text-blue-600 mb-1">ก ข ค</span>
+                    <h3 class="text-base font-bold text-slate-800">タイ文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">Modern / Casual 2書体</p>
+                </div>
+            </button>
+
+            <!-- 11. ビルマ文字 -->
+            <button onclick="selectGame('burmese')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-yellow-600 hover:bg-yellow-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-burmese text-yellow-600 mb-1">က ခ ဂ</span>
+                    <h3 class="text-base font-bold text-slate-800">ビルマ文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">ミャンマーの丸い文字</p>
+                </div>
+            </button>
+
+            <!-- 12. チベット文字 -->
+            <button onclick="selectGame('tibetan')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-red-800 hover:bg-red-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-tibetan text-red-800 mb-1">ཀ ཁ ག</span>
+                    <h3 class="text-base font-bold text-slate-800">チベット文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">ウチェン体の上直線デザイン</p>
+                </div>
+            </button>
+
+            <!-- 13. 北欧ルーン文字 -->
+            <button onclick="selectGame('runic')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-cyan-600 hover:bg-cyan-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-runic text-cyan-600 mb-1">ᚠ ᚦ ᚱ</span>
+                    <h3 class="text-base font-bold text-slate-800">ルーン文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">古代北欧の石刻文字</p>
+                </div>
+            </button>
+
+            <!-- 14. 伝統的モンゴル文字 -->
+            <button onclick="selectGame('mongolian')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-sky-600 hover:bg-sky-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-mongolian text-sky-600 mb-1" style="height: 32px; width: auto;">ᠠ ᠡ ᠢ</span>
+                    <h3 class="text-base font-bold text-slate-800">モンゴル文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">縦書きの伝統的ビチグ</p>
+                </div>
+            </button>
+
+            <!-- 15. 点字 -->
+            <button onclick="selectGame('braille')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black text-teal-600 mb-1">⠃ ⠗ ⠁</span>
+                    <h3 class="text-base font-bold text-slate-800">点字（Braille）</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">6つのドットパターン認識</p>
+                </div>
+            </button>
+
+            <!-- 16. ジョージア文字 -->
+            <button onclick="selectGame('georgian')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-rose-700 hover:bg-rose-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-georgian text-rose-700 mb-1">ა ბ გ</span>
+                    <h3 class="text-base font-bold text-slate-800">ジョージア文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">ムヘドルリ文字の曲線性</p>
+                </div>
+            </button>
+
+            <!-- 17. アルメニア文字 -->
+            <button onclick="selectGame('armenian')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-yellow-700 hover:bg-yellow-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-armenian text-yellow-700 mb-1">ա բ գ</span>
+                    <h3 class="text-base font-bold text-slate-800">アルメニア文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">聖なる歴史的スクリプト</p>
+                </div>
+            </button>
+
+            <!-- 18. オガム文字 -->
+            <button onclick="selectGame('ogham')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-emerald-700 hover:bg-emerald-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-ogham text-emerald-700 mb-1">ᚁ ᚂ ᚃ</span>
+                    <h3 class="text-base font-bold text-slate-800">オガム文字</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">古代ケルトの樹木文字</p>
+                </div>
+            </button>
+
+            <!-- 19. 日本語 -->
+            <button onclick="selectGame('japanese')" class="group p-5 bg-slate-50 border-2 border-slate-200 hover:border-rose-500 hover:bg-rose-50 rounded-2xl transition-all shadow-sm flex flex-col justify-between h-full">
+                <div>
+                    <span class="block text-2xl font-black font-japanese-sans text-rose-600 mb-1">あ ア 濁音</span>
+                    <h3 class="text-base font-bold text-slate-800">日本語（Japanese）</h3>
+                    <p class="text-[11px] text-slate-500 mt-1">ゴシック体・明朝体 × 6モード</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- 共通ゲームコンテナ -->
+    <div id="game-container" class="max-w-4xl w-full hidden flex-col relative">
+
+        <!-- Sub Menu Screen -->
+        <div id="sub-menu-screen" class="w-full bg-white p-8 rounded-3xl shadow-2xl text-center border-t-8 border-indigo-600 relative overflow-y-auto max-h-[90vh]">
+            <button onclick="returnToPortal()" class="absolute top-4 left-4 bg-slate-700 hover:bg-slate-900 text-white font-bold py-1.5 px-3 rounded-lg text-xs shadow-md transition-all active:scale-95 z-30 flex items-center gap-1">
+                ← メニュー
+            </button>
+
+            <h1 id="game-title" class="text-4xl font-black text-slate-800 mb-2 tracking-tight italic uppercase">Alphabet Race</h1>
+            <p id="game-desc" class="text-indigo-600 font-bold mb-8">ターゲットの文字をすべて探し出せ！</p>
+            
+            <div id="sub-menu-options" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            </div>
+            <p id="sub-menu-note" class="mt-6 text-sm text-slate-400"></p>
+        </div>
+
+        <!-- Game Active Screen -->
+        <div id="game-screen" class="w-full bg-white p-6 rounded-2xl shadow-xl hidden relative flex flex-col overflow-hidden game-screen-container border-b-8 border-indigo-600">
+            <button onclick="returnToPortal()" class="absolute top-4 left-4 bg-slate-700 hover:bg-slate-900 text-white font-bold py-1.5 px-3 rounded-lg text-xs shadow-md transition-all active:scale-95 z-30 flex items-center gap-1">
+                ← メニュー
+            </button>
+
+            <canvas id="fireworks-canvas" class="fireworks-canvas"></canvas>
+            <div id="perfect-text" class="perfect-text hidden italic">Perfect!</div>
+
+            <div class="flex flex-col flex-1 min-h-0 gap-4 mt-6">
+                <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden flex-shrink-0">
+                    <div id="timer-bar" class="bg-indigo-600 h-full w-full transition-all duration-1000 linear"></div>
+                </div>
+
+                <div id="status-bar" class="flex justify-between items-center bg-slate-100 p-3 rounded-xl flex-shrink-0 border border-slate-200">
+                    <div class="text-center w-20">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">TIME</p>
+                        <p id="timer-text" class="text-2xl font-black text-slate-700">60</p>
+                    </div>
+                    <div id="target-box" class="text-center bg-indigo-600 text-white px-10 py-2 rounded-xl shadow-lg border-b-4 border-indigo-800">
+                        <p class="text-[10px] font-bold opacity-80 uppercase">Target</p>
+                        <p id="target-char" class="text-5xl font-black leading-none">-</p>
+                    </div>
+                    <div class="text-center w-20">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">SCORE</p>
+                        <p id="score-count" class="text-2xl font-black text-indigo-600">0</p>
+                    </div>
+                </div>
+
+                <div id="grid-container" class="relative flex-1 min-h-0 flex justify-center items-center bg-slate-100 rounded-xl p-2 overflow-hidden border-2 border-slate-200">
+                    <div id="grid" class="grid gap-1 w-full h-full max-w-full max-h-full opacity-20 pointer-events-none">
+                    </div>
+                    
+                    <div id="countdown-overlay" class="absolute inset-0 flex items-center justify-center z-50 pointer-events-none">
+                        <div id="countdown-number" class="font-black text-indigo-600 text-8xl italic"></div>
+                    </div>
+                    <div id="feedback-layer" class="absolute inset-0 flex items-center justify-center pointer-events-none z-20"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="w-full bg-white p-10 rounded-3xl shadow-2xl text-center hidden border-t-8 border-green-500">
+            <h2 id="result-title" class="text-2xl font-black text-slate-800 mb-4 tracking-tight uppercase">Challenge Complete</h2>
+            <div id="result-box" class="bg-slate-50 rounded-2xl p-6 mb-6 shadow-inner">
+                <p id="result-percent" class="text-7xl font-black text-green-600 mb-2">0%</p>
+                <p id="result-detail" class="text-sm text-slate-500 font-bold mb-4">Found 0 / Total 0</p>
+                <div id="result-speed-box" class="border-t border-slate-200 pt-4 hidden">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Average Speed</p>
+                    <p id="result-speed" class="text-2xl font-black text-indigo-600">0.00 <span class="text-sm">sec/char</span></p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="returnToPortal()" class="flex-1 bg-slate-700 hover:bg-slate-800 text-white font-black py-4 rounded-xl transition shadow-lg uppercase">メニューへ戻る</button>
+                <button onclick="restartCurrentGame()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 rounded-xl transition shadow-lg uppercase">もう一度遊ぶ</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- ネットワーク状態の自動判定とUI表示切替 ---
+        function updateNetworkStatus() {
+            const statusEl = document.getElementById('network-status');
+            const textEl = document.getElementById('network-status-text');
+            
+            if (navigator.onLine) {
+                statusEl.className = "fixed top-3 right-4 z-50 px-3 py-1 rounded-full text-xs font-black shadow-md bg-green-500 text-white transition-all duration-300";
+                textEl.textContent = "Wifi";
+            } else {
+                statusEl.className = "fixed top-3 right-4 z-50 px-3 py-1 rounded-full text-xs font-black shadow-md bg-red-600 text-white transition-all duration-300";
+                textEl.textContent = "No Wifi";
+            }
+        }
+
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+        window.addEventListener('DOMContentLoaded', () => {
+            updateNetworkStatus();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        });
+
+        const HIRAGANA_SEION = ["あ","い","う","え","お","か","き","く","け","こ","さ","し","す","せ","そ","た","ち","つ","て","と","な","に","ぬ","ね","の","は","ひ","ふ","へ","ほ","ま","み","む","め","も","や","ゆ","よ","ら","り","る","れ","ろ","わ","を","ん"];
+        const HIRAGANA_DAKUON = ["が","ぎ","ぐ","げ","ご","ざ","じ","ず","ぜ","ぞ","だ","ぢ","づ","で","ど","ば","び","ぶ","べ","ぼ","ぱ","ぴ","ぷ","ぺ","ぽ"];
+        const HIRAGANA_YOUON = ["きゃ","きゅ","きょ","しゃ","しゅ","しょ","ちゃ","ちゅ","ちょ","にゃ","にゅ","にょ","ひゃ","ひゅ","ひょ","みゃ","みゅ","みょ","りゃ","りゅ","りょ","ぎゃ","ぎゅ","ぎょ","じゃ","じゅ","じょ","びゃ","びゅ","びょ","ぴゃ","ぴゅ","ぴょ"];
+        
+        // メモ削除・修正版カタカナ清音配列
+        const KATAKANA_SEION = ["ア","イ","ウ","エ","オ","カ","キ","ク","ケ","コ","サ","シ","ス","セ","ソ","タ","チ","ツ","テ","ト","ナ","ニ","ヌ","ネ","ノ","ハ","ヒ","フ","ヘ","ホ","マ","ミ","ム","メ","モ","ヤ","ユ","ヨ","ラ","リ","ル","レ","ロ","ワ","ヲ","ン"];
+        const KATAKANA_DAKUON = ["ガ","ギ","グ","ゲ","ゴ","ザ","ジ","ズ","ゼ","ゾ","ダ","ヂ","ヅ","デ","ド","バ","ビ","ブ","ベ","ボ","パ","ピ","プ","ペ","ポ"];
+        const KATAKANA_YOUON = ["キャ","キュ","キョ","シャ","シュ","ショ","チャ","チュ","チョ","ニャ","ニュ","ニョ","ヒャ","ヒュ","ヒョ","ミャ","ミュ","ミョ","リャ","リュ","リョ","ギャ","ギュ","ギョ","ジャ","ジュ","ジョ","ビャ","ビュ","ビョ","ピャ","ピュ","ピョ"];
+
+        const GAME_CONFIGS = {
+            alphabet: {
+                title: "Alphabet Race",
+                desc: "1分間でターゲットの文字をすべて探し出せ！",
+                bodyClass: "bg-slate-50",
+                gridCols: "grid-cols-10 sm:grid-cols-12",
+                gridSize: 120,
+                perfectText: "Perfect!",
+                lang: "en-US",
+                countdownText: ["Three", "Two", "One", "START!"],
+                hasModes: true,
+                modes: [
+                    { name: "Upper × Sans", case: "upper", font: "font-sans-custom", label: "A B C" },
+                    { name: "Lower × Sans", case: "lower", font: "font-sans-custom", label: "a b c" },
+                    { name: "Upper × Serif", case: "upper", font: "font-serif-custom", label: "A B C" },
+                    { name: "Lower × Serif", case: "lower", font: "font-serif-custom", label: "a b c" },
+                    { name: "Upper × Cursive", case: "upper", font: "font-cursive-custom", label: "A B C" },
+                    { name: "Lower × Cursive", case: "lower", font: "font-cursive-custom", label: "a b c" }
+                ],
+                chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('')
+            },
+            greek: {
+                title: "Greek Alphabet Race",
+                desc: "ギリシャ文字をすべて探し出せ！",
+                bodyClass: "bg-blue-50",
+                gridCols: "grid-cols-10 sm:grid-cols-12",
+                gridSize: 120,
+                perfectText: "Τέλειος!",
+                lang: "el-GR",
+                countdownText: ["Τρία", "Δύο", "Ένα", "Πάμε!"],
+                hasModes: true,
+                modes: [
+                    { name: "大文字 × Sans", case: "upper", font: "font-sans-custom", label: "Α Β Γ" },
+                    { name: "大文字 × Serif", case: "upper", font: "font-serif-custom", label: "Α Β Γ" },
+                    { name: "小文字 × Sans", case: "lower", font: "font-sans-custom", label: "α β γ" },
+                    { name: "小文字 × Serif", case: "lower", font: "font-serif-custom", label: "α β γ" }
+                ],
+                data: [
+                    { upper: 'Α', lower: 'α' }, { upper: 'Β', lower: 'β' }, { upper: 'Γ', lower: 'γ' },
+                    { upper: 'Δ', lower: 'δ' }, { upper: 'Ε', lower: 'ε' }, { upper: 'Ζ', lower: 'ζ' },
+                    { upper: 'Η', lower: 'η' }, { upper: 'Θ', lower: 'θ' }, { upper: 'Ι', lower: 'ι' },
+                    { upper: 'Κ', lower: 'κ' }, { upper: 'Λ', lower: 'λ' }, { upper: 'Μ', lower: 'μ' },
+                    { upper: 'Ν', lower: 'ν' }, { upper: 'Ξ', lower: 'ξ' }, { upper: 'Ο', lower: 'ο' },
+                    { upper: 'Π', lower: 'π' }, { upper: 'Ρ', lower: 'ρ' }, { upper: 'Σ', lower: 'σ' },
+                    { upper: 'Τ', lower: 'τ' }, { upper: 'Υ', lower: 'υ' }, { upper: 'Φ', lower: 'φ' },
+                    { upper: 'Χ', lower: 'χ' }, { upper: 'Ψ', lower: 'ψ' }, { upper: 'Ω', lower: 'ω' }
+                ]
+            },
+            arabic: {
+                title: "Arabic Race",
+                desc: "アラビア文字をすべて探し出せ！",
+                bodyClass: "bg-emerald-50",
+                gridCols: "grid-cols-8 sm:grid-cols-10",
+                gridSize: 80,
+                perfectText: "ممتاز!",
+                lang: "ar-SA",
+                countdownText: ["ثلاثة", "اثنان", "واحد", "ابدأ!"],
+                dir: "rtl",
+                hasModes: true,
+                modes: [
+                    { name: "Modern Sans", font: "font-arabic-sans", label: "أ ب ت" },
+                    { name: "Classic Serif", font: "font-arabic-serif", label: "أ ب ت" }
+                ],
+                chars: ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'],
+                note: "※アラビア語は右から左へ読みます"
+            },
+            sinhala: {
+                title: "Sinhala Race",
+                desc: "シンハラ文字をすべて探し出せ！",
+                bodyClass: "bg-orange-50",
+                gridCols: "grid-cols-8 sm:grid-cols-10",
+                gridSize: 80,
+                perfectText: "විශිෂ්ටයි!",
+                lang: "si-LK",
+                countdownText: ["තුනයි", "දෙකයි", "එකයි", "පටන් ගන්න!"],
+                hasModes: false,
+                font: "font-sinhala",
+                chars: ['අ', 'ආ', 'ඇ', 'ඈ', 'ඉ', 'ඊ', 'උ', 'ඌ', 'එ', 'ඒ', 'ඓ', 'ඔ', 'ඕ', 'ඖ', 'ක', 'ඛ', 'ග', 'ඝ', 'ඞ', 'ඟ', 'ච', 'ඡ', 'ජ', 'ඣ', 'ඤ', 'ඥ', 'ඟ', 'ට', 'ඨ', 'ඩ', 'ඪ', 'ණ', 'ඬ', 'ත', 'ථ', 'ද', 'ධ', 'න', 'ඳ', 'ප', 'ඵ', 'බ', 'භ', 'ම', 'ඹ', 'ය', 'ර', 'ල', 'ව', 'ශ', 'ෂ', 'ස', 'හ', 'ළ', 'ෆ']
+            },
+            cuneiform: {
+                title: "Cuneiform Race",
+                desc: "古代の楔文字をすべて探し出せ！",
+                bodyClass: "clay-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "SUCCESS!",
+                synthSound: 'square',
+                hasModes: false,
+                font: "font-cuneiform",
+                chars: ['\u{12000}', '\u{12001}', '\u{12002}', '\u{12003}', '\u{12004}', '\u{12005}', '\u{12006}', '\u{12007}', '\u{12008}', '\u{12009}', '\u{1200A}', '\u{1200B}', '\u{1200C}', '\u{1200D}', '\u{1200E}', '\u{1200F}', '\u{12010}', '\u{12011}', '\u{12012}', '\u{12013}', '\u{12014}', '\u{12015}', '\u{12016}', '\u{12044}', '\u{12086}', '\u{120AC}', '\u{120BD}', '\u{120CC}', '\u{120EE}', '\u{12111}']
+            },
+            hieroglyph: {
+                title: "Hieroglyph Race",
+                desc: "聖刻文字（ヒエログリフ）を探し出せ！",
+                bodyClass: "papyrus-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "ETERNAL!",
+                synthSound: 'sine',
+                hasModes: false,
+                font: "font-hieroglyph",
+                chars: ['\u{1313F}', '\u{130BE}', '\u{1309D}', '\u{130C0}', '\u{13296}', '\u{13181}', '\u{13175}', '\u{13216}', '\u{1308B}', '\u{13244}', '\u{13171}', '\u{133F6}', '\u{13283}', '\u{13219}', '\u{13213}', '\u{133BC}', '\u{133C7}', '\u{13087}', '\u{131B7}', '\u{131CB}', '\u{1320E}', '\u{1336F}', '\u{132A2}', '\u{1328D}', '\u{132A6}', '\u{131CC}']
+            },
+            hangul: {
+                title: "Hangul Race",
+                desc: "ハングルの世界へようこそ！",
+                bodyClass: "kpop-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "최고예요!",
+                lang: "ko-KR",
+                countdownText: ["셋", "둘", "하나", "시작!"],
+                hasModes: false,
+                font: "font-hangul",
+                chars: ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차', '카', '타', '파', '하', '거', '너', '더', '러', '머', '버', '서', '어', '저', '처', '커', '터', '퍼', '허', '고', '노', '도', '로', '모', '보', '소', '오', '조', '초', '코', '토', '포', '호']
+            },
+            devanagari: {
+                title: "Devanagari Race",
+                desc: "デヴァナーガリー文字を探し出せ！",
+                bodyClass: "saffron-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "अद्भुत!",
+                lang: "hi-IN",
+                countdownText: ["तीन", "दो", "एक", "शुरू!"],
+                hasModes: false,
+                font: "font-devanagari",
+                chars: ['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ए', 'ऐ', 'ओ', 'औ', 'क', 'ख', 'ग', 'घ', 'ङ', 'च', 'छ', 'ज', 'झ', 'ञ', 'ट', 'ठ', 'ड', 'ढ', 'ण', 'त', 'थ', 'द', 'ध', 'न', 'प', 'फ', 'ब', 'भ', 'म', 'य', 'र', 'ल', 'व', 'श', 'ष', 'स', 'ह']
+            },
+            cyrillic: {
+                title: "Cyrillic Race",
+                desc: "キリル文字（ロシア語）を探し出せ！",
+                bodyClass: "bg-red-50",
+                gridCols: "grid-cols-10 sm:grid-cols-12",
+                gridSize: 120,
+                perfectText: "Отлично!",
+                lang: "ru-RU",
+                countdownText: ["Три", "Два", "Один", "Старт!"],
+                hasModes: true,
+                modes: [
+                    { name: "大文字 × Sans", case: "upper", font: "font-sans-custom", label: "А Б В" },
+                    { name: "大文字 × Serif", case: "upper", font: "font-serif-custom", label: "А Б В" },
+                    { name: "小文字 × Sans", case: "lower", font: "font-sans-custom", label: "а б в" },
+                    { name: "小文字 × Serif", case: "lower", font: "font-serif-custom", label: "а б в" }
+                ],
+                chars: ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ё', 'Ж', 'З', 'И', 'Й', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ', 'Ы', 'Ь', 'Э', 'Ю', 'Я']
+            },
+            thai: {
+                title: "Thai Race",
+                desc: "タイ文字をすべて探し出せ！",
+                bodyClass: "bg-sky-50",
+                gridCols: "grid-cols-8 sm:grid-cols-10",
+                gridSize: 80,
+                perfectText: "ยอดเยี่ยม!",
+                lang: "th-TH",
+                countdownText: ["สาม", "สอง", "หนึ่ง", "เริ่ม!"],
+                hasModes: true,
+                modes: [
+                    { name: "Modern Style", font: "font-thai-main", label: "ก ข ค" },
+                    { name: "Casual Style", font: "font-thai-hand", label: "ก ข ค" }
+                ],
+                chars: ['ก', 'ข', 'ฃ', 'ค', 'ฅ', 'ฆ', 'ง', 'จ', 'ฉ', 'ช', 'ซ', 'ฌ', 'ญ', 'ฎ', 'ฏ', 'ฐ', 'ฑ', 'ฒ', 'ณ', 'ด', 'ต', 'ถ', 'ท', 'ธ', 'น', 'บ', 'ป', 'ผ', 'ฝ', 'พ', 'ฟ', 'ภ', 'ม', 'ย', 'ร', 'ล', 'ว', 'ศ', 'ษ', 'ส', 'ห', 'ฬ', 'อ', 'ฮ']
+            },
+            burmese: {
+                title: "Burmese Race",
+                desc: "ビルマ文字を探し出せ！",
+                bodyClass: "bg-yellow-50",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "ထူးချွန်သည်!",
+                lang: "my-MM",
+                countdownText: ["သုံး", "နှစ်", "တစ်ခု", "စမည်!"],
+                hasModes: false,
+                font: "font-burmese",
+                chars: ['က', 'ခ', 'ဂ', 'ဃ', 'င', 'စ', 'ဆ', 'ဇ', 'ဈ', 'ည', 'ဋ', 'ဌ', 'ဍ', 'ဎ', 'ဏ', 'တ', 'ထ', 'ဒ', 'ဓ', 'န', 'ပ', 'ဖ', 'ဗ', 'ဘ', 'မ', 'ယ', 'ရ', 'လ', 'ဝ', 'သ', 'ဟ', 'ဠ', 'အ']
+            },
+            tibetan: {
+                title: "Tibetan Race",
+                desc: "チベット文字（ウチェン体）を探し出せ！",
+                bodyClass: "bg-stone-200",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "ཡག་པོ་འདུག།",
+                lang: "bo-CN",
+                countdownText: ["གསུམ།", "གཉིས།", "གཅིག།", "འགོ་བརྩམས།"],
+                hasModes: false,
+                font: "font-tibetan",
+                chars: ['ཀ', 'ཁ', 'ག', 'ང', 'ཅ', 'ཆ', 'ཇ', 'ཉ', 'ཏ', 'ཐ', 'ད', 'ན', 'པ', 'ཕ', 'བ', 'མ', 'ཙ', 'ཚ', 'ཛ', 'ཝ', 'ཞ', 'ཟ', 'འ', 'ཡ', 'ར', 'ལ', 'ཤ', 'ས', 'ཧ', 'ཨ']
+            },
+            runic: {
+                title: "Runic Race",
+                desc: "古代北欧のルーン文字を解読せよ！",
+                bodyClass: "stone-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "VALHALLA!",
+                synthSound: 'square',
+                hasModes: false,
+                font: "font-runic",
+                chars: ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚻ', 'ᚼ', 'ᛁ', 'ᛃ', 'ᛄ', 'ᛅ', 'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛋ', 'ᛏ', 'ᛐ', 'ᛒ', 'ᛓ', 'ᛔ', 'ᛕ', 'ᛖ', 'ᛗ', 'ᛘ', 'ᛚ', 'ᛛ', 'ᛜ', 'ᛝ', 'ᛞ', 'ᛟ']
+            },
+            mongolian: {
+                title: "Mongolian Script Race",
+                desc: "伝統的なモンゴル文字（ビチグ）を探せ！",
+                bodyClass: "prairie-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 32,
+                perfectText: "GAIKHALTAI!",
+                lang: "mn-MN",
+                countdownText: ["Гурэв", "Хоёр", "Нэг", "Эхлэх!"],
+                hasModes: false,
+                font: "font-mongolian",
+                chars: ['ᠠ', 'ᠡ', 'ᠢ', 'ᠣ', 'ᠤ', 'ᠥ', 'ᠦ', 'ᠨ', 'ᠩ', 'ᠪ', 'ᠫ', 'ᠬ', 'ᠭ', 'ᠮ', 'ᠯ', 'ᠰ', 'ᠱ', 'ᠲ', 'ᠳ', 'ᠴ', 'ᠵ', 'ᠶ', 'ᠷ', 'ᠸ', 'ᠹ', 'ᠺ']
+            },
+            braille: {
+                title: "Braille Race",
+                desc: "点字の6ドットパターンを識別せよ！",
+                bodyClass: "cyber-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "FULLY SCANNED",
+                synthSound: 'sine',
+                hasModes: false,
+                font: "font-sans-custom",
+                chars: ['⠁', '⠃', '⠉', '⠙', '⠑', '⠋', '⠛', '⠓', '⠊', '⠚', '⠅', '⠍', '⠝', '⠕', '⠏', '⠟', '⠗', '⠎', '⠞', '⠌', '⠍', '⠎', '⠏', '⠗', '⠓', '⠔', '⠕', '⠖', '⠗', '⠘', '⠙', '⠚', '⠛', '⠜', '⠝', '⠞', '⠟']
+            },
+            georgian: {
+                title: "Georgian Race",
+                desc: "ムヘドルリ文字の曲線を読み解け！",
+                bodyClass: "wine-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "ყაჩაღი ხარ!",
+                lang: "ka-GE",
+                countdownText: ["სამი", "ორი", "ერთი", "დაიწყე!"],
+                hasModes: false,
+                font: "font-georgian",
+                chars: ['ა', 'ბ', 'გ', 'დ', 'ე', 'ვ', 'ზ', 'თ', 'ი', 'კ', 'ლ', 'მ', 'ნ', 'ო', 'პ', 'ჟ', 'რ', 'ს', 'ტ', 'უ', 'ფ', 'ქ', 'ღ', 'ყ', 'შ', 'ჩ', 'ც', 'ძ', 'წ', 'ჭ', 'ხ', 'ჯ', 'ჰ']
+            },
+            armenian: {
+                title: "Armenian Race",
+                desc: "聖なるアルメニア文字を解読せよ！",
+                bodyClass: "abbey-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "ՀՐԱՇԱ🇱🇮!",
+                lang: "hy-AM",
+                countdownText: ["Երեք", "Երկու", "Մեկ", "Սկսել!"],
+                hasModes: false,
+                font: "font-armenian",
+                chars: ['ա', 'բ', 'գ', 'դ', 'ե', 'զ', 'է', 'ը', 'թ', 'ժ', 'ի', 'լ', 'խ', 'ծ', 'կ', 'հ', 'ձ', 'ղ', 'ճ', 'մ', 'յ', 'ն', 'շ', 'ոչ', 'չ', 'պ', 'ջ', 'ռ', 'ս', 'վ', 'տ', 'ր', 'ց', 'ու', 'փ', 'ք', 'և', 'օ', 'ֆ']
+            },
+            ogham: {
+                title: "Ogham Race",
+                desc: "古代ケルトの樹木文字を読み解け！",
+                bodyClass: "forest-mist-bg",
+                gridCols: "grid-cols-6 sm:grid-cols-8",
+                gridSize: 48,
+                perfectText: "CELTIC MASTER",
+                synthSound: 'sine',
+                hasModes: false,
+                font: "font-ogham",
+                chars: ['ᚁ', 'ᚂ', 'ᚃ', 'ᚄ', 'ᚅ', 'ᚆ', 'ᚇ', 'ᚈ', 'ᚉ', 'ᚊ', 'ᚋ', 'ᚌ', 'ᚍ', 'ᚎ', 'ᚏ', 'ᚐ', 'ᚑ', 'ᚒ', 'ᚓ', 'ᚔ']
+            },
+            japanese: {
+                title: "Japanese Race",
+                desc: "ひらがな・カタカナをすばやく探し出せ！",
+                bodyClass: "jp-bg",
+                gridCols: "grid-cols-8 sm:grid-cols-10",
+                gridSize: 80,
+                perfectText: "パーフェクト！",
+                lang: "ja-JP",
+                countdownText: ["さん", "に", "いち", "スタート！"],
+                hasModes: true,
+                modes: [
+                    { name: "ひらがな 清音 (ゴシック)", font: "font-japanese-sans", label: "あ い う", chars: HIRAGANA_SEION },
+                    { name: "ひらがな 清音 (明朝体)", font: "font-japanese-serif", label: "あ い う", chars: HIRAGANA_SEION },
+                    { name: "ひらがな 濁音・半濁音 (ゴシック)", font: "font-japanese-sans", label: "が ざ ぱ", chars: HIRAGANA_DAKUON },
+                    { name: "ひらがな 濁音・半濁音 (明朝体)", font: "font-japanese-serif", label: "が ざ ぱ", chars: HIRAGANA_DAKUON },
+                    { name: "ひらがな 拗音 (ゴシック)", font: "font-japanese-sans", label: "きゃ しゅ ちょ", chars: HIRAGANA_YOUON },
+                    { name: "ひらがな 拗音 (明朝体)", font: "font-japanese-serif", label: "きゃ しゅ ちょ", chars: HIRAGANA_YOUON },
+                    { name: "カタカナ 清音 (ゴシック)", font: "font-japanese-sans", label: "ア イ ウ", chars: KATAKANA_SEION },
+                    { name: "カタカナ 清音 (明朝体)", font: "font-japanese-serif", label: "ア イ ウ", chars: KATAKANA_SEION },
+                    { name: "カタカナ 濁音・半濁音 (ゴシック)", font: "font-japanese-sans", label: "ガ ザ パ", chars: KATAKANA_DAKUON },
+                    { name: "カタカナ 濁音・半濁音 (明朝体)", font: "font-japanese-serif", label: "ガ ザ パ", chars: KATAKANA_DAKUON },
+                    { name: "カタカナ 拗音 (ゴシック)", font: "font-japanese-sans", label: "キャ シュ チョ", chars: KATAKANA_YOUON },
+                    { name: "カタカナ 拗音 (明朝体)", font: "font-japanese-serif", label: "キャ シュ チョ", chars: KATAKANA_YOUON }
+                ]
+            }
+        };
+
+        let currentGameKey = null;
+        let selectedMode = null;
+        let gameActive = false;
+        let timeLeft = 60;
+        let timerId = null;
+        let prepareSessionId = 0;
+        let targetChar = "";
+        let foundCount = 0;
+        let totalTargetCount = 0;
+        let isPerfect = false;
+        let fireworksAnimId = null;
+
+        function stopFireworks() {
+            if (fireworksAnimId) {
+                cancelAnimationFrame(fireworksAnimId);
+                fireworksAnimId = null;
+            }
+            const canvas = document.getElementById('fireworks-canvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // 音声再生：指定言語 -> 英語(en-US) -> Web Audio効果音 の順でフォールバック
+        function speakWithFallback(targetText, englishText, targetLang, rate = 1.1) {
+            if (!navigator.onLine || !('speechSynthesis' in window)) {
+                playEffectSound('sine');
+                return;
+            }
+
+            const synth = window.speechSynthesis;
+            synth.cancel();
+
+            const voices = synth.getVoices();
+            // 指定言語のボイスが存在するか確認
+            const hasTargetVoice = voices.some(v => v.lang.replace('_', '-').toLowerCase().startsWith(targetLang.slice(0, 2).toLowerCase()));
+
+            let textToSpeak = targetText;
+            let langToUse = targetLang;
+
+            if (!hasTargetVoice && targetLang !== 'en-US') {
+                textToSpeak = englishText;
+                langToUse = 'en-US';
+            }
+
+            try {
+                setTimeout(() => {
+                    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                    utterance.lang = langToUse;
+                    utterance.rate = rate;
+
+                    utterance.onerror = () => {
+                        if (langToUse !== 'en-US') {
+                            const fallbackUtterance = new SpeechSynthesisUtterance(englishText);
+                            fallbackUtterance.lang = 'en-US';
+                            fallbackUtterance.onerror = () => playEffectSound('sine');
+                            synth.speak(fallbackUtterance);
+                        } else {
+                            playEffectSound('sine');
+                        }
+                    };
+
+                    synth.speak(utterance);
+                }, 50);
+            } catch (e) {
+                playEffectSound('sine');
+            }
+        }
+
+        // 単一テキスト読み上げ用ラッパー
+        function speak(text, lang = 'en-US', rate = 1.1) {
+            speakWithFallback(text, text, lang, rate);
+        }
+
+        // 端末単体で動作する合成音再生（Web Audio API）
+        function playEffectSound(type) {
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = context.createOscillator();
+                const gain = context.createGain();
+                osc.connect(gain);
+                gain.connect(context.destination);
+
+                if (type === 'square') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(150, context.currentTime);
+                    gain.gain.setValueAtTime(0.1, context.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(context.currentTime + 0.1);
+                } else if (type === 'sine') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, context.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1046.50, context.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.1, context.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(context.currentTime + 0.3);
+                }
+            } catch (e) {
+                console.error("AudioContext error:", e);
+            }
+        }
+
+        function resetUIState() {
+            gameActive = false;
+            clearInterval(timerId);
+            timerId = null;
+            prepareSessionId++;
+            stopFireworks();
+            document.getElementById('perfect-text').classList.add('hidden');
+            document.getElementById('feedback-layer').innerHTML = '';
+            document.getElementById('score-count').textContent = '0';
+            document.getElementById('countdown-number').textContent = '';
+            document.getElementById('timer-bar').style.width = '100%';
+            document.getElementById('timer-text').textContent = '60';
+            document.getElementById('timer-text').classList.remove('text-red-500', 'animate-pulse');
+        }
+
+        function selectGame(gameKey) {
+            if ('speechSynthesis' in window && navigator.onLine) {
+                const dummy = new SpeechSynthesisUtterance('');
+                window.speechSynthesis.speak(dummy);
+            }
+
+            currentGameKey = gameKey;
+            const config = GAME_CONFIGS[gameKey];
+
+            resetUIState();
+
+            document.body.className = `${config.bodyClass} min-h-screen flex flex-col items-center justify-center py-4 px-4 select-none overflow-hidden text-slate-900 font-sans relative`;
+
+            document.getElementById('portal-menu').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            document.getElementById('sub-menu-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+
+            document.getElementById('game-title').textContent = config.title;
+            document.getElementById('game-desc').textContent = config.desc;
+            document.getElementById('sub-menu-note').textContent = config.note || '';
+
+            const subOptions = document.getElementById('sub-menu-options');
+            subOptions.innerHTML = '';
+
+            if (config.hasModes) {
+                config.modes.forEach((mode) => {
+                    const btn = document.createElement('button');
+                    btn.className = "group p-5 bg-white border-4 border-slate-100 hover:border-indigo-500 rounded-2xl transition-all shadow-sm";
+                    btn.onclick = () => prepareGame(mode);
+                    btn.innerHTML = `
+                        <span class="block text-2xl font-black mb-1 ${mode.font}">${mode.label}</span>
+                        <span class="text-[11px] text-gray-500 font-bold uppercase">${mode.name}</span>
+                    `;
+                    subOptions.appendChild(btn);
+                });
+            } else {
+                const btn = document.createElement('button');
+                btn.className = "group p-8 bg-white border-4 border-slate-100 hover:border-indigo-500 rounded-2xl transition-all shadow-sm col-span-full";
+                btn.onclick = () => prepareGame(null);
+                
+                let sampleText = config.chars.slice(0, 4).join(' ');
+                btn.innerHTML = `
+                    <span class="block text-5xl font-black mb-4 ${config.font}">${sampleText}</span>
+                    <span class="text-lg font-bold text-gray-600 uppercase">START GAME</span>
+                `;
+                subOptions.appendChild(btn);
+            }
+        }
+
+        function returnToPortal() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            resetUIState();
+
+            document.body.className = "bg-slate-100 min-h-screen flex flex-col items-center justify-center py-4 px-4 select-none overflow-hidden text-slate-900 font-sans relative";
+            
+            document.getElementById('portal-menu').classList.remove('hidden');
+            document.getElementById('game-container').classList.add('hidden');
+        }
+
+        async function prepareGame(mode) {
+            selectedMode = mode;
+            const config = GAME_CONFIGS[currentGameKey];
+
+            resetUIState();
+            const currentSession = prepareSessionId;
+
+            document.getElementById('sub-menu-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            if (currentGameKey === 'japanese') {
+                const charList = mode.chars;
+                targetChar = charList[Math.floor(Math.random() * charList.length)];
+            } else if (currentGameKey === 'greek') {
+                const randItem = config.data[Math.floor(Math.random() * config.data.length)];
+                targetChar = mode.case === 'upper' ? randItem.upper : randItem.lower;
+            } else if (currentGameKey === 'alphabet' || currentGameKey === 'cyrillic') {
+                targetChar = config.chars[Math.floor(Math.random() * config.chars.length)];
+                if (mode && mode.case === 'lower') targetChar = targetChar.toLowerCase();
+            } else {
+                targetChar = config.chars[Math.floor(Math.random() * config.chars.length)];
+            }
+
+            const targetEl = document.getElementById('target-char');
+            targetEl.textContent = targetChar;
+            const activeFont = mode ? mode.font : config.font;
+            targetEl.className = `text-5xl font-black leading-none ${activeFont}`;
+
+            initGrid();
+
+            const overlay = document.getElementById('countdown-number');
+            const displaySteps = ["3", "2", "1", "START!"];
+            const englishSteps = ["Three", "Two", "One", "START!"];
+            const targetSteps = config.countdownText || displaySteps;
+
+            for (let i = 0; i < displaySteps.length; i++) {
+                if (currentSession !== prepareSessionId) return;
+
+                overlay.textContent = displaySteps[i];
+                overlay.className = `text-8xl font-black text-indigo-600 italic countdown-text`;
+                
+                if (config.lang) {
+                    const targetAudioText = (i === 3) ? targetChar : targetSteps[i];
+                    const englishAudioText = (i === 3) ? targetChar : englishSteps[i];
+                    speakWithFallback(targetAudioText, englishAudioText, config.lang, 1.1);
+                } else {
+                    playEffectSound('sine');
+                }
+
+                overlay.style.animation = 'none';
+                overlay.offsetHeight; 
+                overlay.style.animation = null;
+                await new Promise(r => setTimeout(r, 1000));
+            }
+
+            if (currentSession !== prepareSessionId) return;
+            overlay.textContent = "";
+            startGame();
+        }
+
+        function startGame() {
+            gameActive = true;
+            document.getElementById('grid').classList.remove('opacity-20', 'pointer-events-none');
+            startTimer();
+        }
+
+        function initGrid() {
+            const config = GAME_CONFIGS[currentGameKey];
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            grid.className = `grid ${config.gridCols} gap-1 w-full h-full max-w-full max-h-full opacity-20 pointer-events-none`;
+            if (config.dir) grid.dir = config.dir;
+
+            foundCount = 0;
+            totalTargetCount = 0;
+            const activeFont = selectedMode ? selectedMode.font : config.font;
+
+            for (let i = 0; i < config.gridSize; i++) {
+                const isTarget = Math.random() < 0.18;
+                let char;
+
+                if (isTarget) {
+                    char = targetChar;
+                    totalTargetCount++;
+                } else {
+                    if (currentGameKey === 'japanese') {
+                        const charList = selectedMode.chars;
+                        let randIdx = Math.floor(Math.random() * charList.length);
+                        char = charList[randIdx];
+                        if (char === targetChar && charList.length > 1) {
+                            randIdx = (randIdx + 1) % charList.length;
+                            char = charList[randIdx];
+                        }
+                    } else if (currentGameKey === 'greek') {
+                        let randIdx = Math.floor(Math.random() * config.data.length);
+                        char = selectedMode.case === 'upper' ? config.data[randIdx].upper : config.data[randIdx].lower;
+                        if (char === targetChar) {
+                            randIdx = (randIdx + 1) % config.data.length;
+                            char = selectedMode.case === 'upper' ? config.data[randIdx].upper : config.data[randIdx].lower;
+                        }
+                    } else if (currentGameKey === 'alphabet' || currentGameKey === 'cyrillic') {
+                        let randIdx = Math.floor(Math.random() * config.chars.length);
+                        char = config.chars[randIdx];
+                        if (selectedMode && selectedMode.case === 'lower') char = char.toLowerCase();
+                        if (char === targetChar) {
+                            randIdx = (randIdx + 1) % config.chars.length;
+                            char = config.chars[randIdx];
+                            if (selectedMode && selectedMode.case === 'lower') char = char.toLowerCase();
+                        }
+                    } else {
+                        let randIdx = Math.floor(Math.random() * config.chars.length);
+                        char = config.chars[randIdx];
+                        if (char === targetChar) {
+                            randIdx = (randIdx + 1) % config.chars.length;
+                            char = config.chars[randIdx];
+                        }
+                    }
+                }
+
+                const cell = document.createElement('div');
+                cell.className = `flex items-center justify-center bg-white text-slate-700 font-bold rounded shadow-sm cursor-pointer hover:bg-indigo-50 transition-all overflow-hidden cell-text ${activeFont}`;
+                cell.textContent = char;
+                cell.onclick = () => {
+                    if (config.synthSound || !navigator.onLine) {
+                        playEffectSound(config.synthSound || 'sine');
+                    } else if (config.lang) {
+                        speak(char, config.lang, 1.3);
+                    }
+                    checkCell(cell, char === targetChar);
+                };
+                grid.appendChild(cell);
+            }
+        }
+
+        function checkCell(el, isCorrect) {
+            if (!gameActive || el.dataset.done) return;
+            const layer = document.getElementById('feedback-layer');
+            layer.innerHTML = '';
+
+            if (isCorrect) {
+                el.dataset.done = "true";
+                el.className = el.className.replace('bg-white', 'bg-indigo-600').replace('text-slate-700', 'text-white');
+                el.style.transform = "scale(0.9)";
+                
+                foundCount++;
+                document.getElementById('score-count').textContent = foundCount;
+
+                const circle = document.createElement('div');
+                circle.className = 'circle-mark';
+                layer.appendChild(circle);
+                
+                if (foundCount === totalTargetCount) {
+                    isPerfect = true;
+                    triggerPerfect();
+                }
+            } else {
+                el.dataset.done = "true";
+                el.classList.replace('bg-white', 'bg-slate-700'); 
+                el.classList.add('opacity-50');
+                const cross = document.createElement('div');
+                cross.className = 'cross-mark';
+                cross.textContent = '×';
+                layer.appendChild(cross);
+            }
+            setTimeout(() => { layer.innerHTML = ''; }, 400);
+        }
+
+        function triggerPerfect() {
+            gameActive = false;
+            clearInterval(timerId);
+            const config = GAME_CONFIGS[currentGameKey];
+            
+            const perfText = document.getElementById('perfect-text');
+            perfText.textContent = config.perfectText;
+            perfText.classList.remove('hidden');
+            
+            startFireworks();
+            setTimeout(() => { showResult(); }, 4000);
+        }
+
+        function startTimer() {
+            clearInterval(timerId);
+            timeLeft = 60;
+            const timerBar = document.getElementById('timer-bar');
+            const timerText = document.getElementById('timer-text');
+            
+            timerId = setInterval(() => {
+                timeLeft--;
+                timerText.textContent = timeLeft;
+                const percentage = (timeLeft / 60) * 100;
+                timerBar.style.width = `${percentage}%`;
+                
+                if (timeLeft <= 10) {
+                    timerText.classList.add('text-red-500', 'animate-pulse');
+                }
+                if (timeLeft <= 0) {
+                    isPerfect = false;
+                    showResult();
+                }
+            }, 1000);
+        }
+
+        function showResult() {
+            gameActive = false;
+            clearInterval(timerId);
+            stopFireworks();
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const percent = totalTargetCount > 0 ? Math.round((foundCount / totalTargetCount) * 100) : 0;
+            document.getElementById('result-percent').textContent = `${percent}%`;
+            document.getElementById('result-detail').textContent = `Found ${foundCount} / Total ${totalTargetCount}`;
+            
+            const speedBox = document.getElementById('result-speed-box');
+            if (isPerfect) {
+                document.getElementById('result-title').textContent = "Excellent!";
+                const timeTaken = 60 - timeLeft;
+                const speed = (timeTaken / totalTargetCount).toFixed(2);
+                document.getElementById('result-speed').innerHTML = `${speed} <span class="text-sm">sec/glyph</span>`;
+                speedBox.classList.remove('hidden');
+            } else {
+                document.getElementById('result-title').textContent = "Time Up";
+                speedBox.classList.add('hidden');
+            }
+        }
+
+        function restartCurrentGame() {
+            prepareGame(selectedMode);
+        }
+
+        function startFireworks() {
+            stopFireworks();
+
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            let particles = [];
+
+            function createFirework() {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height / 2);
+                const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                for (let i = 0; i < 30; i++) {
+                    particles.push({
+                        x, y, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10,
+                        life: 1.0, color
+                    });
+                }
+            }
+
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if (Math.random() < 0.1) createFirework();
+                particles = particles.filter(p => p.life > 0);
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life -= 0.02;
+                    ctx.fillStyle = p.color; ctx.globalAlpha = p.life;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+                });
+                
+                if (!document.getElementById('game-screen').classList.contains('hidden')) {
+                    fireworksAnimId = requestAnimationFrame(update);
+                }
+            }
+            update();
+        }
+    </script>
+</body>
+</html>

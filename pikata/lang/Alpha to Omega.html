@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Alpha to Omega - ギリシャ文字学習</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f0f2f5; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0; }
+        #container { background: white; padding: 20px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 900px; position: relative; min-height: 520px; }
+        h1 { font-size: 1.8rem; color: #333; border-bottom: 3px solid #007bff; padding-bottom: 5px; margin: 0 0 10px 0; text-align: center; }
+        
+        .top-nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px dashed #ddd; min-height: 35px; }
+        .settings-bar { display: flex; align-items: center; font-size: 0.9rem; color: #666; }
+        
+        .exit-btn { padding: 4px 12px; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; transition: 0.2s; visibility: hidden; }
+        .exit-btn.visible { visibility: visible; }
+
+        .voice-toggle { padding: 4px 12px; cursor: pointer; border-radius: 20px; background: #e0e0e0; color: #666; font-weight: bold; transition: 0.3s; margin-left: 5px; border: none; font-size: 0.8rem; }
+        .voice-toggle.active { background: #666; color: white; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); }
+
+        .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .mode-btn { padding: 8px; font-size: 0.95rem; background: #fff; border: 2px solid #ddd; color: #333; border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: bold; line-height: 1.3; }
+        .bg-green { background-color: #f1fbe9; border-color: #8bc34a; color: #33691e; }
+        .bg-yellow { background-color: #fffde7; border-color: #fdd835; color: #827717; }
+        .section-title { grid-column: 1 / span 2; margin-top: 8px; font-size: 0.85rem; color: #666; border-left: 5px solid #666; padding-left: 10px; font-weight: bold; }
+
+        .alphabet-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin: 15px 0; }
+        .grid-item { border: 1px solid #ddd; padding: 8px 0; text-align: center; cursor: pointer; border-radius: 4px; font-size: 1.4rem; background: #fff; transition: 0.2s; }
+        .grid-item:hover { background: #f0f7ff; border-color: #007bff; }
+
+        .question-container { display: flex; justify-content: center; align-items: center; gap: 15px; margin: 5px 0; flex-wrap: wrap; }
+        .question-text { font-size: 4.5rem; font-weight: bold; color: #2c3e50; text-align: center; line-height: 1; }
+        .question-sub { font-size: 1rem; color: #666; text-align: center; }
+
+        #answer-panel { padding: 12px 15px; background: #f0fdf4; border-radius: 8px; border: 2px solid #dcfce7; text-align: center; min-width: 350px; display: flex; align-items: center; justify-content: center; min-height: 60px; }
+        .panel-content { opacity: 0; transition: opacity 0.3s; width: 100%; }
+        .panel-content.show { opacity: 1; }
+        
+        .info-row { display: flex; justify-content: space-around; gap: 15px; }
+        .info-label { font-size: 0.65rem; color: #666; margin-bottom: 2px; }
+        .info-val { font-weight: bold; font-size: 1.1rem; color: #166534; white-space: nowrap; }
+
+        /* 選択肢ボタンの構造を3カラムに固定 */
+        .choice-btn { width: 100%; padding: 8px 20px; margin: 6px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; font-size: 1.2rem; transition: 0.2s; min-height: 3.2em; display: grid; grid-template-columns: 80px 1fr 1fr; align-items: center; text-align: center; position: relative; }
+        .choice-btn .num-label { position: absolute; top: 5px; left: 8px; color: #ccc; font-size: 0.8rem; }
+        .choice-btn .main-label { font-weight: bold; }
+        
+        /* 判定マークエリア */
+        .judge-area { text-align: right; padding-right: 20px; font-size: 1.8rem; font-weight: bold; }
+        .mark-ok { color: #ff6b6b; }
+        .mark-ng { color: #4dabf7; }
+
+        /* 右側の詳細情報エリア（横並び） */
+        .detail-area { display: flex; gap: 12px; font-size: 0.9rem; color: #555; padding-left: 20px; visibility: hidden; border-left: 1px solid #eee; }
+        .detail-area span { white-space: nowrap; }
+
+        .correct-reveal { border-color: #ff6b6b !important; background: #fff5f5 !important; }
+        .wrong-reveal { border-color: #4dabf7 !important; background: #e7f5ff !important; }
+
+        #stage { width: 100%; height: 240px; background: #f8f9fa; border: 2px dashed #ccc; border-radius: 12px; position: relative; margin: 15px 0; overflow: hidden; display: none; }
+        .letter-chip { width: 60px; height: 60px; background: #007bff; color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; cursor: pointer; position: absolute; user-select: none; box-shadow: 0 4px 8px rgba(0,0,0,0.2); z-index: 10; }
+        .wrong-info-label { position: absolute; background: rgba(51, 51, 51, 0.95); color: white; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; line-height: 1.4; white-space: nowrap; z-index: 50; pointer-events: none; transform: translateY(-50%); }
+
+        .progress-bar { color: #888; font-size: 0.9rem; text-align: center; margin-bottom: 5px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body onclick="handleGlobalClick()">
+
+<div id="container" onclick="event.stopPropagation(); handleGlobalClick();">
+    <h1>Alpha to Omega</h1>
+
+    <div class="top-nav-bar">
+        <button id="global-back-btn" class="exit-btn" onclick="goHome()">メニューに戻る</button>
+        <div class="settings-bar">
+            <span>発音：</span>
+            <button id="toggle-en" class="voice-toggle active" onclick="setLang('en-US')">英語</button>
+            <button id="toggle-ja" class="voice-toggle" onclick="setLang('ja-JP')">日本語</button>
+        </div>
+    </div>
+    
+    <div id="start-screen">
+        <div class="mode-grid">
+            <div class="section-title">閲覧モード</div>
+            <button class="mode-btn bg-green" onclick="showList('u')">ギリシャ文字一覧<br>(大文字)</button>
+            <button class="mode-btn bg-yellow" onclick="showList('l')">ギリシャ文字一覧<br>(小文字)</button>
+            <div class="section-title">クイズモード (10問)</div>
+            <button class="mode-btn bg-green" onclick="startQuiz(1)">大文字 → 読み方</button>
+            <button class="mode-btn bg-yellow" onclick="startQuiz(2)">小文字 → 読み方</button>
+            <button class="mode-btn bg-green" onclick="startQuiz(3)">読み方 → 大文字</button>
+            <button class="mode-btn bg-yellow" onclick="startQuiz(4)">読み方 → 小文字</button>
+            <button class="mode-btn bg-green" onclick="startQuiz(5)">大文字 → 小文字</button>
+            <button class="mode-btn bg-yellow" onclick="startQuiz(6)">小文字 → 大文字</button>
+            <div class="section-title">キャッチー・チャレンジ</div>
+            <button class="mode-btn bg-green" onclick="startQuiz(7)">[キャッチー]<br>大文字 → 小文字</button>
+            <button class="mode-btn bg-yellow" onclick="startQuiz(8)">[キャッチー]<br>小文字 → 大文字</button>
+        </div>
+    </div>
+
+    <div id="list-area" class="hidden">
+        <div class="progress-bar">閲覧モード</div>
+        <div id="alphabet-container" class="alphabet-grid"></div>
+        <div id="list-info-panel" style="min-height: 80px;"></div>
+    </div>
+
+    <div id="game-area" class="hidden">
+        <div class="progress-bar">第 <span id="current-num">1</span> 問 / <span id="total-num">10</span> 問</div>
+        <div id="q-sub" class="question-sub"></div>
+        
+        <div class="question-container">
+            <div id="question" class="question-text"></div>
+            <div id="answer-panel">
+                <div id="panel-content" class="panel-content">
+                    <div class="info-row">
+                        <div><div class="info-label">大文字</div><div id="res-u" class="info-val"></div></div>
+                        <div><div class="info-label">小文字</div><div id="res-l" class="info-val"></div></div>
+                        <div><div class="info-label">カタカナ</div><div id="res-k" class="info-val"></div></div>
+                        <div><div class="info-label">英語</div><div id="res-e" class="info-val"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="choices"></div>
+        <div id="stage"></div>
+    </div>
+
+    <div id="result-area" class="hidden">
+        <h2 style="text-align:center; margin: 10px 0;">結果発表</h2>
+        <div id="stats" style="font-size: 2rem; text-align: center; margin: 15px 0;"></div>
+        <button id="retry-wrong-btn" class="mode-btn" style="width:100%; margin-bottom:10px; background:#ff6b6b; color:white; border-color:#ff6b6b;">間違えた問題に再挑戦</button>
+    </div>
+</div>
+
+<script>
+    const greekData = [
+        { u: 'Α', l: 'α', k: 'アルファ', e: 'Alpha' },
+        { u: 'Β', l: 'β', k: 'ベータ', e: 'Beta' },
+        { u: 'Γ', l: 'γ', k: 'ガンマ', e: 'Gamma' },
+        { u: 'Δ', l: 'δ', k: 'デルタ', e: 'Delta' },
+        { u: 'Ε', l: 'ε', k: 'エプシロン', e: 'Epsilon' },
+        { u: 'Ζ', l: 'ζ', k: 'ゼータ', e: 'Zeta' },
+        { u: 'Η', l: 'η', k: 'イータ', e: 'Eta' },
+        { u: 'Θ', l: 'θ', k: 'シータ', e: 'Theta' },
+        { u: 'Ι', l: 'ι', k: 'イオタ', e: 'Iota' },
+        { u: 'Κ', l: 'κ', k: 'カッパ', e: 'Kappa' },
+        { u: 'Λ', l: 'λ', k: 'ラムダ', e: 'Lambda' },
+        { u: 'Μ', l: 'μ', k: 'ミュー', e: 'Mu' },
+        { u: 'Ν', l: 'ν', k: 'ニュー', e: 'Nu' },
+        { u: 'Ξ', l: 'ξ', k: 'クシー', e: 'Xi' },
+        { u: 'Ο', l: 'ο', k: 'オミクロン', e: 'Omicron' },
+        { u: 'Π', l: 'π', k: 'パイ', e: 'Pi' },
+        { u: 'Ρ', l: 'ρ', k: 'ロー', e: 'Rho' },
+        { u: 'Σ', l: 'σ / ς', k: 'シグマ', e: 'Sigma' },
+        { u: 'Τ', l: 'τ', k: 'タウ', e: 'Tau' },
+        { u: 'Υ', l: 'υ', k: 'ウプシロン', e: 'Upsilon' },
+        { u: 'Φ', l: 'φ', k: 'ファイ', e: 'Phi' },
+        { u: 'Χ', l: 'χ', k: 'キー / カイ', e: 'Chi' },
+        { u: 'Ψ', l: 'ψ', k: 'プシー', e: 'Psi' },
+        { u: 'Ω', l: 'ω', k: 'オメガ', e: 'Omega' }
+    ];
+
+    let currentLang = 'en-US', quizSet = [], currentIdx = 0, score = 0, timerId = null, currentMode = 1, currentChoicesData = [], wrongList = [], chips = [], animFrameId = null;
+
+    function setLang(lang) {
+        currentLang = lang;
+        document.getElementById('toggle-en').classList.toggle('active', lang === 'en-US');
+        document.getElementById('toggle-ja').classList.toggle('active', lang === 'ja-JP');
+    }
+
+    function speakItem(item) {
+        window.speechSynthesis.cancel();
+        const text = (currentLang === 'ja-JP') ? item.k : item.e;
+        const uttr = new SpeechSynthesisUtterance(text);
+        uttr.lang = currentLang;
+        window.speechSynthesis.speak(uttr);
+    }
+
+    function shuffle(array) {
+        const a = [...array];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function updateBackButton(show) {
+        const btn = document.getElementById('global-back-btn');
+        btn.classList.toggle('visible', show);
+    }
+
+    function goHome() {
+        window.speechSynthesis.cancel();
+        if (timerId) { clearTimeout(timerId); timerId = null; }
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        
+        // 閲覧モードの解説パネルをクリア
+        document.getElementById('list-info-panel').innerHTML = '';
+
+        ['start-screen'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+        ['list-area', 'game-area', 'result-area'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        updateBackButton(false);
+    }
+
+    function showList(type) {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('list-area').classList.remove('hidden');
+        updateBackButton(true);
+        const container = document.getElementById('alphabet-container');
+        container.innerHTML = '';
+        greekData.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'grid-item';
+            div.textContent = (type === 'u') ? item.u : item.l.split(' ')[0];
+            div.onclick = () => {
+                document.getElementById('list-info-panel').innerHTML = `
+                    <div class="info-row" style="background:#f0fdf4; padding:12px; border-radius:10px; border:2px solid #dcfce7; margin-top:5px;">
+                        <div><div class="info-label">大文字</div><div class="info-val" style="color:#166534;">${item.u}</div></div>
+                        <div><div class="info-label">小文字</div><div class="info-val" style="color:#166534;">${item.l}</div></div>
+                        <div><div class="info-label">カタカナ</div><div class="info-val" style="color:#166534;">${item.k}</div></div>
+                        <div><div class="info-label">英語</div><div class="info-val" style="color:#166534;">${item.e}</div></div>
+                    </div>`;
+                speakItem(item);
+            };
+            container.appendChild(div);
+        });
+    }
+
+    function startQuiz(mode, retryItems = null) {
+        currentMode = mode;
+        if (retryItems) {
+            quizSet = shuffle([...retryItems]);
+        } else {
+            const selected = shuffle([...greekData]).slice(0, 10);
+            quizSet = selected.map(correct => ({
+                correct: correct,
+                distractors: shuffle(greekData.filter(d => d.u !== correct.u)).slice(0, (mode >= 7 ? 5 : 3))
+            }));
+        }
+        currentIdx = 0; score = 0; wrongList = [];
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('result-area').classList.add('hidden');
+        document.getElementById('game-area').classList.remove('hidden');
+        updateBackButton(true);
+        document.getElementById('total-num').textContent = quizSet.length;
+        showQuestion();
+    }
+
+    function showQuestion() {
+        document.body.classList.remove('waiting-next');
+        document.getElementById('panel-content').classList.remove('show');
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        
+        const qData = quizSet[currentIdx].correct;
+        const sub = document.getElementById('q-sub');
+        const main = document.getElementById('question');
+        const choicesDiv = document.getElementById('choices');
+        const stage = document.getElementById('stage');
+        
+        currentChoicesData = shuffle([qData, ...quizSet[currentIdx].distractors]);
+        
+        let qText = "", choiceKey = "k", isCatchy = false;
+        switch(currentMode) {
+            case 1: sub.textContent = "この大文字の読み方は？"; qText = qData.u; choiceKey = "k"; break;
+            case 2: sub.textContent = "この小文字の読み方は？"; qText = qData.l; choiceKey = "k"; break;
+            case 3: sub.textContent = "この読みの大文字は？"; qText = qData.k; choiceKey = "u"; break;
+            case 4: sub.textContent = "この読みの小文字は？"; qText = qData.k; choiceKey = "l"; break;
+            case 5: sub.textContent = "この大文字に対応する小文字は？"; qText = qData.u; choiceKey = "l"; break;
+            case 6: sub.textContent = "この小文字に対応する大文字は？"; qText = qData.l; choiceKey = "u"; break;
+            case 7: sub.textContent = "正解の小文字をキャッチ！"; qText = qData.u; choiceKey = "l"; isCatchy = true; break;
+            case 8: sub.textContent = "正解の大文字をキャッチ！"; qText = qData.l; choiceKey = "u"; isCatchy = true; break;
+        }
+
+        main.textContent = qText;
+        document.getElementById('current-num').textContent = currentIdx + 1;
+
+        if (isCatchy) {
+            choicesDiv.style.display = 'none'; stage.style.display = 'block'; initCatchy(choiceKey);
+        } else {
+            choicesDiv.style.display = 'block'; stage.style.display = 'none'; choicesDiv.innerHTML = '';
+            currentChoicesData.forEach((item, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.id = 'choice-' + idx;
+                btn.innerHTML = `
+                    <span class="num-label">${idx+1}</span>
+                    <div id="mark-${idx}" class="judge-area"></div>
+                    <div class="main-label">${item[choiceKey].split(' ')[0]}</div>
+                    <div id="detail-${idx}" class="detail-area">
+                        <span>${item.u}</span> <span>${item.l}</span> <span>${item.k}</span> <span>${item.e}</span>
+                    </div>`;
+                btn.onclick = (e) => { e.stopPropagation(); checkAnswer(item, btn, idx); };
+                choicesDiv.appendChild(btn);
+            });
+        }
+    }
+
+    function checkAnswer(selected, clickedEl, idx) {
+        if (timerId !== null) return;
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        
+        const correct = quizSet[currentIdx].correct;
+        const isCorrect = (selected.u === correct.u);
+        speakItem(correct);
+
+        let waitTime = 5000;
+
+        if (idx !== -1) {
+            const markEl = document.getElementById('mark-' + idx);
+            markEl.textContent = isCorrect ? '◯' : '✕';
+            markEl.className = 'judge-area ' + (isCorrect ? 'mark-ok' : 'mark-ng');
+        }
+
+        if (isCorrect) {
+            score++;
+            if (currentMode >= 7) waitTime = 1000;
+        } else {
+            wrongList.push(quizSet[currentIdx]);
+            if (idx !== -1) {
+                document.getElementById('detail-' + idx).style.visibility = 'visible';
+            }
+            if (currentMode >= 7) {
+                waitTime = 3000;
+            }
+        }
+
+        document.getElementById('res-u').textContent = correct.u;
+        document.getElementById('res-l').textContent = correct.l;
+        document.getElementById('res-k').textContent = correct.k;
+        document.getElementById('res-e').textContent = correct.e;
+        document.getElementById('panel-content').classList.add('show');
+
+        if (currentMode <= 6) {
+            const btns = document.querySelectorAll('.choice-btn');
+            currentChoicesData.forEach((item, bIdx) => {
+                const btn = btns[bIdx];
+                btn.style.pointerEvents = 'none';
+                if (item.u === correct.u) btn.classList.add('correct-reveal');
+                else if (btn === clickedEl && !isCorrect) btn.classList.add('wrong-reveal');
+            });
+        }
+        document.body.classList.add('waiting-next');
+        timerId = setTimeout(nextStep, waitTime);
+    }
+
+    function handleGlobalClick() { if (timerId !== null) nextStep(); }
+    function nextStep() {
+        if (timerId) { clearTimeout(timerId); timerId = null; }
+        currentIdx++;
+        if (currentIdx < quizSet.length) showQuestion();
+        else showResult();
+    }
+    function showResult() {
+        document.getElementById('game-area').classList.add('hidden');
+        document.getElementById('result-area').classList.remove('hidden');
+        document.getElementById('stats').textContent = `${score} / ${quizSet.length}`;
+        const retryBtn = document.getElementById('retry-wrong-btn');
+        if (wrongList.length > 0) {
+            retryBtn.style.display = 'block';
+            retryBtn.onclick = () => startQuiz(currentMode, wrongList);
+        } else retryBtn.style.display = 'none';
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (timerId !== null) { if (e.key === 'Enter') nextStep(); return; }
+        if (document.getElementById('game-area').classList.contains('hidden') || currentMode >= 7) return;
+        const keyNum = parseInt(e.key);
+        if (keyNum >= 1 && keyNum <= 4) {
+            const btn = document.getElementById('choice-' + (keyNum - 1));
+            if(btn) checkAnswer(currentChoicesData[keyNum - 1], btn, keyNum - 1);
+        }
+    });
+
+    function initCatchy(choiceKey) {
+        const stage = document.getElementById('stage');
+        stage.innerHTML = ''; chips = [];
+        currentChoicesData.forEach(item => {
+            const el = document.createElement('div');
+            el.className = 'letter-chip';
+            el.textContent = item[choiceKey].split(' ')[0];
+            stage.appendChild(el);
+            const chipObj = { el: el, data: item, x: Math.random() * (stage.offsetWidth - 70), y: Math.random() * (stage.offsetHeight - 70), dx: (Math.random() - 0.5) * 3, dy: (Math.random() - 0.5) * 3 };
+            el.onclick = (e) => { e.stopPropagation(); checkAnswer(item, el, -1); };
+            chips.push(chipObj);
+        });
+        animateCatchy();
+    }
+    function animateCatchy() {
+        const stage = document.getElementById('stage');
+        chips.forEach(c => {
+            c.x += c.dx; c.y += c.dy;
+            if (c.x <= 0 || c.x >= stage.offsetWidth - 65) c.dx *= -1;
+            if (c.y <= 0 || c.y >= stage.offsetHeight - 65) c.dy *= -1;
+            c.el.style.left = c.x + 'px'; c.el.style.top = c.y + 'px';
+        });
+        animFrameId = requestAnimationFrame(animateCatchy);
+    }
+</script>
+
+</body>
+</html>
