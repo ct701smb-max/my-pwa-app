@@ -124,6 +124,9 @@ window.addEventListener('click', function(e) {
     const gameModal = document.getElementById('game-modal');
     if (e.target === noticeModal) closeNoticeModal();
     if (e.target === gameModal) toggleGameModal(false);
+    const langModal = document.getElementById('lang-modal');
+    if (e.target === noticeModal) closeNoticeModal();
+    if (e.target === gameModal) toggleLangModal(false);
 });
 
 // カテゴリ切り替えスクリプト
@@ -156,6 +159,15 @@ function showCategory(cat) {
 // ゲームモーダル表示切り替えスクリプト
 function toggleGameModal(show) {
     const modal = document.getElementById('game-modal');
+    if (show) {
+        modal.classList.remove('hidden');
+    } else {
+        modal.classList.add('hidden');
+    }
+}
+// 言語モーダル表示切り替えスクリプト
+function toggleLangModal(show) {
+    const modal = document.getElementById('lang-modal');
     if (show) {
         modal.classList.remove('hidden');
     } else {
