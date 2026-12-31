@@ -143,6 +143,14 @@
             display: none;
         }
 
+        #diamond-zone {
+            background: rgba(0, 210, 211, 0.2);
+            border: 2px solid rgba(0, 210, 211, 0.8);
+            box-shadow: 0 0 12px rgba(0, 210, 211, 0.35);
+            z-index: 1;
+            display: none;
+        }
+
         .external-zone {
             position: absolute;
             width: 65px;
@@ -219,6 +227,11 @@
             pointer-events: none;
             box-shadow: 0 0 10px #ffea00, 0 0 20px #ff9900;
             animation: spark-anim 0.4s ease-out forwards;
+        }
+
+        .spark-diamond {
+            background-color: #e0ffff;
+            box-shadow: 0 0 12px #00ffff, 0 0 24px #ff00ff, 0 0 32px #00d2d3;
         }
 
         @keyframes spark-anim {
@@ -382,6 +395,19 @@
         @keyframes axe-shining {
             0% { filter: drop-shadow(0 0 4px #f1c40f) drop-shadow(0 0 10px #e74c3c) brightness(1.2); }
             100% { filter: drop-shadow(0 0 8px #00d2d3) drop-shadow(0 0 16px #ff9ff3) brightness(1.6); }
+        }
+
+        .axe-diamond-glow {
+            animation: axe-diamond-shining 0.45s infinite alternate;
+        }
+
+        @keyframes axe-diamond-shining {
+            0% {
+                filter: drop-shadow(0 0 8px #00ffff) drop-shadow(0 0 18px #0984e3) drop-shadow(0 0 28px #ffffff) brightness(1.6);
+            }
+            100% {
+                filter: drop-shadow(0 0 12px #ff00ff) drop-shadow(0 0 24px #00d2d3) drop-shadow(0 0 36px #ffeaa7) brightness(2.0);
+            }
         }
 
         @keyframes spin-reverse {
@@ -556,11 +582,11 @@
             top: 0;
             left: 0;
             transform: translate(-50%, -50%);
-            display: none; /* タップしていない時は非表示 */
+            display: none;
             align-items: center;
             justify-content: center;
             z-index: 25;
-            pointer-events: none; /* タッチイベントは画面全体で拾うため無効化 */
+            pointer-events: none;
         }
 
         #joystick-base {
@@ -691,6 +717,11 @@
                     ⚙️
                     <div id="auto-meat-board" class="zone-board" style="background: #e67e22;">3000G</div>
                 </div>
+
+                <div id="diamond-zone" class="sub-zone">
+                    💎
+                    <div id="diamond-board" class="zone-board" style="background: #00a8a8;">あと 5 💎</div>
+                </div>
             </div>
 
             <div id="external-zones-container"></div>
@@ -727,7 +758,7 @@
         </div>
     </div>
 
-     <div class="message-container">
+    <div class="message-container">
         <div id="message">画面をドラッグして移動！拠点で肉を消費して防御オーラを展開しよう！</div>
     </div>
 
@@ -737,7 +768,6 @@
         </div>
     </div>
 
-    <!-- コンティニュー選択UI -->
     <div id="gameover-container">
         <div id="gameover-title">💀 倒されてしまいました…</div>
         <div style="font-size: 0.9rem; margin-bottom: 20px; color: #555;">コンティニューしますか？</div>
@@ -759,6 +789,8 @@
             axeLevel: 1, 
             auraLevel: 0, 
             autoMeatLevel: 0,
+            diamondAwakened: false,
+            bossesSpawned: false,
             auraUpgradeCosts: [250, 600, 1200],
             facilityNames: ["Lv.1 ボロいテント (木組みの柵)", "Lv.2 暖かい小屋 (頑丈な石壁)", "Lv.3 要塞シェルター (鉄壁の要塞)", "🌟 避難所完成！ (神聖な黄金壁)"],
             facilityIcons: ["⛺", "🛖", "🏰", "🌟"],
@@ -786,6 +818,7 @@
 
         let externalZones = [];
         let projectiles = [];
+        let diamondZoneCooldown = false;
 
         let joystick = {
             active: false,
@@ -914,6 +947,15 @@
             coinZone.style.left = `${offsetW}px`;
             coinZone.style.top = `${offsetH}px`;
 
+            const diamondZone = document.getElementById('diamond-zone');
+            if (gameState.bossesSpawned) {
+                diamondZone.style.display = 'flex';
+                diamondZone.style.left = `0px`;
+                diamondZone.style.top = `${offsetH}px`;
+            } else {
+                diamondZone.style.display = 'none';
+            }
+
             const autoMeatZone = document.getElementById('auto-meat-zone');
             if (gameState.level >= 3) {
                 autoMeatZone.style.display = 'flex';
@@ -960,7 +1002,8 @@
                 }
             }
 
-            const spinDuration = Math.max(0.3, 1.2 - (gameState.axeLevel - 1) * 0.08);
+            const isDiamondPower = gameState.diamond >= 5;
+            const spinDuration = isDiamondPower ? 0.25 : Math.max(0.3, 1.2 - (gameState.axeLevel - 1) * 0.08);
             container.style.animationDuration = `${spinDuration}s`;
 
             axesConfig.forEach(cfg => {
@@ -972,11 +1015,13 @@
 
                 const axe = document.createElement('div');
                 axe.className = 'axe-icon';
-                if (gameState.axeLevel >= 10) {
+                if (isDiamondPower) {
+                    axe.classList.add('axe-diamond-glow');
+                } else if (gameState.axeLevel >= 10) {
                     axe.classList.add('axe-glow');
                 }
                 axe.innerHTML = '🪓';
-                axe.style.fontSize = `${cfg.fontSize}rem`;
+                axe.style.fontSize = `${isDiamondPower ? cfg.fontSize * 1.25 : cfg.fontSize}rem`;
                 axe.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) rotate(${angleDeg + 90}deg)`;
                 container.appendChild(axe);
             });
@@ -1130,6 +1175,10 @@
             let angle = Math.random() * Math.PI * 2;
             let dist = 700 + Math.random() * 300;
             spawnSpecificEnemy(newId, bossKey, Math.cos(angle) * dist, Math.sin(angle) * dist);
+            if (!gameState.bossesSpawned) {
+                gameState.bossesSpawned = true;
+                updateFacilityVisual();
+            }
             setMessage(`⚠️ 究極の脅威「${ENEMY_TYPES[bossKey].icon}」が姿を現した！`);
         }
 
@@ -1265,13 +1314,13 @@
             }
         }
 
-        function spawnSpark(x, y, count = 6) {
+        function spawnSpark(x, y, count = 6, isDiamond = false) {
             const container = document.getElementById('effects-container');
             for (let i = 0; i < count; i++) {
                 const spark = document.createElement('div');
-                spark.className = 'spark-particle';
+                spark.className = isDiamond ? 'spark-particle spark-diamond' : 'spark-particle';
                 
-                const size = 5 + Math.random() * 5;
+                const size = (isDiamond ? 7 : 5) + Math.random() * (isDiamond ? 7 : 5);
                 spark.style.width = `${size}px`;
                 spark.style.height = `${size}px`;
                 
@@ -1279,7 +1328,7 @@
                 spark.style.top = `${y}px`;
 
                 const angle = Math.random() * Math.PI * 2;
-                const dist = 35 + Math.random() * 55;
+                const dist = (isDiamond ? 50 : 35) + Math.random() * (isDiamond ? 75 : 55);
                 const sparkX = Math.cos(angle) * dist;
                 const sparkY = Math.sin(angle) * dist;
 
@@ -1328,7 +1377,6 @@
             joystick.dirX = 0;
             joystick.dirY = 0;
 
-            // タップした位置にジョイスティックを表示
             joystickWrapper.style.left = `${e.clientX}px`;
             joystickWrapper.style.top = `${e.clientY}px`;
             joystickWrapper.style.display = 'flex';
@@ -1348,7 +1396,6 @@
             joystick.dirX = 0;
             joystick.dirY = 0;
 
-            // 指を離したら非表示にしてリセット
             joystickStick.style.transform = `translate(0px, 0px)`;
             joystickWrapper.style.display = 'none';
         }
@@ -1553,6 +1600,8 @@
                 }
             });
 
+            const isDiamondPower = gameState.diamond >= 5;
+
             enemies.forEach(en => {
                 if (en.hitCooldown > 0) en.hitCooldown -= deltaTime;
                 if (en.damageCooldown > 0) en.damageCooldown -= deltaTime;
@@ -1614,14 +1663,14 @@
                 let canHitEnemy = (distToPlayer < hitThreshold) || (gameState.axeLevel >= 6 && distToPlayer >= outerHitRadiusMin && distToPlayer <= outerHitRadiusMax);
                 
                 if (canHitEnemy && en.hitCooldown <= 0) {
-                    let damageToEnemy = gameState.axeLevel; 
+                    let damageToEnemy = isDiamondPower ? 9999 : gameState.axeLevel; 
                     en.hp -= damageToEnemy;
                     en.hitCooldown = enemyHitCooldownTime;
 
                     spawnBloodSplatter(en.x, en.y, en.isBoss ? 15 : 8);
-                    spawnSpark(en.x, en.y, en.isBoss ? 10 : 6);
+                    spawnSpark(en.x, en.y, isDiamondPower ? 14 : (en.isBoss ? 10 : 6), isDiamondPower);
 
-                    let meatEarned = damageToEnemy;
+                    let meatEarned = isDiamondPower ? en.meat : damageToEnemy;
                     gameState.meat += meatEarned;
                     spawnFloatingItems(en.x, en.y, '🍖', Math.min(3, meatEarned));
 
@@ -1732,6 +1781,23 @@
                 if (gameState.meat > 0) { gameState.meat--; gameState.coin += 10; }
             }
 
+            // ダイヤ用チェックポイント判定（究極の敵が出現後のみ有効）
+            if (gameState.bossesSpawned) {
+                let diamondCenterX = 0;
+                let diamondCenterY = offsetH;
+                if (Math.abs(gameState.playerX - diamondCenterX) <= subSize / 2 && Math.abs(gameState.playerY - diamondCenterY) <= subSize / 2) {
+                    if (!diamondZoneCooldown) {
+                        diamondZoneCooldown = true;
+                        if (gameState.diamond >= 5) {
+                            setMessage(`💎 ダイヤ覚醒中！🪓の力が極限に達し、すべての敵を一撃で倒せます！`);
+                        } else {
+                            setMessage(`💎 ダイヤをあと ${5 - gameState.diamond} 個集めると、🪓がすべての敵を一撃で倒す力に覚醒します！`);
+                        }
+                        setTimeout(() => { diamondZoneCooldown = false; }, 2500);
+                    }
+                }
+            }
+
             if (gameState.level >= 3) {
                 let autoCenterX = 0;
                 let autoCenterY = -offsetH;
@@ -1818,7 +1884,14 @@
             if (wasBoss) {
                 gameState.diamond += 1;
                 spawnFloatingItems(en.x, en.y, '💎', 3);
-                setMessage(`💎 ボス「${ENEMY_TYPES[bossTypeKey].icon}」を討伐した！ダイヤを手に入れた！`);
+
+                if (gameState.diamond >= 5 && !gameState.diamondAwakened) {
+                    gameState.diamondAwakened = true;
+                    updateAxeVisual();
+                    setMessage(`💎✨ ダイヤを5つ集めた！🪓が究極の輝きを放ち、どんな敵も1撃で倒せるようになった！`);
+                } else {
+                    setMessage(`💎 ボス「${ENEMY_TYPES[bossTypeKey].icon}」を討伐した！ダイヤを手に入れた！`);
+                }
 
                 setTimeout(() => {
                     if (gameState.isDead) return;
@@ -1951,6 +2024,15 @@
             const meatBoard = document.getElementById('meat-board');
             if (gameState.auraLevel < 3) {
                 meatBoard.innerText = `${gameState.auraUpgradeCosts[gameState.auraLevel]}🍖`;
+            }
+
+            const diamondBoard = document.getElementById('diamond-board');
+            if (gameState.diamond >= 5) {
+                diamondBoard.style.background = '#9b59b6';
+                diamondBoard.innerText = '覚醒済✨';
+            } else {
+                diamondBoard.style.background = '#00a8a8';
+                diamondBoard.innerText = `あと ${5 - gameState.diamond} 💎`;
             }
         }
 
