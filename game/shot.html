@@ -85,7 +85,7 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.76);
+      background: rgba(0, 0, 0, 0.82);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -93,26 +93,115 @@
       z-index: 20;
       color: #fff;
       text-align: center;
-      padding: 20px;
+      padding: 18px;
     }
     .overlay h1 {
       font-size: 30px;
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       color: #ffeb3b;
       text-shadow: 0 4px 0 #d84315, 0 0 15px rgba(255,235,59,0.5);
     }
     .overlay p {
       font-size: 14px;
-      margin: 0 0 24px;
+      margin: 0 0 18px;
       line-height: 1.65;
       color: #e0f2f1;
+    }
+    #gameover-summary {
+      font-size: 16px;
+      margin: 0 0 10px;
+      line-height: 1.6;
+      color: #fff;
+    }
+    #gameover-summary b {
+      color: #ffd700;
+      font-size: 20px;
+    }
+    .history-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 12px;
+      font-size: 11px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111;
+      padding: 5px 10px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .legend-plus { color: #0277bd; font-weight: bold; }
+    .legend-minus { color: #c62828; font-weight: bold; }
+    .legend-untaken { color: #000000; font-weight: bold; }
+    #math-history-panel {
+      width: 100%;
+      max-width: 420px;
+      flex: 1;
+      min-height: 120px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      text-align: left;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .history-empty {
+      color: #555;
+      font-size: 12px;
+      text-align: center;
+      padding: 18px 8px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .history-item:last-child {
+      border-bottom: none;
+    }
+    .history-item.taken-plus {
+      color: #0277bd;
+      background: rgba(2, 119, 189, 0.08);
+      border-radius: 5px;
+    }
+    .history-item.taken-minus {
+      color: #c62828;
+      background: rgba(198, 40, 40, 0.09);
+      border-radius: 5px;
+    }
+    .history-item.untaken {
+      color: #000000;
+    }
+    .history-meta {
+      font-size: 10px;
+      opacity: 0.8;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .history-expr {
+      font-weight: bold;
+      word-break: break-all;
+    }
+    .history-ans {
+      font-weight: bold;
+      white-space: nowrap;
     }
     .btn {
       background: linear-gradient(180deg, #ffca28 0%, #ff8f00 100%);
       border: 3px solid #fff;
       border-radius: 50px;
-      padding: 14px 40px;
-      font-size: 22px;
+      padding: 12px 36px;
+      font-size: 20px;
       font-weight: bold;
       color: #3e2723;
       cursor: pointer;
@@ -223,7 +312,13 @@
 
   <div id="gameover-screen" class="overlay hidden">
     <h1 style="color:#ff5252;">GAME OVER</h1>
-    <p id="final-stats">スコア: 0</p>
+    <div id="gameover-summary">全体スコア: <b>0</b> | 到達ウェーブ: <b>1</b></div>
+    <div class="history-legend">
+      <span class="legend-plus">■ 取得(プラス): 青</span>
+      <span class="legend-minus">■ 取得(マイナス): 赤</span>
+      <span class="legend-untaken">■ 未取得: 黒</span>
+    </div>
+    <div id="math-history-panel"></div>
     <button class="btn" id="retry-btn">RETRY</button>
   </div>
 </div>
@@ -254,7 +349,8 @@
     enemyCount: document.getElementById('enemy-count-val'),
     startScreen: document.getElementById('start-screen'),
     gameoverScreen: document.getElementById('gameover-screen'),
-    finalStats: document.getElementById('final-stats'),
+    gameoverSummary: document.getElementById('gameover-summary'),
+    mathHistoryPanel: document.getElementById('math-history-panel'),
     startBtn: document.getElementById('start-btn'),
     retryBtn: document.getElementById('retry-btn'),
   };
@@ -284,7 +380,6 @@
     return el;
   }
 
-  // 威力に応じた7段階の弾ビジュアル定義
   function getBulletVisual(power, time) {
     if (power >= 31) {
       const hue = Math.floor((time * 240) % 360);
@@ -315,7 +410,6 @@
     return { tier: 1, color: '#ffee58', glow: '#ffd600', r: 4.5, hasAura: false, trailMult: 0.9 };
   }
 
-  // 難易度の上がり方を5倍ゆるやかに（小学生の勉強向け）
   function getMathLevel(score) {
     if (score >= 20000) return 4;
     if (score >= 8000)  return 3;
@@ -444,6 +538,7 @@
       effects: [],
       particles: [],
       sparks: [],
+      mathHistory: [],
       enemyTimer: 2.2,
       bossTimer: 11,
       gateTimer: 0.2,
@@ -674,6 +769,18 @@
     const groupId = ++state.gateGroupSeq;
 
     pair.forEach((item, idx) => {
+      const historyId = `${groupId}-${idx}`;
+      state.mathHistory.push({
+        id: historyId,
+        groupId,
+        wave: state.wave,
+        kind: item.kind,
+        expr: item.prob.expr,
+        val: item.prob.val,
+        label: item.prob.label,
+        taken: false,
+      });
+
       const g = createEl('g');
       g.appendChild(createEl('rect', {
         x: -63, y: -28, width: 126, height: 56, rx: 8,
@@ -705,6 +812,7 @@
 
       state.gates.push({
         groupId,
+        historyId,
         x: lanes[idx], y: -25,
         speed: 74,
         kind,
@@ -885,9 +993,46 @@
     ui.enemyCount.textContent = state.enemies.length + state.bosses.length;
   }
 
+  function renderMathHistory() {
+    if (!state.mathHistory.length) {
+      ui.mathHistoryPanel.innerHTML = '<div class="history-empty">出現した数式はありません</div>';
+      return;
+    }
+
+    const html = state.mathHistory.map((item, idx) => {
+      let cls = 'untaken';
+      let statusLabel = '未取得';
+      if (item.taken) {
+        if (item.val > 0) {
+          cls = 'taken-plus';
+          statusLabel = '取得+';
+        } else if (item.val < 0) {
+          cls = 'taken-minus';
+          statusLabel = '取得-';
+        } else {
+          cls = 'untaken';
+          statusLabel = '取得0';
+        }
+      }
+      const kindLabel = item.kind === 'count' ? '弾数' : '威力';
+      return `
+        <div class="history-item ${cls}">
+          <div>
+            <span class="history-meta">#${idx + 1} W${item.wave} ${kindLabel} [${statusLabel}]</span>
+            <span class="history-expr">${item.expr}</span>
+          </div>
+          <span class="history-ans">= ${item.label}</span>
+        </div>
+      `;
+    }).join('');
+
+    ui.mathHistoryPanel.innerHTML = html;
+  }
+
   function gameOver() {
     state.running = false;
-    ui.finalStats.innerHTML = `スコア: <b>${state.score}</b><br>到達ウェーブ: <b>${state.wave}</b>`;
+    ui.gameoverSummary.innerHTML = `全体スコア: <b>${state.score}</b> | 到達ウェーブ: <b>${state.wave}</b>`;
+    renderMathHistory();
     ui.gameoverScreen.classList.remove('hidden');
   }
 
@@ -1054,6 +1199,9 @@
       if (!g.triggered && Math.abs(g.y - state.player.y) < 34 && Math.abs(g.x - state.player.x) < 0.55) {
         const groupId = g.groupId;
         const chosenGate = g;
+        const hist = state.mathHistory.find(h => h.id === chosenGate.historyId);
+        if (hist) hist.taken = true;
+
         applyMathBonus(chosenGate.kind, chosenGate.prob, chosenGate.x, chosenGate.y - 45);
 
         for (let k = state.gates.length - 1; k >= 0; k--) {
@@ -1211,7 +1359,6 @@
       ctx.globalAlpha = 0.72;
       ctx.fill();
 
-      // 高威力ティア用のオーラリング
       if (b.hasAura) {
         ctx.beginPath();
         ctx.ellipse(0, 0, b.r * 2.0, b.r * 2.6, 0, 0, Math.PI * 2);
