@@ -49,9 +49,9 @@
     }
     #hud {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -62,15 +62,25 @@
       background: rgba(0, 0, 0, 0.72);
       border: 2px solid #fff;
       border-radius: 10px;
-      padding: 6px 12px;
+      padding: 7px 11px;
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       text-shadow: 1px 1px 0 #000;
-      line-height: 1.4;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 118px;
     }
-    .hud-box span {
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-box span.val {
       color: #ffd700;
-      font-size: 15px;
+      font-size: 14px;
     }
     .overlay {
       position: absolute;
@@ -135,13 +145,16 @@
 <div id="game-wrapper">
   <div id="hud">
     <div class="hud-box">
-      SCORE: <span id="score-val">0</span><br>
-      WAVE: <span id="wave-val">1</span> | MATH Lv.<span id="math-lv-val">1</span><br>
-      判定: <span style="color:#ff8a80;">即死</span>
+      <div class="hud-row"><span>スコア</span><span class="val" id="score-val">0</span></div>
+      <div class="hud-row"><span>ウェーブ</span><span class="val" id="wave-val">1</span></div>
+      <div class="hud-row"><span>計算Lv</span><span class="val" id="math-lv-val">1</span></div>
+      <div class="hud-row"><span>判定</span><span class="val" style="color:#ff8a80;">即死</span></div>
     </div>
-    <div class="hud-box" style="text-align: right;">
-      弾数: <span id="bullet-count-val">1</span>/15 | 拡散: <span id="spread-val">0</span>/5<br>
-      威力: <span id="bullet-power-val">1</span> | 敵残: <span id="enemy-count-val">0</span>
+    <div class="hud-box">
+      <div class="hud-row"><span>弾数</span><span class="val"><span id="bullet-count-val">1</span>/15</span></div>
+      <div class="hud-row"><span>拡散</span><span class="val"><span id="spread-val">0</span>/5</span></div>
+      <div class="hud-row"><span>威力</span><span class="val" id="bullet-power-val">1</span></div>
+      <div class="hud-row"><span>敵残り</span><span class="val" id="enemy-count-val">0</span></div>
     </div>
   </div>
 
@@ -160,6 +173,11 @@
         <stop offset="0%" stop-color="#8d5524"/>
         <stop offset="50%" stop-color="#a46834"/>
         <stop offset="100%" stop-color="#6b3e19"/>
+      </linearGradient>
+      <linearGradient id="powerCrateGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#e65100"/>
+        <stop offset="50%" stop-color="#ff8f00"/>
+        <stop offset="100%" stop-color="#bf360c"/>
       </linearGradient>
       <radialGradient id="bossBodyGrad" cx="35%" cy="25%" r="70%">
         <stop offset="0%" stop-color="#e040fb"/>
@@ -197,16 +215,15 @@
   <div id="start-screen" class="overlay">
     <h1>MATH HORDE DEFENSE</h1>
     <p>
-      まずは数式ゲートで弾数・威力を強化！<br>
-      茶色の箱を壊すと放射状に拡散（最大5個）！<br>
-      敵やボスにぶつかると<b>即ゲームオーバー</b>！
+      数式ゲートやアイテムボックスでパワーアップ！<br>
+      敵を一掃しよう！
     </p>
     <button class="btn" id="start-btn">START</button>
   </div>
 
   <div id="gameover-screen" class="overlay hidden">
     <h1 style="color:#ff5252;">GAME OVER</h1>
-    <p id="final-stats">SCORE: 0</p>
+    <p id="final-stats">スコア: 0</p>
     <button class="btn" id="retry-btn">RETRY</button>
   </div>
 </div>
@@ -265,6 +282,37 @@
     const el = document.createElementNS(SVG_NS, tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
     return el;
+  }
+
+  // 威力に応じた7段階の弾ビジュアル定義
+  function getBulletVisual(power, time) {
+    if (power >= 31) {
+      const hue = Math.floor((time * 240) % 360);
+      return {
+        tier: 7,
+        color: '#ffffff',
+        glow: `hsl(${hue}, 100%, 60%)`,
+        r: Math.min(15, 11 + (power - 31) * 0.12),
+        hasAura: true,
+        trailMult: 1.45,
+      };
+    }
+    if (power >= 23) {
+      return { tier: 6, color: '#ff80ab', glow: '#f50057', r: 10.5, hasAura: true, trailMult: 1.32 };
+    }
+    if (power >= 16) {
+      return { tier: 5, color: '#ea80fc', glow: '#aa00ff', r: 9.5, hasAura: true, trailMult: 1.25 };
+    }
+    if (power >= 11) {
+      return { tier: 4, color: '#00e5ff', glow: '#00b0ff', r: 8.2, hasAura: false, trailMult: 1.18 };
+    }
+    if (power >= 7) {
+      return { tier: 3, color: '#ff5252', glow: '#d50000', r: 7.0, hasAura: false, trailMult: 1.1 };
+    }
+    if (power >= 4) {
+      return { tier: 2, color: '#ffab40', glow: '#ff6d00', r: 5.8, hasAura: false, trailMult: 1.0 };
+    }
+    return { tier: 1, color: '#ffee58', glow: '#ffd600', r: 4.5, hasAura: false, trailMult: 0.9 };
   }
 
   // 難易度の上がり方を5倍ゆるやかに（小学生の勉強向け）
@@ -399,7 +447,7 @@
       enemyTimer: 2.2,
       bossTimer: 11,
       gateTimer: 0.2,
-      crateTimer: 6.0,
+      crateTimer: 4.0,
       gateGroupSeq: 0,
     };
 
@@ -667,23 +715,29 @@
     });
   }
 
-  // 茶色の箱アイテム：数式なし・HP約3倍・放射状拡散強化
   function spawnCrate() {
     const x = Math.random() < 0.5 ? -0.55 : 0.55;
     const hp = Math.round((12 + state.wave * 3) * getScoreHpMultiplier() * 3);
 
+    const canSpawnSpread = state.player.spreadLevel < MAX_SPREAD_LEVEL;
+    const kind = canSpawnSpread ? (Math.random() < 0.5 ? 'spread' : 'power') : 'power';
+    const isPower = kind === 'power';
+
     const g = createEl('g');
     g.appendChild(createEl('rect', {
       x: -44, y: -28, width: 88, height: 56, rx: 6,
-      fill: 'url(#crateGrad)', stroke: '#3e2723', 'stroke-width': 3
+      fill: isPower ? 'url(#powerCrateGrad)' : 'url(#crateGrad)',
+      stroke: isPower ? '#5d1900' : '#3e2723',
+      'stroke-width': 3
     }));
     g.appendChild(createEl('line', { x1: -44, y1: -28, x2: 44, y2: 28, stroke: 'rgba(62,39,35,0.45)', 'stroke-width': 2 }));
     g.appendChild(createEl('line', { x1: 44, y1: -28, x2: -44, y2: 28, stroke: 'rgba(62,39,35,0.45)', 'stroke-width': 2 }));
     const labelText = createEl('text', {
-      x: 0, y: -8, 'text-anchor': 'middle', fill: '#ffe082',
+      x: 0, y: -8, 'text-anchor': 'middle',
+      fill: isPower ? '#fff59d' : '#ffe082',
       'font-size': 12, 'font-weight': 'bold', stroke: '#000', 'stroke-width': 0.6
     });
-    labelText.textContent = 'SPREAD';
+    labelText.textContent = isPower ? '威力+' : '拡散';
     const hpText = createEl('text', {
       x: 0, y: 18, 'text-anchor': 'middle', fill: '#fff',
       'font-size': 19, 'font-weight': 'bold', stroke: '#000', 'stroke-width': 0.8
@@ -696,7 +750,7 @@
     state.crates.push({
       x, y: -35,
       hp, maxHp: hp,
-      kind: 'spread',
+      kind,
       speed: 52,
       el: g, hpText
     });
@@ -707,9 +761,7 @@
     const count = p.bulletCount;
     const power = p.bulletPower;
     const spreadLevel = p.spreadLevel;
-    const bulletColor = power >= 12 ? '#00e5ff' : power >= 5 ? '#ff9100' : '#ffee58';
-    const glowColor = power >= 12 ? '#00b0ff' : power >= 5 ? '#ff3d00' : '#ffd600';
-    const r = Math.min(10, 4 + power * 0.35);
+    const vis = getBulletVisual(power, state.time);
 
     const baseSpread = Math.min(0.55, (count - 1) * 0.045);
     const radialSpread = spreadLevel * 0.085;
@@ -727,9 +779,12 @@
         vx: vxNorm * 1.15,
         vy,
         power,
-        r,
-        color: bulletColor,
-        glow: glowColor,
+        r: vis.r,
+        color: vis.color,
+        glow: vis.glow,
+        tier: vis.tier,
+        hasAura: vis.hasAura,
+        trailMult: vis.trailMult,
       });
     }
     p.muzzleFlash = 0.05;
@@ -802,7 +857,15 @@
     spawnFloatingText(x, y, prob.label, color, 54, '#000', true);
   }
 
-  function applySpreadCrateBonus(x, y) {
+  function applyCrateBonus(kind, x, y) {
+    if (kind === 'power') {
+      const gain = 2;
+      state.player.bulletPower += gain;
+      const color = '#ff9100';
+      spawnBonusBurst(x, y, color);
+      spawnFloatingText(x, y, `威力 +${gain}`, color, 34, '#000', true);
+      return;
+    }
     const nextLv = Math.min(MAX_SPREAD_LEVEL, state.player.spreadLevel + 1);
     const gained = nextLv > state.player.spreadLevel;
     state.player.spreadLevel = nextLv;
@@ -824,7 +887,7 @@
 
   function gameOver() {
     state.running = false;
-    ui.finalStats.innerHTML = `SCORE: <b>${state.score}</b><br>到達 WAVE: <b>${state.wave}</b>`;
+    ui.finalStats.innerHTML = `スコア: <b>${state.score}</b><br>到達ウェーブ: <b>${state.wave}</b>`;
     ui.gameoverScreen.classList.remove('hidden');
   }
 
@@ -876,7 +939,7 @@
     state.crateTimer -= dt;
     if (state.crateTimer <= 0) {
       spawnCrate();
-      state.crateTimer = 8.5;
+      state.crateTimer = 4.8;
     }
 
     for (let i = state.bullets.length - 1; i >= 0; i--) {
@@ -892,9 +955,9 @@
           c.hp -= b.power;
           c.hpText.textContent = Math.max(0, c.hp);
           hit = true;
-          spawnHitSparks(bx, b.y, b.color);
+          spawnHitSparks(bx, b.y, b.glow);
           if (c.hp <= 0) {
-            applySpreadCrateBonus(c.x, c.y);
+            applyCrateBonus(c.kind, c.x, c.y);
             c.el.remove();
             state.crates.splice(j, 1);
             state.score += 120;
@@ -912,10 +975,10 @@
             boss.hp -= b.power;
             boss.hitFlash = 0.08;
             hit = true;
-            spawnHitSparks(bx, b.y, b.color);
+            spawnHitSparks(bx, b.y, b.glow);
             if (boss.hp <= 0) {
               state.score += 900;
-              spawnFloatingText(boss.x, boss.y - 20, 'BOSS撃破! +900', '#00e5ff', 26);
+              spawnFloatingText(boss.x, boss.y - 20, 'ボス撃破! +900', '#00e5ff', 26);
               boss.el.remove();
               state.bosses.splice(j, 1);
             }
@@ -933,7 +996,7 @@
             e.hp -= b.power;
             e.hitFlash = 0.08;
             hit = true;
-            spawnHitSparks(bx, b.y, b.color);
+            spawnHitSparks(bx, b.y, b.glow);
             if (e.hp <= 0) {
               state.score += 10;
               state.enemies.splice(j, 1);
@@ -1127,7 +1190,7 @@
     for (const b of state.bullets) {
       const bx = toScreenX(b.x, b.y);
       const angle = Math.atan2(b.vy, b.vx * 180) + Math.PI / 2;
-      const trailLen = Math.min(58, 24 + b.r * 3.4);
+      const trailLen = Math.min(82, (24 + b.r * 3.8) * (b.trailMult || 1));
 
       ctx.save();
       ctx.translate(bx, b.y);
@@ -1139,14 +1202,24 @@
       trailGrad.addColorStop(1, '#ffffff');
 
       ctx.beginPath();
-      ctx.moveTo(-b.r * 0.65, trailLen);
-      ctx.lineTo(b.r * 0.65, trailLen);
-      ctx.lineTo(b.r * 0.9, 0);
-      ctx.lineTo(-b.r * 0.9, 0);
+      ctx.moveTo(-b.r * 0.7, trailLen);
+      ctx.lineTo(b.r * 0.7, trailLen);
+      ctx.lineTo(b.r * 0.95, 0);
+      ctx.lineTo(-b.r * 0.95, 0);
       ctx.closePath();
       ctx.fillStyle = trailGrad;
       ctx.globalAlpha = 0.72;
       ctx.fill();
+
+      // 高威力ティア用のオーラリング
+      if (b.hasAura) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.r * 2.0, b.r * 2.6, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = b.glow;
+        ctx.lineWidth = b.tier >= 7 ? 2.5 : 1.6;
+        ctx.globalAlpha = 0.55;
+        ctx.stroke();
+      }
 
       ctx.beginPath();
       ctx.ellipse(0, 0, b.r * 1.45, b.r * 2.2, 0, 0, Math.PI * 2);
@@ -1193,6 +1266,8 @@
     const px = toScreenX(state.player.x, state.player.y);
     const py = state.player.y + state.player.recoil;
     playerGroup.setAttribute('transform', `translate(${px}, ${py})`);
+    const curVis = getBulletVisual(state.player.bulletPower, state.time);
+    muzzleEl.setAttribute('fill', curVis.color);
     muzzleEl.setAttribute('opacity', state.player.muzzleFlash > 0 ? 1 : 0);
 
     for (const boss of state.bosses) {
